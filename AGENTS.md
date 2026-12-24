@@ -75,7 +75,7 @@ picture of it, is taken again.
 ## Releases
 
 - An app's version, packages and changes are read from GitHub as the site is
-  built: build it again after a release.
+  built, and it is built again once the store has a release.
 - Its changes are read from its `main`, from the released version on, so an
   entry is reworded there with no release. It says what a person meets, never
   how the package is made.

@@ -6,6 +6,9 @@ on:
   # A pull request is built, as main's check, and never deployed.
   pull_request:
   workflow_dispatch:
+  # The store has a new release: sente-os/packages asks for it.
+  repository_dispatch:
+    types: [store]
 
 # A build reads the repository and nothing more; the deploy job alone
 # is given the rights to publish.
