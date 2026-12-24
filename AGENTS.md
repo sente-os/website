@@ -30,6 +30,9 @@ The scripts are TypeScript, which Node runs as it is, but for `cards.sh`:
 
 What they write is never edited by hand.
 
+After a change to the home page's hero, `.github/screenshot.jpg`, the README's
+picture of it, is taken again.
+
 ## Where things are
 
 | | |
