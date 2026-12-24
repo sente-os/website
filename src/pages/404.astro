@@ -1,0 +1,22 @@
+---
+import Band from "@components/Band.astro";
+import Verse from "@components/Verse.astro";
+import Base from "@layouts/Base.astro";
+---
+
+<Base title="Page not found · Sente" description="There is no page at this address." listed={false}>
+  <article class="grow px-(--edge) py-(--part)">
+    <div class="split items-start gap-y-8">
+      <Verse lines={["The path ends in snow.", "Someone came this way before.", "Their footprints turn back."]} />
+      <div class="grid justify-items-start gap-4">
+        <h1 class="t-title">Page not found</h1>
+        <p class="max-w-prose text-body">
+          There is nothing at this address. It may have been mistyped, or the page may have moved. Each app’s page is
+          below.
+        </p>
+        <a class="button default mt-2" href="/">Back to Sente</a>
+      </div>
+    </div>
+  </article>
+  <Band />
+</Base>

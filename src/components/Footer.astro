@@ -1,0 +1,36 @@
+---
+import logo from "@assets/brand/sente-logo.svg?url";
+import { github } from "@content/site";
+
+const links = [
+  { label: "Source on GitHub", href: github, target: "_blank" },
+  { label: "Haiku", href: "https://www.haiku-os.org", target: "_blank" },
+  { label: "air/OS", href: "https://airos.works", target: "_blank" },
+  { label: "Support", href: "/support/" },
+  { label: "Credits", href: "/credits/" },
+];
+---
+
+<footer class="border-t border-(--rule) bg-ground px-(--edge) py-6 text-sm text-body">
+  <div class="mx-auto grid w-full max-w-page gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <a href="/"><img class="h-auto w-[96px]" src={logo} alt="Sente" width="178" height="36" /></a>
+      <nav class="flex flex-wrap gap-x-6 gap-y-4" aria-label="More">
+        {
+          links.map(({ label, href, target }) => (
+            <a class="link reach text-heading decoration-heading/35 hover:decoration-blue" href={href} target={target}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+    <div class="flex flex-wrap justify-between gap-x-8 gap-y-2 text-xs text-mute">
+      <p>
+        Sente is an independent project, and no part of the Haiku Project. Haiku® is a registered trademark of Haiku,
+        Inc.
+      </p>
+      <p>Made in London</p>
+    </div>
+  </div>
+</footer>

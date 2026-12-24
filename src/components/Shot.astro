@@ -1,0 +1,38 @@
+---
+import { Image } from "astro:assets";
+import type { ShotId } from "@content/shots";
+import { shot, widest } from "@lib/assets";
+import Window from "@components/Window.astro";
+
+interface Props {
+  id: ShotId;
+  sizes: string;
+  active?: boolean;
+  eager?: boolean;
+  class?: string;
+}
+
+const { id, sizes, active = false, eager = false, class: className } = Astro.props;
+const picture = shot(id);
+const { src, alt, title, bare, fixed } = picture;
+const style = `max-width: ${widest(picture)}px`;
+const image = {
+  src,
+  alt,
+  sizes,
+  widths: [...new Set([480, 800, 1200, src.width])].filter((width) => width <= src.width),
+  loading: eager ? "eager" : "lazy",
+  decoding: eager ? "sync" : "async",
+  fetchpriority: eager && active ? "high" : undefined,
+} as const;
+---
+
+{
+  bare ? (
+    <Image {...image} class:list={["bare", className]} style={style} />
+  ) : (
+    <Window title={title} pixels={src.width} active={active} fixed={fixed} class={className} style={style}>
+      <Image {...image} />
+    </Window>
+  )
+}

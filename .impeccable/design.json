@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T14:44:07+00:00",
+  "title": "Design System: Sente",
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Haiku's push button.",
+      "html": "<a class=\"ds-button\" href=\"#\">Download</a>",
+      "css": ".ds-button{display:inline-block;padding:7px 20px;font:400 14px/1.5 'Noto Sans Display Variable',sans-serif;color:#000;text-decoration:none;border:1px solid #8a8a8a;border-radius:3px;background:linear-gradient(#f7f7f7,#e2e2e2 55%,#d6d6d6);box-shadow:inset 0 1px #fff}.ds-button:hover{background:linear-gradient(#fff,#eee 55%,#e2e2e2)}.ds-button:active{background:linear-gradient(#c4c4c4,#d4d4d4);box-shadow:inset 0 1px 2px #0003}.ds-button:focus-visible{outline:2px solid #0000e5;outline-offset:2px}"
+    },
+    {
+      "name": "Default button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "The button Enter presses.",
+      "html": "<a class=\"ds-button ds-default\" href=\"#\">Get Sente</a>",
+      "css": ".ds-button{display:inline-block;padding:7px 20px;font:400 14px/1.5 'Noto Sans Display Variable',sans-serif;color:#000;text-decoration:none;border:1px solid #8a8a8a;border-radius:3px;background:linear-gradient(#f7f7f7,#e2e2e2 55%,#d6d6d6);box-shadow:inset 0 1px #fff}.ds-default{border-color:#555;outline:3px solid #c9c9c9;font-weight:700}.ds-default:hover{background:linear-gradient(#fff,#eee 55%,#e2e2e2)}.ds-default:focus-visible{outline:3px solid #0000e5}"
+    },
+    {
+      "name": "Window",
+      "kind": "custom",
+      "refersTo": "window-tab-active",
+      "description": "A real window: Haiku's yellow tab over its frame.",
+      "html": "<section class=\"ds-window\"><div class=\"ds-tab\"><i></i><b>Cally</b></div><div class=\"ds-frame\"><div class=\"ds-inside\"></div></div></section>",
+      "css": ".ds-window{width:320px}.ds-tab{display:inline-flex;align-items:center;gap:19px;height:27px;padding:0 4.6px;font:13.5px 'Noto Sans Display Variable',sans-serif;border:1px solid #9d9d9d;border-bottom:0;background:linear-gradient(#fff1bc,#ffcb00)}.ds-tab i{width:18px;height:18px;border:1px solid #b38f00;background:linear-gradient(135deg,#fff6d4,#ffce11)}.ds-tab b{font-weight:700}.ds-frame{border:1px solid #8d8d8d;padding:4px;background:#d8d8d8;box-shadow:inset 0 0 0 4px #e0e0e0,inset 0 0 0 5px #a2a2a2,0 16px 36px -16px #0b1c2c5c}.ds-inside{height:160px;background:#fff}"
+    },
+    {
+      "name": "Way to install",
+      "kind": "card",
+      "refersTo": "",
+      "description": "A plain column under a blue rule.",
+      "html": "<div class=\"ds-path\"><h3>With Bento</h3><p>Download Bento and open it to install it.</p></div>",
+      "css": ".ds-path{display:grid;gap:16px;padding-top:24px;border-top:2px solid #336698;font:400 16px/1.5 'Noto Sans Display Variable',sans-serif;color:#423c37;background:#f7f2e8}.ds-path h3{font:500 20px/1.25 'Noto Sans Display Variable',sans-serif;letter-spacing:-.01em;color:#161412;margin:0}.ds-path p{margin:0}"
+    },
+    {
+      "name": "Ticked list",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "What else an app does, each line ticked.",
+      "html": "<ul class=\"ds-also\"><li>Opens from its icon in Deskbar too.</li><li>Shows a file in its folder, with Alt+Enter.</li></ul>",
+      "css": ".ds-also{display:grid;gap:8px;margin:0;padding:0;list-style:none;font:400 16px/1.5 'Noto Sans Display Variable',sans-serif;color:#423c37}.ds-also li{position:relative;padding-left:24px}.ds-also li::before{content:'';position:absolute;left:2px;top:.42em;width:9px;height:5px;border:solid #2a5db0;border-width:0 0 2px 2px;transform:rotate(-45deg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Haiku desktop at work",
+    "overview": "The site is a Haiku desktop with Sente's apps open on it, and nothing a desktop would not have. Its pictures are real windows doing their jobs, drawn the size they are on the screen, each with Haiku's yellow tab; its controls are Haiku's buttons; its ground is the board's paper. Everything round them is quiet: one face, one ink, and few sizes.\n\nThe board gives the brand: the gold pebble, its ink and its face. Haiku gives the furniture: its tab yellow, its blue, its panel grey, its control shapes. The site adds nothing of its own: no picture behind the words, no fade.\n\nRejected: cards, boards or panels round a window, which shrink it; a decorative Deskbar; a picture behind words, which fights them; a second face; a light weight.",
+    "keyCharacteristics": [
+      "One face, Noto Sans Display, in three weights.",
+      "Real windows at their own size, standing straight on the paper.",
+      "A twelve-column grid split in two ways and no others: four and eight, or halves.",
+      "Four spaces inside a part, and two between parts."
+    ],
+    "rules": [
+      {
+        "name": "Board Rules",
+        "body": "Ink, gold and face come from the board, and a grey is a tint of its ink, never a cool grey.",
+        "section": "colors"
+      },
+      {
+        "name": "Desktop Rule",
+        "body": "Every hero stands on Haiku Blue, the desktop its windows open on, and so does *Support Sente* on the home page; everything else, the apps' band apart, is on paper. All that is read on the blue is in Ground, which `.desk` sees to.",
+        "section": "colors"
+      },
+      {
+        "name": "Large Text Rule",
+        "body": "At twice a browser's usual text size, on a screen 320px wide, nothing is cut and no page scrolls sideways: a row of links wraps, a word longer than its line breaks, and no space set in rem reaches past the page's edge.",
+        "section": "typography"
+      },
+      {
+        "name": "Three Weights Rule",
+        "body": "Regular (400) for all that is read; Medium (500) for what a weight sets apart, and the logo; Bold (700) for Haiku's own labels: a default button, a window's title, a panel's names. No light, no semibold.",
+        "section": "typography"
+      },
+      {
+        "name": "Measure Rule",
+        "body": "Nothing that is read is wider than one measure, 65ch (`max-w-prose`).",
+        "section": "typography"
+      },
+      {
+        "name": "Neighbours Rule",
+        "body": "Two parts one over the other on the same page, of the same kind, take the same split. A new part takes that of the part over it unless it is a different kind of thing.",
+        "section": "layout"
+      },
+      {
+        "name": "Whole Column Rule",
+        "body": "A window or a fan fills its columns. One whose picture is too small to is at its own size, from their left edge, never in their middle and never enlarged.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour, size, weight and space from `src/styles/site.css`'s tokens.",
+      "**Do** show real windows of the latest release, at their own size, with Haiku's tab.",
+      "**Do** lay a part out with `split` or `halves`, and look at the part over it first.",
+      "**Do** keep space inside a part to 8, 16, 24 or 32px."
+    ],
+    "donts": [
+      "**Don't** set a font size, weight or space by hand, or add a step to a ladder without a need the ladder cannot meet.",
+      "**Don't** use a second face, a light weight or semibold.",
+      "**Don't** centre a section's words, or make another kind of row.",
+      "**Don't** draw a card, board or panel round a window.",
+      "**Don't** change the board to fit the site."
+    ]
+  }
+}

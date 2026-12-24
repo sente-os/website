@@ -1,0 +1,20 @@
+---
+import { principles } from "@content/site";
+
+interface Props {
+  class: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<ul class:list={["grid gap-x-(--gutter) gap-y-6 sm:grid-cols-2", className]}>
+  {
+    principles.list.map(({ name, says }) => (
+      <li class="border-t-2 border-gold pt-4">
+        <h3 class="t-heading">{name}</h3>
+        <p class="mt-2 text-body">{says}</p>
+      </li>
+    ))
+  }
+</ul>

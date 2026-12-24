@@ -1,0 +1,27 @@
+---
+import type { App } from "@content/apps";
+import { icon } from "@lib/assets";
+import { releases } from "@lib/releases";
+import Lede from "@components/Lede.astro";
+import Title from "@components/Title.astro";
+import Windows from "@components/Windows.astro";
+
+interface Props {
+  app: App;
+  flip?: boolean;
+}
+
+const { app, flip = false } = Astro.props;
+const href = `/apps/${app.id}/`;
+---
+
+<article class:list={["split mt-(--apart) scroll-mt-8 items-center", { flip }]} id={app.id}>
+  <div class="grid content-start gap-4">
+    <Title as="h3" icon={icon(app.id)} name={app.name} line={app.what} href={href} />
+    <div class="grid justify-items-start gap-2">
+      <p class="max-w-prose text-body"><Lede app={app} />{!releases[app.id] && " Not released yet."}</p>
+      <a class="link reach text-sm" href={href}>See {app.name}</a>
+    </div>
+  </div>
+  <div><Windows of={app.name} shots={app.home ?? app.hero} pair="lg" /></div>
+</article>

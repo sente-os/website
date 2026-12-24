@@ -1,0 +1,18 @@
+---
+import type { App } from "@content/apps";
+
+interface Props {
+  app: App;
+}
+
+const { lede, builtOn } = Astro.props.app;
+const at = builtOn ? lede.indexOf(builtOn.name) : -1;
+---
+
+{
+  builtOn && at >= 0 ? (
+    <>{lede.slice(0, at)}<a class="link" href={builtOn.href} target="_blank">{builtOn.name}</a>{lede.slice(at + builtOn.name.length)}</>
+  ) : (
+    lede
+  )
+}

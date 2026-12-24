@@ -1,0 +1,40 @@
+---
+import logo from "@assets/brand/sente-logo-inverted.svg?url";
+import desktop from "@assets/grounds/desktop.png";
+
+interface Props {
+  width: number;
+  height: number;
+}
+
+const { width, height } = Astro.props;
+
+/* The desktop leaves by the right edge and comes back in at the left. It is
+   2560 wide, its first icon 30 in and its lowest window's foot at 1418. */
+const k = height / 630;
+const side = (width - 384 * k) / 2;
+const wide = 980 * k;
+const scale = wide / 2560;
+const top = (height - 1418 * scale) / 2;
+const halves = [side - wide, width - side - 30 * scale];
+---
+
+{
+  halves.map((left) => (
+    <img
+      class="absolute h-auto max-w-none"
+      style={`left: ${left}px; top: ${top}px; width: ${wide}px`}
+      src={desktop.src}
+      alt=""
+    />
+  ))
+}
+<div class="absolute inset-y-0 left-1/2 flex -translate-x-1/2 flex-col justify-center" style={`gap: ${28 * k}px`}>
+  <img class="h-auto" style={`width: ${148 * k}px`} src={logo} alt="Sente" />
+  <h1
+    class="subpixel-antialiased -mb-[.122em] -ml-[.08em] leading-[1.02] font-regular tracking-[-.03em]"
+    style={`font-size: ${72 * k}px`}
+  >
+    {["Modern.", "Coherent.", "Haiku."].map((word) => <span class="block">{word}</span>)}
+  </h1>
+</div>

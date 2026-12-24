@@ -1,0 +1,18 @@
+---
+import { credits } from "@content/credits";
+import Base from "@layouts/Base.astro";
+---
+
+<Base title="Credits · Sente" description="Whose work the pictures on Sente’s site show." listed={false}>
+  <article class="grid grow grid-cols-1 items-center px-(--edge) py-(--part)">
+    <div class="split items-start">
+      <div>
+        <h1 class="t-title">Credits</h1>
+        <p class="mt-2 max-w-prose text-body">Some of the best things in our pictures were made by others. Thank you.</p>
+      </div>
+      <ul class="grid max-w-prose grid-cols-1 text-body">
+        {Object.values(credits).map((work) => <li class="border-t border-(--rule) py-4 first:border-t-0 [&_a]:link" set:html={work} />)}
+      </ul>
+    </div>
+  </article>
+</Base>

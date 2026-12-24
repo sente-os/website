@@ -1,0 +1,15 @@
+---
+import { credits, type CreditId } from "@content/credits";
+
+interface Props {
+  of: CreditId[];
+}
+
+const { of } = Astro.props;
+---
+
+<div
+  class="max-w-prose text-xs text-mute [&_a]:link [&_a]:whitespace-nowrap [&_a]:decoration-mute/40 [&_a:hover]:decoration-current"
+>
+  {of.map((id) => <p>In the pictures: <Fragment set:html={credits[id]} /></p>)}
+</div>

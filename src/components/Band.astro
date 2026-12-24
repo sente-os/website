@@ -1,0 +1,51 @@
+---
+import { apps, type App } from "@content/apps";
+import { icon } from "@lib/assets";
+
+interface Props {
+  current?: App;
+  line?: string;
+}
+
+const { current, line } = Astro.props;
+const columns = `--all: ${apps.length}; --half: ${Math.ceil(apps.length / 2)}`;
+---
+
+<nav
+  class:list={[
+    "bg-(image:--band) px-(--edge) text-white [--color-heading:#fff] [--focus:var(--color-yellow)]",
+    line ? "py-(--part)" : "py-8",
+  ]}
+  aria-label="Sente’s apps"
+>
+  <div class:list={line ? "halves items-center" : "mx-auto max-w-page"}>
+    {line && <h2 class="t-title lg:pr-16">{line}</h2>}
+    <div
+      class:list={[
+        "mx-[max(-1rem,-1*var(--edge))] grid grid-cols-[repeat(2,minmax(0,5.5rem))] justify-between",
+        "min-[20rem]:grid-cols-[repeat(3,minmax(0,5.5rem))] min-[22.5rem]:grid-cols-[repeat(4,minmax(0,5.5rem))] sm:grid-cols-[repeat(var(--half),minmax(0,5.5rem))]",
+        line
+          ? "max-w-xl gap-y-4 lg:grid-cols-[repeat(4,minmax(0,5.5rem))] xl:grid-cols-[repeat(var(--half),minmax(0,5.5rem))]"
+          : "xl:grid-cols-[repeat(var(--all),minmax(0,5.5rem))]",
+      ]}
+      style={columns}
+    >
+      {
+        apps.map((app) => (
+          <a
+            class:list={[
+              "grid aspect-square place-content-center justify-items-center gap-1 rounded-[3px]",
+              "text-sm no-underline hover:bg-white/12",
+              "aria-[current]:bg-black/25 aria-[current]:shadow-[inset_0_1px_3px_#0006]",
+            ]}
+            href={`/apps/${app.id}/`}
+            aria-current={app.id === current?.id ? "page" : undefined}
+          >
+            <img class="size-[56px]" src={icon(app.id)} alt="" width="56" height="56" />
+            <span>{app.name}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</nav>

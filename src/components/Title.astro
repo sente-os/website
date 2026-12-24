@@ -1,0 +1,19 @@
+---
+interface Props {
+  as: "h1" | "h2" | "h3";
+  icon: string;
+  name: string;
+  line: string;
+  id?: string;
+  href?: string;
+  loading?: "lazy";
+}
+
+const { as: Heading, icon, name, line, id, href, loading } = Astro.props;
+---
+
+<div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
+  <img class="row-span-2 size-[56px]" src={icon} alt="" width="56" height="56" loading={loading} />
+  <Heading class="t-title" id={id}>{href ? <a class="link-quiet" href={href}>{name}</a> : name}</Heading>
+  <p class="text-body">{line}</p>
+</div>

@@ -1,0 +1,47 @@
+---
+import logo from "@assets/brand/sente-logo-inverted.svg?url";
+import type { App } from "@content/apps";
+import { icon, shape, shot } from "@lib/assets";
+import Fan from "@components/Fan.astro";
+import Shot from "@components/Shot.astro";
+
+interface Props {
+  app: App;
+}
+
+const { app } = Astro.props;
+/* Five windows are too small to tell apart on a card. */
+const ids = app.hero.length > 3 ? (app.home ?? app.hero) : app.hero;
+const windows = ids.map(shot);
+const alone = windows.length === 1 || windows.every(({ bare }) => bare && windows.length === 2);
+
+const room = { width: 728, height: 528 };
+const gap = 24;
+const tab = 36;
+const height = room.height - (windows.some(({ bare }) => !bare) ? tab : 0);
+const shapes = windows.reduce((sum, window) => sum + shape(window), 0);
+const width = Math.min(room.width, Math.round(height * shapes) + gap * (windows.length - 1));
+---
+
+<div class="grid h-full grid-cols-[400px_728px] items-center justify-between px-[56px]">
+  <div class="grid justify-items-start">
+    <img src={icon(app.id)} alt="" width="112" height="112" />
+    <h1 class="mt-6 text-[84px] leading-none tracking-[-.03em]">{app.name}</h1>
+    <p class="mt-4 text-[32px] leading-[1.25] text-balance">{app.what}</p>
+  </div>
+  {
+    alone ? (
+      <div
+        class="flex items-start justify-self-center [&>*]:min-w-0 [&>*]:flex-1"
+        style={`width: ${width}px; gap: ${gap}px`}
+      >
+        {ids.map((id) => (
+          <Shot id={id} active eager sizes="1200px" />
+        ))}
+      </div>
+    ) : (
+      <Fan of={app.name} shots={ids} eager />
+    )
+  }
+</div>
+<img class="absolute bottom-[48px] left-[56px] h-auto w-[132px]" src={logo} alt="Sente" />

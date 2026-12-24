@@ -1,0 +1,467 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-ground: #f7f2e8;
+  --color-ink: #161412;
+  --color-heading: #161412;
+  --color-body: #423c37;
+  --color-mute: #615a53;
+  --color-key: #2a5db0;
+  --color-blue: #336698;
+  --color-deep: #0d4580;
+  --color-yellow: #ffcb00;
+  --color-panel: #d8d8d8;
+  --color-gold: #c38f22;
+
+  --font-sans: "Noto Sans Display Variable", sans-serif;
+  --font-mono: ui-monospace, "Noto Sans Mono", Menlo, monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  --container-page: 1440px;
+}
+
+:root {
+  --gutter: 32px;
+  --edge: clamp(20px, 5vw, 88px);
+  --part: clamp(48px, 5vw, 76px);
+  --apart: calc(var(--part) * 1.5);
+  --band: linear-gradient(135deg, #2f67a6, var(--color-deep) 70%);
+  --rule: #16141224;
+  --lift: 0 16px 36px -16px #0b1c2c5c;
+  --focus: #0000e5;
+  scrollbar-color: #b4b4b4 #d8d8d8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font: 400 var(--text-base) / 1.5 var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-ground);
+    caret-color: var(--color-key);
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  code {
+    font: var(--text-sm) / 1.5 var(--font-mono);
+  }
+  summary {
+    width: fit-content;
+    cursor: pointer;
+  }
+  ::selection {
+    color: #000;
+    background: var(--color-yellow);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@utility columns-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px var(--gutter);
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+}
+@utility split {
+  @apply columns-page;
+  --third: calc((100% - 2 * var(--gutter)) / 3);
+  @variant lg {
+    grid-template-columns: var(--third) minmax(0, 1fr);
+    &.flip {
+      grid-template-columns: minmax(0, 1fr) var(--third);
+      & > :first-child {
+        order: 1;
+      }
+    }
+  }
+}
+@utility halves {
+  @apply columns-page;
+  @variant lg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@utility t-hero {
+  font: 400 9.3cqi/1.02 var(--font-sans);
+  letter-spacing: -0.03em;
+  color: var(--color-heading);
+}
+@utility t-title {
+  font: 400 var(--text-3xl) / 1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--color-heading);
+  @variant sm {
+    font-size: var(--text-4xl);
+  }
+}
+/* Sized by the screen: its lines never break, and the longest must fit a
+   phone, or four columns. */
+@utility t-verse {
+  font: 400 clamp(18px, 5.6vw, var(--text-3xl)) / 1.3 var(--font-sans);
+  letter-spacing: -0.025em;
+  color: var(--color-heading);
+  @variant lg {
+    font-size: min(2vw - 2px, var(--text-3xl));
+  }
+}
+@utility t-heading {
+  font: 500 var(--text-xl) / 1.25 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--color-heading);
+}
+
+@utility link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+@utility link-quiet {
+  color: inherit;
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+}
+/* A finger may land 8px above or below a short link. */
+@utility reach {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+}
+
+/* What Haiku draws has Haiku's own sizes and greys, off the ladders. */
+@layer components {
+  .button {
+    display: inline-block;
+    padding: 7px 20px;
+    border: 1px solid #8a8a8a;
+    border-radius: 3px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: #000;
+    text-decoration: none;
+    background: linear-gradient(#f7f7f7, #e2e2e2 55%, #d6d6d6);
+    box-shadow:
+      inset 0 1px #fff,
+      0 1px 0 #ffffff60;
+    cursor: pointer;
+    &:hover {
+      background: linear-gradient(#fff, #eee 55%, #e2e2e2);
+    }
+    &:active {
+      background: linear-gradient(#c4c4c4, #d4d4d4);
+      box-shadow: inset 0 1px 2px #0003;
+    }
+    &.default {
+      border-color: #555;
+      outline: 3px solid #c9c9c9;
+      outline-offset: 0;
+      font-weight: 700;
+    }
+    &.default:focus-visible {
+      outline-color: var(--focus);
+    }
+    /* Yellow is as light as the grey it replaces: it stands off as well. */
+    .desk &.default:focus-visible {
+      outline-offset: 2px;
+    }
+  }
+
+  /* As app_server draws it, in its picture's own pixels, --dot each, so that
+     the tab and the frame are as large beside what they hold as on the desktop.
+     Every line is one --line, a whole number of the screen's pixels, or two
+     that meet would differ; and each is a background, laid over the one before,
+     since a shadow is not kept to the screen's pixels. */
+  .window {
+    position: relative;
+    container-type: inline-size;
+    /* The screen's own. */
+    --pixel: 1px;
+    --hair: 1px;
+    @media (resolution >= 2dppx) {
+      --pixel: 0.5px;
+      --hair: 0.32px;
+    }
+    --outline: #a3a3a3;
+    --edge-low: #898989;
+    --light: #f6f6f6;
+    --face: #e8e8e8;
+    --dark: #d6d6d6;
+    --title: #505050;
+    --top: #f8f8f8;
+    --foot: #e8e8e8;
+    --shine: #f6f6f6;
+    --shade: #d6d6d6;
+    --box: #a3a3a3;
+    --from: #fefefe;
+    --to: #e6e6e6;
+    &.active {
+      --outline: #9d9d9d;
+      --edge-low: #848484;
+      --light: #f3f3f3;
+      --face: #e0e0e0;
+      --dark: #cfcfcf;
+      --title: #000;
+      --top: #fff1bc;
+      --foot: #ffcb00;
+      --shine: #ffea9c;
+      --shade: #ecbc00;
+      --box: #b38f00;
+      --from: #fffcf5;
+      --to: #ffc800;
+    }
+  }
+  .tab,
+  .frame {
+    --dot: calc(100cqw / (var(--pixels) + 14));
+    --line: max(var(--pixel), round(1.4 * var(--dot), var(--pixel)));
+    --thin: max(var(--hair), 0.7 * var(--dot));
+  }
+  .tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    width: max-content;
+    max-width: 100%;
+    height: round(35 * var(--dot), var(--pixel));
+    padding: round(7 * var(--dot), var(--pixel)) round(8 * var(--dot), var(--pixel)) 0 round(7 * var(--dot), var(--pixel));
+    font: 700 calc(18 * var(--dot)) / 1.4 "Noto Sans Variable", sans-serif;
+    color: var(--title);
+    background:
+      linear-gradient(var(--top), var(--foot)) calc(2 * var(--line)) calc(2 * var(--line)) / calc(100% - 4 * var(--line)) calc(100% - 2 * var(--line)) no-repeat,
+      linear-gradient(var(--shine) 0 100%) var(--line) var(--line) / calc(100% - 2 * var(--line)) var(--line) no-repeat,
+      linear-gradient(var(--shine) 0 100%) var(--line) var(--line) / calc(100% - 3 * var(--line)) calc(100% - 1 * var(--line)) no-repeat,
+      linear-gradient(var(--shade) 0 100%) var(--line) var(--line) / calc(100% - 2 * var(--line)) calc(100% - 1 * var(--line)) no-repeat,
+      linear-gradient(var(--outline) 0 100%) 0 0 / calc(100% - 1 * var(--line)) 100% no-repeat,
+      var(--edge-low);
+    user-select: none;
+    /* It comes down over the frame's outline, and opens into its face. */
+    margin-bottom: calc(-1 * var(--line));
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 100% calc(2 * var(--line)) auto var(--line);
+      height: var(--line);
+      background: linear-gradient(90deg, var(--light) var(--line), var(--face) 0);
+    }
+    & b {
+      margin: calc(-1.6 * var(--dot)) auto 0 calc(25 * var(--dot));
+      padding-right: calc(31 * var(--dot));
+      overflow: hidden;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  .close,
+  .zoom {
+    position: relative;
+    flex: none;
+    height: round(24 * var(--dot), var(--pixel));
+  }
+  .close {
+    width: round(24 * var(--dot), var(--pixel));
+  }
+  .zoom {
+    width: round(25 * var(--dot), var(--pixel));
+  }
+  /* Their outline is half as thick as a line, less than a pixel of a sharp
+     screen, which only what is scaled can be: drawn eight times as large. */
+  .close::before,
+  .zoom::before,
+  .zoom::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(8 * var(--side));
+    height: calc(8 * var(--side));
+    background: linear-gradient(135deg, var(--from), var(--to));
+    box-shadow: inset 0 0 0 calc(8 * var(--thin)) var(--box);
+    transform: scale(0.125);
+    transform-origin: 0 0;
+  }
+  .close::before {
+    --side: round(24 * var(--dot), var(--pixel));
+  }
+  .zoom::before {
+    --side: round(18 * var(--dot), var(--pixel));
+    top: calc(100% - var(--side));
+    left: calc(100% - var(--side));
+  }
+  .zoom::after {
+    --side: round(13 * var(--dot), var(--pixel));
+  }
+  .frame {
+    padding: calc(5 * var(--line));
+    background:
+      linear-gradient(var(--color-panel) 0 100%) calc(5 * var(--line)) calc(5 * var(--line)) / calc(100% - 10 * var(--line)) calc(100% - 10 * var(--line)) no-repeat,
+      linear-gradient(var(--outline) 0 100%) calc(4 * var(--line)) calc(4 * var(--line)) / calc(100% - 8 * var(--line)) calc(100% - 8 * var(--line)) no-repeat,
+      linear-gradient(var(--dark) 0 100%) calc(3 * var(--line)) calc(3 * var(--line)) / calc(100% - 7 * var(--line)) calc(100% - 7 * var(--line)) no-repeat,
+      linear-gradient(var(--light) 0 100%) calc(3 * var(--line)) calc(3 * var(--line)) / calc(100% - 6 * var(--line)) calc(100% - 6 * var(--line)) no-repeat,
+      linear-gradient(var(--face) 0 100%) calc(2 * var(--line)) calc(2 * var(--line)) / calc(100% - 4 * var(--line)) calc(100% - 4 * var(--line)) no-repeat,
+      linear-gradient(var(--light) 0 100%) var(--line) var(--line) / calc(100% - 3 * var(--line)) calc(100% - 3 * var(--line)) no-repeat,
+      linear-gradient(var(--dark) 0 100%) var(--line) var(--line) / calc(100% - 2 * var(--line)) calc(100% - 2 * var(--line)) no-repeat,
+      linear-gradient(var(--outline) 0 100%) 0 0 / calc(100% - 1 * var(--line)) calc(100% - 1 * var(--line)) no-repeat,
+      var(--edge-low);
+    box-shadow: var(--lift);
+    & > img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+  .bare {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-shadow: var(--lift);
+  }
+
+  .fan {
+    position: relative;
+    container-type: inline-size;
+    perspective: 1800px;
+    & .blade {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: calc(10 - var(--d));
+      width: calc(var(--front) * var(--wider));
+      /* Its outer edge steps out evenly, not its middle, or a wide window
+         would hide the next. */
+      transform: translateX(calc(-50% + var(--i) * var(--step) + var(--side) * var(--front) * (1 - var(--wider)) / 2))
+        translateZ(calc(var(--d) * -150px)) rotateY(calc(var(--i) * -16deg));
+      filter: brightness(calc(1 - var(--d) * 0.06));
+    }
+    & .front {
+      position: relative;
+    }
+    & .window {
+      width: 100%;
+    }
+    & .frame,
+    & .bare {
+      --lift: 0 30px 60px -24px #0b1c2c99;
+    }
+    /* No part of a tab behind shows past the front one's. */
+    & .front ~ .blade .tab {
+      visibility: hidden;
+    }
+  }
+  .fan-two {
+    --front: 80cqw;
+    --step: 22.8cqw;
+    & .blade {
+      left: 40cqw;
+    }
+  }
+  .fan-three {
+    --front: 74cqw;
+    --step: 16.5cqw;
+  }
+  .fan-five {
+    --front: 66cqw;
+    --step: 12.8cqw;
+  }
+
+  .hero {
+    --page: min(var(--container-page), 100cqw - 2 * var(--edge));
+    --desktop: calc((var(--page) + var(--gutter)) * 10 / 12 - var(--gutter));
+    container-type: inline-size;
+  }
+  /* --step puts the outer desktops' edges on the screen's, as they are seen
+     turned and set back. Past 1920px they would leave the middle one. */
+  .fan-hero {
+    --front: var(--desktop);
+    --step: calc(59.09cqw - var(--front) * 0.4948);
+    max-width: 1920px;
+    margin-inline: auto;
+    perspective: none;
+    & .blade {
+      width: var(--front);
+      transform: translateX(-50%) perspective(220cqw) translateX(calc(var(--i) * var(--step)))
+        translateZ(calc(var(--d) * -40cqw)) rotateY(calc(var(--i) * -28deg));
+      filter: none;
+    }
+    & .bare {
+      box-shadow: none;
+    }
+  }
+
+  .desk {
+    --color-heading: var(--color-ground);
+    --color-body: var(--color-ground);
+    --color-mute: var(--color-ground);
+    --color-key: var(--color-ground);
+    --rule: #f7f2e84d;
+    --lift: 0 20px 40px -16px #0b1c2c99;
+    --focus: var(--color-yellow);
+    position: relative;
+    color: var(--color-ground);
+    background: var(--color-blue);
+  }
+
+  .ticked {
+    position: relative;
+    padding-left: 24px;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.45em;
+      left: 2px;
+      width: 9px;
+      height: 5px;
+      border: solid var(--color-key);
+      border-width: 0 0 2px 2px;
+      transform: rotate(-45deg);
+    }
+  }
+
+  /* Holds to the window's foot: one taller than the window scrolls to its end
+     and stays there, and a shorter one stays at the top. */
+  .beside {
+    @variant lg {
+      position: sticky;
+      bottom: 32px;
+      align-self: end;
+      min-height: calc(100vh - 64px);
+    }
+  }
+}

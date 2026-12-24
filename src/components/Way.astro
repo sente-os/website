@@ -1,0 +1,16 @@
+---
+interface Props {
+  as: "h2" | "h3";
+  title: string;
+  icon?: string;
+}
+
+const { as: Heading, title, icon } = Astro.props;
+---
+
+<section class="grid grid-cols-1 content-start gap-4 border-t-2 border-blue pt-6 text-body" aria-label={title}>
+  <Heading class="t-heading flex min-h-10 items-center gap-4">
+    {icon && <img class="size-[40px]" src={icon} alt="" width="40" height="40" />}{title}
+  </Heading>
+  <slot />
+</section>

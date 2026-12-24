@@ -1,0 +1,22 @@
+---
+interface Props {
+  system: string;
+  processor: string;
+}
+
+const { system, processor } = Astro.props;
+---
+
+<li
+  class:list={[
+    "flex min-h-[60px] flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-(--rule) py-4",
+    "[&>code]:basis-full [&>code]:text-heading",
+  ]}
+>
+  <p class:list={["text-sm/normal text-mute", { "flex-1": Astro.slots.has("button") }]}>
+    <b class="mr-2 text-base font-bold text-heading">{system}</b>{" "}
+    {processor}
+  </p>
+  <slot name="button" />
+  <slot />
+</li>

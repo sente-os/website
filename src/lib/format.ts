@@ -1,0 +1,21 @@
+export const megabytes = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)}\u00a0MB`;
+
+export const day = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+export const breakAtSlashes = (address: string) => address.replaceAll("/", "/<wbr>");
+
+/** As many whole sentences as a search engine shows, and one at least. */
+export function summary(text: string, most = 160): string {
+  const [first, ...rest] = text.split(/(?<=[.!?]) /);
+  let said = first;
+  for (const sentence of rest) {
+    if (said.length + 1 + sentence.length > most) break;
+    said += ` ${sentence}`;
+  }
+  return said;
+}
+
+const escaped = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+export const withCode = (text: string) => escaped(text).replace(/`([^`]+)`/g, "<code>$1</code>");

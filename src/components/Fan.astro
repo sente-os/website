@@ -1,0 +1,52 @@
+---
+import type { ShotId } from "@content/shots";
+import { shape, shot, widest } from "@lib/assets";
+import Shot from "@components/Shot.astro";
+
+interface Props {
+  of: string;
+  shots: ShotId[];
+  eager?: boolean;
+}
+
+const { of, shots, eager = false } = Astro.props;
+/* The front window's part of the fan: `--front` in site.css. */
+const kinds: Record<number, { name: string; share: number }> = {
+  2: { name: "fan-two", share: 0.8 },
+  3: { name: "fan-three", share: 0.74 },
+  5: { name: "fan-five", share: 0.66 },
+};
+const kind = kinds[shots.length];
+if (!kind) throw new Error(`${of}: a fan is of two windows, three or five`);
+
+const middle = Math.floor((shots.length - 1) / 2);
+const front = shot(shots[middle]);
+const most = Math.round(widest(front) / kind.share);
+
+const blades = shots.map((id, i) => {
+  const step = i - middle;
+  const wider = shape(shot(id)) / shape(front);
+  const part = kind.share * wider;
+  return {
+    id,
+    front: step === 0,
+    style: `--i: ${step}; --d: ${Math.abs(step)}; --side: ${Math.sign(step)}; --wider: ${wider.toFixed(3)}`,
+    sizes: `(width < 64rem) ${(part * 90).toFixed(1)}vw, min(${(part * 60).toFixed(1)}vw, ${Math.ceil(part * 950)}px)`,
+  };
+});
+---
+
+<div
+  class:list={["fan", kind.name]}
+  style={`max-width: ${most}px`}
+  role="group"
+  aria-label={`${shots.length} of ${of}’s windows`}
+>
+  {
+    blades.map(({ id, front, style, sizes }) => (
+      <div class:list={["blade", { front }]} style={style}>
+        <Shot id={id} active={front} eager={eager} sizes={sizes} />
+      </div>
+    ))
+  }
+</div>

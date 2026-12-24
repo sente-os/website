@@ -1,0 +1,228 @@
+---
+name: Sente
+description: getsente.io, a Haiku desktop at work, in the board's ink, gold and one face, on the board's paper.
+colors:
+  ink: "#161412"
+  body: "#423c37"
+  mute: "#615a53"
+  ground: "#f7f2e8"
+  gold: "#c38f22"
+  key: "#2a5db0"
+  blue: "#336698"
+  deep: "#0d4580"
+  yellow: "#ffcb00"
+  panel: "#d8d8d8"
+typography:
+  hero:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "9.3cqi, of the page's width"
+    fontWeight: 400
+    lineHeight: 1.02
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "2.25rem, and 1.875rem under 40rem"
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  verse:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "min(2vw - 2px, 1.875rem), and clamp(18px, 5.6vw, 1.875rem) under 64rem"
+    fontWeight: 400
+    lineHeight: 1.3
+    letterSpacing: "-0.025em"
+  heading:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 500
+    lineHeight: 1.25
+    letterSpacing: "-0.01em"
+  lead:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  copy:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  small:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.43
+  fine:
+    fontFamily: "Noto Sans Display Variable, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.33
+  code:
+    fontFamily: "ui-monospace, Noto Sans Mono, Menlo, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+rounded:
+  control: "3px"
+spacing:
+  "2": "8px"
+  "4": "16px"
+  "6": "24px"
+  "8": "32px"
+  gutter: "32px"
+  part: "clamp(48px, 5vw, 76px)"
+  apart: "one and a half of part"
+  edge: "clamp(20px, 5vw, 88px)"
+components:
+  button:
+    backgroundColor: "linear-gradient(#f7f7f7, #e2e2e2 55%, #d6d6d6)"
+    textColor: "#000000"
+    typography: "{typography.small}"
+    rounded: "{rounded.control}"
+    padding: "7px 20px"
+  button-default:
+    backgroundColor: "linear-gradient(#f7f7f7, #e2e2e2 55%, #d6d6d6)"
+    textColor: "#000000"
+    rounded: "{rounded.control}"
+    padding: "7px 20px"
+  window-tab-active:
+    backgroundColor: "linear-gradient(#fff1bc, #ffcb00)"
+    textColor: "#000000"
+    height: "35 of its picture's pixels"
+    padding: "7 and 8 of its picture's pixels"
+  window-frame:
+    backgroundColor: "{colors.panel}"
+    padding: "five lines"
+---
+
+# Design System: Sente
+
+The tokens above are `src/styles/site.css`'s, and that file is where any of them changes. Sente's brand board, `src/assets/brand/sente-board.png`, rules them: the site follows the board, and never the board the site. Who the site is for, and what it says, is `PRODUCT.md`'s.
+
+## Overview
+
+**Creative North Star: "A Haiku desktop at work"**
+
+The site is a Haiku desktop with Sente's apps open on it, and nothing a desktop would not have. Its pictures are real windows doing their jobs, drawn the size they are on the screen, each with Haiku's yellow tab; its controls are Haiku's buttons; its ground is the board's paper. Everything round them is quiet: one face, one ink, and few sizes.
+
+The board gives the brand: the gold pebble, its ink and its face. Haiku gives the furniture: its tab yellow, its blue, its panel grey, its control shapes. The site adds nothing of its own: no picture behind the words, no fade.
+
+Rejected: cards, boards or panels round a window, which shrink it; a decorative Deskbar; a picture behind words, which fights them; a second face; a light weight.
+
+**Key Characteristics:**
+- One face, Noto Sans Display, in three weights.
+- Real windows at their own size, standing straight on the paper.
+- A twelve-column grid split in two ways and no others: four and eight, or halves.
+- Four spaces inside a part, and two between parts.
+
+## Colors
+
+The board's warm ink and gold on its paper, with Haiku's own colours for Haiku's own things.
+
+### Primary
+- **Ink** (#161412): every heading and all text that is read; the board's ink.
+- **Gold** (#c38f22): the board's gold deep; a rule over a principle, the pebble's lower light.
+
+### Secondary
+- **Haiku Yellow** (#ffcb00): the active window's tab, and text selection. Haiku's, and nothing else is yellow.
+- **Haiku Blue** (#336698), **Deep** (#0d4580), **Key** (#2a5db0): Haiku Blue is every hero and the rule over a way to install; Deep, the apps' band; Key, a list's tick and the caret.
+
+### Neutral
+- **Ground** (#f7f2e8): the page; the board's paper.
+- **Body** (#423c37), **Mute** (#615a53): greys of the ink, for prose and for what is said aside.
+- **Panel** (#d8d8d8): a window's frame and Haiku's panels.
+
+### Named Rules
+**The Board Rules.** Ink, gold and face come from the board, and a grey is a tint of its ink, never a cool grey.
+
+**The Desktop Rule.** Every hero stands on Haiku Blue, the desktop its windows open on, and so does *Support Sente* on the home page; everything else, the apps' band apart, is on paper. All that is read on the blue is in Ground, which `.desk` sees to.
+
+## Typography
+
+**Face:** Noto Sans Display (variable), for everything but code and a window's title; ui-monospace for code, and Noto Sans, Haiku's own, for the title. The board's face, under the SIL Open Font Licence.
+
+### Hierarchy
+Four heading steps and four text sizes, all of them Tailwind's own but the hero; none is added or set by hand. They are given here in pixels at a browser's usual size, and set in rem, so that they grow with the size a visitor has chosen; the hero, and a haiku, follow the screen's width too, as their lines never break. What Haiku draws stays in pixels, and a window's tab in its picture's.
+- **Hero** (400, 26–134px, 1.02, -0.03em): the home page's line, "Modern. Coherent. Haiku.", on one line as wide as the page; the site's one peak.
+- **Title** (400, 36px, and 30px on a phone, 1.2; `t-title`): whatever names a thing: an app, a page, a part of a page.
+- **Verse** (400, 18–30px, 1.3): a haiku; three lines, never broken, sized for the longest to fit four columns, or a phone.
+- **Heading** (500, 20px, 1.25; `t-heading`): a thing inside a part: a principle, a way to install, a release. It is Lead's size, set apart by its weight.
+- **Lead** (20px, `text-xl`): the one paragraph that opens a part; never two parts' worth of prose. **Copy** (16px): all else that is read, a name's line under it among it. **Small** (14px, `text-sm`): what is said aside. **Fine** (12px, `text-xs`): the fine print. **Code** is Small. All are 400, at the line heights Tailwind gives them, but for Small and Fine in a way to install, at 1.5.
+
+### Named Rules
+**The Large Text Rule.** At twice a browser's usual text size, on a screen 320px wide, nothing is cut and no page scrolls sideways: a row of links wraps, a word longer than its line breaks, and no space set in rem reaches past the page's edge.
+
+**The Three Weights Rule.** Regular (400) for all that is read; Medium (500) for what a weight sets apart, and the logo; Bold (700) for Haiku's own labels: a default button, a window's title, a panel's names. No light, no semibold.
+
+**The Measure Rule.** Nothing that is read is wider than one measure, 65ch (`max-w-prose`).
+
+## Layout
+
+One grid, all the way down: twelve columns, a 32px gutter, a page of at most 1440px within an edge of 20–88px. Text starts on a column's left edge; none is centred. The grid is split in one of two ways. Why no third: each row had been fitted to what stood in it, until second columns began at seven places down the site.
+
+- **Split** (`split`), four columns and eight: words beside a window, or a title beside what is read under it. With `flip` it is eight and four. It is every row of an app on the home page, an app's page from its head to its foot, *Support*, *Credits* and the page that is not there.
+- **Halves** (`halves`), six and six: two of a kind. On the home page it is the apps' band, the two ways to install and *Support Sente*.
+
+What stands inside a column divides it evenly: four principles are the halves halved, and two windows in the eight have four each. So a left edge is at column one, five, seven or nine, and a name beside its icon is 72px in from it.
+
+**The Neighbours Rule.** Two parts one over the other on the same page, of the same kind, take the same split. A new part takes that of the part over it unless it is a different kind of thing.
+
+**The Whole Column Rule.** A window or a fan fills its columns. One whose picture is too small to is at its own size, from their left edge, never in their middle and never enlarged.
+
+**The home page:** the hero, the principles, the apps' band, the apps, the ways to install, *Support Sente*. An app's words and window change sides from row to row, in chess order, the words at the middle of the window's height. Spotty is last, with two panels beside its words. No heading has a screen to itself.
+
+**An app's page:** the hero has its icon, name and line, a rule, and its haiku, together at the middle of its windows' height, and nothing else. Under it, the four columns have its facts and how to get it, and stay in sight; the eight have what it is, what it does, what is new and whose work its pictures show. In one column, how to get it follows what it is.
+
+Spaces are Tailwind's. Inside a part there are four: **8** between a title and the line under it, or two lines of a list; **16** between paragraphs, and beside an icon; **24** between words and the window, the button or the list they go with; **32** between columns, and over a row of them. Between parts there are two: **part** (48–76px) over and under what stands on a ground, and **apart**, one and a half of it, between one app or part and the next on the same ground.
+
+The page gives way twice: at 40rem, to a phone, and at 64rem, where one column becomes two, everywhere at once.
+
+An icon is 56px beside a Title and in the apps' band, and 40px beside a Heading.
+
+## Elevation & Depth
+
+Flat paper, with windows lifted off it as on a desktop.
+
+**Shadow Vocabulary:**
+- **Lift** (`0 16px 36px -16px #0b1c2c5c`): a window or a bare shot on the page.
+- **Fan lift** (`0 30px 60px -24px #0b1c2c99`): a window in a fan.
+- **Desk lift** (`0 20px 40px -16px #0b1c2c99`): a window on the blue.
+
+A fan stands its windows in perspective: one in front, the rest turned 16° and 150px back each step. Nothing else has depth, and nothing moves.
+
+## Shapes
+
+Haiku's shapes, square almost everywhere: a control's corner is 3px. A window is square, with its tab on its top edge. Rules are full-width lines: 2px gold over a principle, 2px blue over a way to install, 1px tint of ink between rows.
+
+## Components
+
+Haiku's controls and windows keep Haiku's own measures, which stand outside the ladders.
+
+- **Bar:** the head of every page, on Ground with no line under it: the logo at the left, 128px wide and 96px on a phone, leading home; at the right the short link *See the apps*, then *Get Sente*, a default button. Where they do not fit on one line they wrap, under the logo. It scrolls away with the page.
+- **Button:** Haiku's, a grey gradient in a 1px #8a8a8a border with a 3px corner, Small text, 7px by 20px. A default button is bold, in a #555 border and a 3px #c9c9c9 ring, which turns the focus colour under the keyboard, and on the blue stands 2px off too.
+- **Short link:** underlined Small text on a line of its own, as *See Bento*, or a package's name that opens; a finger may land 8px above or below it.
+- **Window:** as app_server draws it, measured on a real one and in proportion to its picture, never at a size of its own: beside a picture taken at 1.4 pixels a point, the tab is 35 of the picture's pixels high, its title Noto Sans Bold at 18, its close box 24, its zoom's two squares 13 and 18, the small one in front, and the frame five lines: outline, light, face, dark, outline. Every line is one thickness, a whole number of the screen's pixels, but the boxes' outline, about half as thick on a sharp screen. The tab comes down over the frame's outline, which runs into its side. A window that has no zoom button on the desktop has none here. The front one's tab is yellow, and one behind is grey. A skin, Spotty, or what opens from Deskbar is shown bare, with the lift alone.
+- **Apps' band:** every app's icon over its name in white, each in a square of 88px, on the home page in one half, beside Sente's description, a Title, in the other, elsewhere in one row across the page, on a gradient from a lighter blue to Deep. The one under the pointer is lightened; the one whose page it is looks pressed in, darker with a shadow inside its edge, as a Haiku button that stays pressed. Its name keeps 4.5:1 in every state.
+- **Fan:** two windows of one app, three or five, as cards held in a hand, never a grid of them. The front one is in the middle, or at the left of two. A tab behind never shows past the front one's. Two panels too narrow for a fan, as Spotty's and Cally's, stand side by side.
+- **Hero's desktops:** three whole desktops, fanned from one edge of the screen to the other, and no wider than 1920px. The front one is ten of the page's twelve columns wide, under a line of all twelve. They have no shadow and no border.
+- **Footer:** the logo, and its links across from it; under them one line of small print. It is the same on every page, and stands at the window's foot where a page is shorter.
+- **Way to install:** plain columns, each under a blue rule, with a heading, a paragraph and its rows of packages or commands; the same on the home page and on an app's.
+- **What's new:** the latest release in full, its version in Heading and its day beside it; then a row to each before it, between 1px rules: its version, its line and its day. Nothing opens.
+- **An app's column:** its facts, each name in Mute, then its two ways to install, one under the other; at the left of its page, in sight as the rest scrolls.
+- **Share card:** 1280 by 640, drawn at twice that, on Haiku Blue: an app's icon, name and line beside its windows, each whole, with the logo at the foot; Sente's is its banner's picture. Its words are larger than the ladder's, as it is seen a few hundred points wide.
+- **Ticked list:** what else an app does that its paragraph does not say, under it, each line ticked in Key blue.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** take every colour, size, weight and space from `src/styles/site.css`'s tokens.
+- **Do** show real windows of the latest release, at their own size, with Haiku's tab.
+- **Do** lay a part out with `split` or `halves`, and look at the part over it first.
+- **Do** keep space inside a part to 8, 16, 24 or 32px.
+
+### Don't:
+- **Don't** set a font size, weight or space by hand, or add a step to a ladder without a need the ladder cannot meet.
+- **Don't** use a second face, a light weight or semibold.
+- **Don't** centre a section's words, or make another kind of row.
+- **Don't** draw a card, board or panel round a window.
+- **Don't** change the board to fit the site.

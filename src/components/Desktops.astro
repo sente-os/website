@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets";
+import games from "@assets/grounds/games.png";
+import london from "@assets/grounds/london.png";
+import media from "@assets/grounds/media.png";
+
+const desktops = [
+  {
+    src: games,
+    alt: "Games and Bento open among games being played, with the Mega Drive’s controls being set",
+  },
+  {
+    src: media,
+    alt: "Telly showing BBC One, Kino playing Big Buck Bunny, and Ditty playing a London radio station with its visualiser",
+  },
+  {
+    src: london,
+    alt: "A weekend in London being planned: the Royal Observatory in Flit, Greenwich in Maps, notes in Markdown, a chat in Boffin and Cally’s calendar",
+  },
+].map((desktop, i) => ({ ...desktop, step: i - 1, front: i === 1 }));
+---
+
+<div class="fan fan-hero mt-(--part)" role="group" aria-label="Three Haiku desktops with Sente’s apps open">
+  {
+    desktops.map(({ src, alt, step, front }) => (
+      <div class:list={["blade", { front }]} style={`--i: ${step}; --d: ${Math.abs(step)}`}>
+        <Image
+          class="bare"
+          src={src}
+          alt={alt}
+          widths={[640, 960, 1280, 1920, 2560, 3200]}
+          sizes={front ? "min(75vw, 1195px)" : "min(64vw, 1016px)"}
+          loading="eager"
+          fetchpriority={front ? "high" : "auto"}
+        />
+      </div>
+    ))
+  }
+</div>

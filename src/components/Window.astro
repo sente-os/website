@@ -1,0 +1,19 @@
+---
+interface Props {
+  title: string;
+  /** Its picture's width, in the picture's own pixels. */
+  pixels: number;
+  active?: boolean;
+  /** Without a zoom button. */
+  fixed?: boolean;
+  class?: string;
+  style?: string;
+}
+
+const { title, pixels, active = false, fixed = false, class: className, style } = Astro.props;
+---
+
+<div class:list={["window", className, { active }]} role="group" aria-label={title} style={`--pixels: ${pixels}; ${style ?? ""}`}>
+  <div class="tab"><i class="close" aria-hidden="true"></i><b>{title}</b>{!fixed && <i class="zoom" aria-hidden="true"></i>}</div>
+  <div class="frame"><slot /></div>
+</div>

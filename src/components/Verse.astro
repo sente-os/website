@@ -1,0 +1,19 @@
+---
+import type { Haiku } from "@content/apps";
+
+interface Props {
+  lines: Haiku;
+}
+
+const { lines } = Astro.props;
+---
+
+<p class="t-verse">
+  {
+    lines.map((line) => (
+      <>
+        <span class="block whitespace-nowrap">{line}</span>{" "}
+      </>
+    ))
+  }
+</p>

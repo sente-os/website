@@ -1,0 +1,106 @@
+---
+import pig from "@assets/pictures/piggy-bank.svg?url";
+import { apps, type App, type AppId } from "@content/apps";
+import { principles, support } from "@content/site";
+import { icon } from "@lib/assets";
+import { breakAtSlashes, megabytes } from "@lib/format";
+import { releases, repository } from "@lib/releases";
+import { siteSchema } from "@lib/schema";
+import AddRepository from "@components/AddRepository.astro";
+import AppRow from "@components/AppRow.astro";
+import Band from "@components/Band.astro";
+import Desktops from "@components/Desktops.astro";
+import Principles from "@components/Principles.astro";
+import SystemRow from "@components/SystemRow.astro";
+import Title from "@components/Title.astro";
+import Way from "@components/Way.astro";
+import Base from "@layouts/Base.astro";
+
+const description =
+  "Sente makes native apps for Haiku, designed to belong together: a software centre, a web browser, music, films, television, maps, games and more.";
+
+const rows = (["bento", "games", "flit", "ditty", "kino", "telly", "spotty"] satisfies AppId[]).map(
+  (id) => apps.find((app) => app.id === id) as App,
+);
+const unnamed: AppId[] = ["maps", "cally", "markdown"];
+const named = apps.filter(({ id }) => releases[id] && !unnamed.includes(id)).map(({ id }) => id);
+
+const bento = releases.bento;
+if (!bento) throw new Error("The home page offers Bento, which has no release");
+---
+
+<Base title="Sente: Modern. Coherent. Haiku." description={description} schema={siteSchema(description)}>
+  <section class="hero desk isolate overflow-clip py-(--part)">
+    <div class="px-(--edge)">
+      <div class="@container mx-auto max-w-page">
+        <h1 class="t-hero whitespace-nowrap">Modern. Coherent. Haiku.</h1>
+      </div>
+    </div>
+    <Desktops />
+  </section>
+
+  <section class="px-(--edge) py-(--part)">
+    <div class="mx-auto max-w-page">
+      <h2 class="t-title">{principles.title}</h2>
+      <p class="mt-2 max-w-prose text-xl text-body">{principles.lead}</p>
+      <Principles class="mt-8 lg:grid-cols-4" />
+    </div>
+  </section>
+
+  <div id="apps">
+    <Band line="Native apps for real needs, designed to belong together." />
+    <div class="overflow-clip px-(--edge) pb-(--part)">
+      {rows.map((app, i) => <AppRow app={app} flip={i % 2 === 1} />)}
+    </div>
+  </div>
+
+  <section class="px-(--edge) pt-[calc(var(--apart)-var(--part))] pb-(--part)" id="download">
+    <div class="mx-auto grid max-w-page gap-2">
+      <h2 class="t-title">Get Sente</h2>
+      <p class="max-w-prose text-xl text-body">
+        Sente is a family of apps, and you choose which to install. The easiest way to get them is with Bento,
+        Sente’s own software centre.
+      </p>
+    </div>
+    <div class="halves mt-8 items-start gap-y-(--part)">
+      <Way as="h3" title="With Bento" icon={icon("bento")}>
+        <p class="max-w-prose">
+          Download Bento and open the file to install it. Then choose Repositories… in the Bento menu, paste the address
+          for your system and press Add. Sente’s apps appear in Bento, with their updates.
+        </p>
+        <ul class="mt-2 border-b border-(--rule)">
+          {
+            bento.packages.map(({ system, processor, size, url, path }) => (
+              <SystemRow system={system} processor={`${processor}\u00a0· ${megabytes(size)}`}>
+                <a slot="button" class="button" href={url} aria-label={`Download Bento for ${system}, ${processor}`}>
+                  Download Bento
+                </a>
+                <code set:html={breakAtSlashes(repository(path))} />
+              </SystemRow>
+            ))
+          }
+        </ul>
+        <p class="max-w-prose text-sm/normal text-mute">Want just one app? You can download it from its page.</p>
+      </Way>
+      <Way as="h3" title="From Terminal">
+        <p class="max-w-prose">
+          One command adds Sente’s apps to HaikuDepot, and their updates then come with the system’s.
+        </p>
+        <AddRepository />
+        <p class="max-w-prose text-sm/normal text-mute">
+          Then install one, or several: <code class="text-heading">pkgman install {named.join(" ")}</code>
+        </p>
+      </Way>
+    </div>
+  </section>
+
+  <section class="desk px-(--edge) py-(--part)" aria-labelledby="support">
+    <div class="halves items-start">
+      <Title as="h2" id="support" icon={pig} name={support.title} line={support.line} loading="lazy" />
+      <div class="grid justify-items-start gap-6">
+        <p class="max-w-prose text-xl">{support.reason}</p>
+        <a class="button default" href="/support/">Support Sente</a>
+      </div>
+    </div>
+  </section>
+</Base>

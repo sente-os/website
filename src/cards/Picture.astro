@@ -1,0 +1,25 @@
+---
+import "@fontsource-variable/noto-sans";
+import "@fontsource-variable/noto-sans-display";
+import "@styles/site.css";
+
+interface Props {
+  title: string;
+  width: number;
+  height: number;
+}
+
+const { title, width, height } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="desk relative overflow-hidden" style={`width: ${width}px; height: ${height}px`}><slot /></div>
+  </body>
+</html>

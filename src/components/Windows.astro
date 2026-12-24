@@ -1,0 +1,35 @@
+---
+import type { ShotId } from "@content/shots";
+import { shot, sizes } from "@lib/assets";
+import Fan from "@components/Fan.astro";
+import Shot from "@components/Shot.astro";
+
+interface Props {
+  of: string;
+  shots: ShotId[];
+  /** From which width two panels, too narrow for a fan, stand side by side. */
+  pair: "sm" | "lg";
+  eager?: boolean;
+}
+
+const { of, shots, pair, eager = false } = Astro.props;
+const pairs = {
+  sm: { class: "sm:grid-cols-[repeat(2,fit-content(calc(50%-12px)))]", sizes: "(width < 40rem) 92vw, min(30vw, 459px)" },
+  lg: { class: "lg:grid-cols-2 lg:gap-x-(--gutter)", sizes: "(width < 64rem) 92vw, min(30vw, 459px)" },
+};
+const panels = shots.length === 2 && shots.every((id) => shot(id).bare);
+---
+
+{
+  shots.length === 1 ? (
+    <Shot id={shots[0]} active eager={eager} class="w-full" sizes={sizes.eight} />
+  ) : panels ? (
+    <div class:list={["grid grid-cols-1 items-start gap-6", pairs[pair].class]}>
+      {shots.map((id) => (
+        <Shot id={id} eager={eager} sizes={pairs[pair].sizes} />
+      ))}
+    </div>
+  ) : (
+    <Fan of={of} shots={shots} eager={eager} />
+  )
+}

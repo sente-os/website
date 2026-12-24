@@ -1,0 +1,145 @@
+---
+import { apps, type App } from "@content/apps";
+import { github } from "@content/site";
+import { icon, shot, sizes } from "@lib/assets";
+import { day, summary } from "@lib/format";
+import { releases } from "@lib/releases";
+import { appSchema } from "@lib/schema";
+import Band from "@components/Band.astro";
+import Changes from "@components/Changes.astro";
+import Install from "@components/Install.astro";
+import Lede from "@components/Lede.astro";
+import PictureCredits from "@components/PictureCredits.astro";
+import Shot from "@components/Shot.astro";
+import Title from "@components/Title.astro";
+import Verse from "@components/Verse.astro";
+import Windows from "@components/Windows.astro";
+import Base from "@layouts/Base.astro";
+
+export const getStaticPaths = () => apps.map((app) => ({ params: { id: app.id }, props: { app } }));
+
+interface Props {
+  app: App;
+}
+
+const { app } = Astro.props;
+const release = releases[app.id];
+const what = app.what[0].toLowerCase() + app.what.slice(1, -1);
+const features = (app.features ?? []).map((feature) => ({
+  ...feature,
+  paired: feature.shots.length > 1 && !feature.stacked && !feature.over,
+}));
+---
+
+<Base
+  title={`${app.name}: ${what} · Sente`}
+  description={summary(app.lede)}
+  image={{ card: app.id, alt: `${app.name}, ${what}` }}
+  schema={appSchema(app)}
+>
+  <article aria-labelledby="name">
+    <header class="desk isolate overflow-clip px-(--edge) py-(--part)">
+      <div class="split items-center">
+        <div class="grid gap-6">
+          <Title as="h1" id="name" icon={icon(app.id)} name={app.name} line={app.what} />
+          <div class="border-t border-(--rule) pt-6"><Verse lines={app.haiku} /></div>
+        </div>
+        <div>
+          <Windows of={app.name} shots={app.hero} pair="sm" eager />
+        </div>
+      </div>
+    </header>
+
+    <div class="px-(--edge) py-(--part)">
+      <div class="split gap-y-(--part) lg:grid-rows-[auto_1fr]">
+        <section class="lg:col-start-2" aria-label={`What ${app.name} is`}>
+          <p class="max-w-prose text-xl text-body"><Lede app={app} /></p>
+          {app.note && <p class="mt-4 max-w-prose text-sm text-body">{app.note}</p>}
+          {
+            app.also && (
+              <ul class="mt-6 grid max-w-prose gap-2 text-body">
+                {app.also.map((line) => (
+                  <li class="ticked">{line}</li>
+                ))}
+              </ul>
+            )
+          }
+        </section>
+
+        <aside
+          class="beside grid content-start gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          aria-label={release ? `Install ${app.name}` : `${app.name} in short`}
+        >
+          <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm text-body [&_dt]:text-mute">
+            <dt>Version</dt>
+            <dd class="tabular-nums">{release?.version ?? "Not released yet"}</dd>
+            {
+              release && (
+                <>
+                  <dt>Released</dt>
+                  <dd class="tabular-nums">{day(release.date)}</dd>
+                </>
+              )
+            }
+            {
+              app.builtOn && (
+                <>
+                  <dt>Built on</dt>
+                  <dd>
+                    <a class="link" href={app.builtOn.href} target="_blank">{app.builtOn.name}</a>{app.builtOn.note}
+                  </dd>
+                </>
+              )
+            }
+            {
+              release && (
+                <>
+                  <dt>Source</dt>
+                  <dd>
+                    <a class="link reach" href={`${github}/${app.id}`} target="_blank">GitHub</a>
+                  </dd>
+                </>
+              )
+            }
+          </dl>
+          {release && <Install app={app} release={release} />}
+        </aside>
+
+        <div class="grid grid-cols-1 content-start gap-y-(--part) lg:col-start-2">
+          {
+            features.map(({ title, line, shots, paired, over }) => (
+              <section>
+                <h2 class="t-title">{title}</h2>
+                <p class="mt-2 max-w-prose text-body">{line}</p>
+                <div class:list={["mt-6 grid grid-cols-1 gap-(--gutter)", { "items-start sm:grid-cols-2": paired, "isolate pb-[10%]": over }]}
+                  style={over && `--share: ${((shot(shots[1]).src.width / shot(shots[0]).src.width) * 100).toFixed(1)}%`}
+                >
+                  {shots.map((id, i) => (
+                    <Shot
+                      id={id}
+                      active={shots.length === 1 || (over && i === 1)}
+                      class={over ? (i === 1 ? "z-10 col-start-1 row-start-1 -mb-[10%] mr-[2.5%] w-(--share) self-end justify-self-end" : "col-start-1 row-start-1 w-full") : "w-full"}
+                      sizes={paired ? sizes.four : sizes.eight}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))
+          }
+          {
+            release && release.changes.length > 0 && (
+              <section aria-labelledby="new">
+                <h2 class="t-title mb-6" id="new">
+                  What’s new
+                </h2>
+                <Changes app={app} changes={release.changes} />
+              </section>
+            )
+          }
+          {app.credits && <PictureCredits of={app.credits} />}
+        </div>
+      </div>
+    </div>
+  </article>
+  <Band current={app} />
+</Base>

@@ -1,0 +1,41 @@
+---
+import mark from "@assets/brand/sente-mark.svg?url";
+import { apps, type App } from "@content/apps";
+import AppCard from "./AppCard.astro";
+import Picture from "./Picture.astro";
+import Portal from "./Portal.astro";
+import Signs from "./Signs.astro";
+
+interface Props {
+  width: number;
+  height: number;
+  app?: App;
+}
+
+export const getStaticPaths = () => [
+  { params: { name: "avatar" }, props: { width: 500, height: 500 } },
+  { params: { name: "banner" }, props: { width: 1200, height: 630 } },
+  { params: { name: "kofi" }, props: { width: 1200, height: 400 } },
+  { params: { name: "sente" }, props: { width: 1280, height: 640 } },
+  ...apps.map((app) => ({ params: { name: app.id }, props: { width: 1280, height: 640, app } })),
+];
+
+const { name } = Astro.params;
+const { width, height, app } = Astro.props;
+---
+
+<Picture title={`${name} · Sente`} width={width} height={height}>
+  {
+    app ? (
+      <AppCard app={app} />
+    ) : name === "avatar" ? (
+      <div class="grid h-full place-items-center bg-ground">
+        <img src={mark} alt="Sente" width="300" height="300" />
+      </div>
+    ) : name === "kofi" ? (
+      <Signs width={width} height={height} />
+    ) : (
+      <Portal width={width} height={height} />
+    )
+  }
+</Picture>

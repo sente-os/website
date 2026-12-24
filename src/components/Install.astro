@@ -1,0 +1,57 @@
+---
+import type { App } from "@content/apps";
+import { megabytes } from "@lib/format";
+import type { Release } from "@lib/releases";
+import AddRepository from "@components/AddRepository.astro";
+import SystemRow from "@components/SystemRow.astro";
+import Way from "@components/Way.astro";
+
+interface Props {
+  app: App;
+  release: Release;
+}
+
+const { app, release } = Astro.props;
+---
+
+<div class="grid items-start gap-6">
+  <Way as="h2" title="Download">
+    <p class="max-w-prose">
+      Open the file, and the system installs {app.name}. For updates, add Sente’s repository too.
+    </p>
+    <ul class="mt-2">
+      {
+        release.packages.map(({ system, processor, url, file, size, sha256 }) => (
+          <SystemRow system={system} processor={processor}>
+            <a
+              slot="button"
+              class="button"
+              href={url}
+              aria-label={`Download ${app.name} ${release.version} for ${system}`}
+            >
+              Download
+            </a>
+            <details class="basis-full text-xs/normal wrap-anywhere text-mute">
+              <summary class="reach">
+                {file} · <span class="whitespace-nowrap">{megabytes(size)}</span>
+              </summary>
+              <p>
+                SHA-256 <code class="text-xs text-heading">{sha256}</code>
+              </p>
+            </details>
+          </SystemRow>
+        ))
+      }
+    </ul>
+  </Way>
+  <Way as="h2" title="With updates">
+    <p class="max-w-prose">
+      Add Sente’s repository once, and all its apps are yours to install and keep up to date, in Bento or HaikuDepot. In
+      Terminal, type:
+    </p>
+    <AddRepository />
+    <p class="max-w-prose text-sm/normal text-mute">
+      Then look for {app.name} in either, or type <code class="inline-block text-heading">pkgman install {app.id}</code>
+    </p>
+  </Way>
+</div>

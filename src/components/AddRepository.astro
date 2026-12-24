@@ -1,0 +1,17 @@
+---
+import { breakAtSlashes } from "@lib/format";
+import { repository, systems } from "@lib/releases";
+import SystemRow from "@components/SystemRow.astro";
+---
+
+<ul class="mt-2 border-b border-(--rule)">
+  {
+    systems.map(({ system, processor, path }) => (
+      <SystemRow system={system} processor={processor}>
+        <code>
+          pkgman add-repo <span class="inline-block" set:html={breakAtSlashes(repository(path))} />
+        </code>
+      </SystemRow>
+    ))
+  }
+</ul>
