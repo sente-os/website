@@ -12,17 +12,20 @@ interface Props {
 }
 
 const { app, release } = Astro.props;
+/* Bento adds Sente's repository itself. */
+const isBento = app.id === "bento";
 ---
 
 <div class="grid items-start gap-6">
   <Way as="h2" title="Download">
     <p class="max-w-prose">
-      Open the file, and the system installs {app.name}. For updates, add Sente’s repository too.
+      Open the file, and the system installs {app.name}.{" "}
+      {isBento ? "Sente’s apps are in it, with their updates." : "For updates, add Sente’s repository too."}
     </p>
     <ul class="mt-2">
       {
-        release.packages.map(({ system, processor, url, file, size, sha256 }) => (
-          <SystemRow system={system} processor={processor}>
+        release.packages.map(({ system, since, processor, url, file, size, sha256 }) => (
+          <SystemRow system={system} since={since} processor={processor}>
             <a
               slot="button"
               class="button"
@@ -44,7 +47,7 @@ const { app, release } = Astro.props;
       }
     </ul>
   </Way>
-  <Way as="h2" title="With updates">
+  <Way as="h2" title={isBento ? "From Terminal" : "With updates"}>
     <p class="max-w-prose">
       Add Sente’s repository once, and all its apps are yours to install and keep up to date, in Bento or HaikuDepot. In
       Terminal, type:

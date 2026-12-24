@@ -1,10 +1,13 @@
 ---
 interface Props {
   system: string;
+  since: string;
   processor: string;
+  size?: string;
 }
 
-const { system, processor } = Astro.props;
+const { system, since, processor, size } = Astro.props;
+const facts = [`${since} or newer`, processor, size].filter(Boolean);
 ---
 
 <li
@@ -15,7 +18,7 @@ const { system, processor } = Astro.props;
 >
   <p class:list={["text-sm/normal text-mute", { "flex-1": Astro.slots.has("button") }]}>
     <b class="mr-2 text-base font-bold text-heading">{system}</b>{" "}
-    {processor}
+    {facts.map((fact, i) => [<span class="inline-block">{i < facts.length - 1 ? `${fact}\u00a0·` : fact}</span>, " "])}
   </p>
   <slot name="button" />
   <slot />

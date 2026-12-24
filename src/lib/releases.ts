@@ -3,6 +3,7 @@ import { changelog, type Entry } from "@lib/changelog";
 
 export interface Package {
   system: string;
+  since: string;
   processor: string;
   path: string;
   url: string;
@@ -19,11 +20,6 @@ export interface Release {
 }
 
 export const repository = (path: string) => `https://pkg.getsente.io/${path}`;
-
-export const systems = [
-  { system: "Haiku", processor: "64-bit Intel or AMD", path: "haiku/x86_64" },
-  { system: "air/OS", processor: "64-bit ARM", path: "airos/arm64" },
-];
 
 const raw = "https://raw.githubusercontent.com/sente-os";
 const packageLine =
@@ -44,6 +40,21 @@ async function get(url: string, method = "GET", retries = 2): Promise<Response |
 }
 
 const text = async (url: string) => (await get(url))?.text();
+
+/* The oldest system the packages are for is written where they are built. */
+async function since(path: string) {
+  const target = `${raw}/packages/main/cross/targets/${path.replace("/", "-")}`;
+  const found = /^SINCE="(.+)"$/m.exec((await text(target)) ?? "");
+  if (!found) throw new Error(`${target}: it does not say the oldest system it is for`);
+  return found[1];
+}
+
+export const systems = await Promise.all(
+  [
+    { system: "Haiku", processor: "64-bit Intel or AMD", path: "haiku/x86_64" },
+    { system: "air/OS", processor: "64-bit ARM", path: "airos/arm64" },
+  ].map(async (system) => ({ ...system, since: await since(system.path) })),
+);
 
 function parseRegistry(app: AppId, registry: string) {
   const lines = registry

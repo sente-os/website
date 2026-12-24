@@ -44,7 +44,7 @@ An app has two texts, each written once and copied to the rest word for word:
 
 - An app with no page here, as Solitaire and Lovat, has its paragraph written in its README, and its `DESCRIPTION` copied from there. Resonant Grand, another's, has a description of its own.
 - **Say what someone gets, never how it works inside.** The copy is for a person at their desktop, as Apple's is: what they can do, and what it spares them. No filesystem, attributes, folders' paths, packages' insides, protocols or services; that an event is a file in `~/calendar` is for the README. A format is named only where someone has to know whether their file will open. Terminal is offered, never the first way.
-- A button and the part it leads to have one name, as *Get Sente*. That part says how Bento comes into it: Bento shows Sente's apps only once Sente's repository is added in it.
+- A button and the part it leads to have one name, as *Get Sente*. Beside each system it says the oldest version the apps are for, before the processor.
 - **Say what Sente stands for, never defend it.** No answer to an objection nobody made, no comparison with other desktops or with Haiku's forks, and no start from what Haiku lacks.
 - *What we believe* is the vision: it names no app and no feature, and claims nothing the apps do not do. BeOS is not named on the site, as not everyone knows it.
 - **Sell the app, never explain it.** The paragraph says why someone would want the app, in two or three short sentences of everyday English. No instructions, no list of buttons and keys, and nothing the picture beside it already shows; Spotty's Alt+Space is the exception, as it is what Spotty is.
@@ -63,7 +63,7 @@ An app has two texts, each written once and copied to the rest word for word:
 
 ## Operating Context
 
-Sente's apps run on air/OS and on Haiku, and are installed by Bento. There are two ways to get Sente: download Bento's package for one's system, open it, and add Sente's repository in Bento; or add the repository in Terminal. It is added once, and every app is then in Bento, HaikuDepot and pkgman, updated with the system. Any one app can also be downloaded from its page and opened, and has updates once the repository is added. Each app has a page of its own: its windows, what it does, how to install it, and its changes.
+Sente's apps run on air/OS and on Haiku, and are installed by Bento. There are two ways to get Sente: download Bento's package for one's system and open it, and Bento has every app; or add the repository in Terminal. It is added once, and every app is then in Bento, HaikuDepot and pkgman, updated with the system. Any one app can also be downloaded from its page and opened, and has updates once the repository is added. Each app has a page of its own: its windows, what it does, how to install it, and its changes.
 
 ## Capabilities and Constraints
 

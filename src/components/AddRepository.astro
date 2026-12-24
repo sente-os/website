@@ -6,8 +6,8 @@ import SystemRow from "@components/SystemRow.astro";
 
 <ul class="mt-2 border-b border-(--rule)">
   {
-    systems.map(({ system, processor, path }) => (
-      <SystemRow system={system} processor={processor}>
+    systems.map(({ system, since, processor, path }) => (
+      <SystemRow system={system} since={since} processor={processor}>
         <code>
           pkgman add-repo <span class="inline-block" set:html={breakAtSlashes(repository(path))} />
         </code>

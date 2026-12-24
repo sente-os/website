@@ -3,8 +3,8 @@ import pig from "@assets/pictures/piggy-bank.svg?url";
 import { apps, type App, type AppId } from "@content/apps";
 import { principles, support } from "@content/site";
 import { icon } from "@lib/assets";
-import { breakAtSlashes, megabytes } from "@lib/format";
-import { releases, repository } from "@lib/releases";
+import { megabytes } from "@lib/format";
+import { releases } from "@lib/releases";
 import { siteSchema } from "@lib/schema";
 import AddRepository from "@components/AddRepository.astro";
 import AppRow from "@components/AppRow.astro";
@@ -65,17 +65,15 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
     <div class="halves mt-8 items-start gap-y-(--part)">
       <Way as="h3" title="With Bento" icon={icon("bento")}>
         <p class="max-w-prose">
-          Download Bento and open the file to install it. Then choose Repositories… in the Bento menu, paste the address
-          for your system and press Add. Sente’s apps appear in Bento, with their updates.
+          Download Bento and open the file to install it. Sente’s apps are in it, with their updates.
         </p>
         <ul class="mt-2 border-b border-(--rule)">
           {
-            bento.packages.map(({ system, processor, size, url, path }) => (
-              <SystemRow system={system} processor={`${processor}\u00a0· ${megabytes(size)}`}>
+            bento.packages.map(({ system, since, processor, size, url }) => (
+              <SystemRow system={system} since={since} processor={processor} size={megabytes(size)}>
                 <a slot="button" class="button" href={url} aria-label={`Download Bento for ${system}, ${processor}`}>
                   Download Bento
                 </a>
-                <code set:html={breakAtSlashes(repository(path))} />
               </SystemRow>
             ))
           }
