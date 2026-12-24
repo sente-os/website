@@ -5,14 +5,11 @@ interface Props {
   app: App;
 }
 
-const { lede, builtOn } = Astro.props.app;
-const at = builtOn ? lede.indexOf(builtOn.name) : -1;
+const { lede, names = [] } = Astro.props.app;
+const html = names.reduce((text, { name, href }) => {
+  const target = href.startsWith("https:") ? ' target="_blank"' : "";
+  return text.replace(name, `<a class="link" href="${href}"${target}>${name}</a>`);
+}, lede);
 ---
 
-{
-  builtOn && at >= 0 ? (
-    <>{lede.slice(0, at)}<a class="link" href={builtOn.href} target="_blank">{builtOn.name}</a>{lede.slice(at + builtOn.name.length)}</>
-  ) : (
-    lede
-  )
-}
+<Fragment set:html={html} />

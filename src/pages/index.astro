@@ -42,7 +42,7 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
   <section class="px-(--edge) py-(--part)">
     <div class="mx-auto max-w-page">
       <h2 class="t-title">{principles.title}</h2>
-      <p class="mt-2 max-w-prose text-xl text-body">{principles.lead}</p>
+      <p class="mt-2 max-w-prose text-xl text-body [&_a]:link" set:html={principles.lead} />
       <Principles class="mt-8 lg:grid-cols-4" />
     </div>
   </section>

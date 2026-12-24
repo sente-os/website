@@ -59,7 +59,7 @@ const features = (app.features ?? []).map((feature) => ({
             app.also && (
               <ul class="mt-6 grid max-w-prose gap-2 text-body">
                 {app.also.map((line) => (
-                  <li class="ticked">{line}</li>
+                  <li class="ticked [&_a]:link" set:html={line} />
                 ))}
               </ul>
             )
@@ -110,7 +110,7 @@ const features = (app.features ?? []).map((feature) => ({
             features.map(({ title, line, shots, paired, over }) => (
               <section>
                 <h2 class="t-title">{title}</h2>
-                <p class="mt-2 max-w-prose text-body">{line}</p>
+                <p class="mt-2 max-w-prose text-body [&_a]:link" set:html={line} />
                 <div class:list={["mt-6 grid grid-cols-1 gap-(--gutter)", { "items-start sm:grid-cols-2": paired, "isolate pb-[10%]": over }]}
                   style={over && `--share: ${((shot(shots[1]).src.width / shot(shots[0]).src.width) * 100).toFixed(1)}%`}
                 >

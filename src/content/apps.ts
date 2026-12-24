@@ -8,6 +8,7 @@ export type Haiku = [string, string, string];
 
 export interface Feature {
   title: string;
+  /** As HTML: it may link. */
   line: string;
   shots: ShotId[];
   stacked?: true;
@@ -23,7 +24,10 @@ export interface App {
   category: string;
   haiku: Haiku;
   lede: string;
+  /** What the lede names and links to. */
+  names?: { name: string; href: string }[];
   note?: string;
+  /** As HTML: each may link. */
   also?: string[];
   hero: ShotId[];
   /** Its windows on the home page, where they are not its hero's. */
@@ -41,7 +45,7 @@ export const apps: App[] = [
     what: "A software centre for Haiku.",
     category: "UtilitiesApplication",
     haiku: ["The lid lifts. Plum, rice,", "one green leaf between the two.", "Where will you begin?"],
-    lede: "Bento is where you find new apps for Haiku and look after the ones you have. Search across all your repositories, or explore by category. Apps install in the background, so you can carry on browsing.",
+    lede: "Bento is a single place to find and manage your apps on Haiku. Explore by category or search across your repositories, and keep everything up to date.",
     hero: ["bento-updates", "bento-all", "bento-install"],
     features: [
       {
@@ -68,7 +72,7 @@ export const apps: App[] = [
     features: [
       {
         title: "Console games.",
-        line: "Install an emulator from the game’s page and play with the keyboard or a gamepad. Games shows you the console’s own pad, so you always know which button is which.",
+        line: "Play your favourite retro games from the Mega Drive, NES, Nintendo 64 and more. Add the ones you have, and they appear on the shelf with their covers and screenshots.",
         shots: ["games-page-sonic", "games-controls"],
         over: true,
       },
@@ -87,6 +91,7 @@ export const apps: App[] = [
     category: "BrowserApplication",
     haiku: ["A bird on the sill.", "It has seen the other shore", "and comes back singing."],
     lede: "Flit brings Ladybird, a truly independent web browser, to Haiku as a first-class citizen. It is a native browser, simple to use, beautifully designed and deeply integrated with your desktop.",
+    names: [{ name: "Ladybird", href: "https://ladybird.org" }],
     note: "Ladybird is still in alpha, so some websites will not work in Flit yet, and it may crash at times. Printing, private windows and saved passwords are still to come.",
     hero: ["flit-page"],
     home: ["flit-search"],
@@ -111,7 +116,7 @@ export const apps: App[] = [
     what: "A music player for Haiku.",
     category: "MultimediaApplication",
     haiku: ["An old song comes on.", "The small green numbers count up.", "Rain, and no hurry."],
-    lede: "Ditty plays your music and internet radio in the spirit of Winamp 2. Dress it in any skin you like, watch visualisations that move with the music, and keep the mini-player at hand in Deskbar.",
+    lede: "Ditty plays your music and internet radio in the spirit of Winamp 2. The skins and visualisations you remember are here, and the mini-player is always at hand in Deskbar.",
     also: ["Plays MP3, AAC, FLAC, Ogg and WAV files."],
     hero: ["ditty-skin-jeans", "ditty-skin-ascii", "ditty-skin-classic", "ditty-skin-microchip", "ditty-winamp"],
     home: ["ditty-player", "ditty-winamp", "ditty-visual-2"],
@@ -128,7 +133,7 @@ export const apps: App[] = [
       },
       {
         title: "1,420 MilkDrop visualisations.",
-        line: "Sit back and watch them dance to your music.",
+        line: "Enough for a new one every day for almost four years.",
         shots: ["ditty-skin-soundlair", "ditty-skin-purple", "ditty-skin-necromech", "ditty-skin-bento"],
       },
     ],
@@ -139,7 +144,7 @@ export const apps: App[] = [
     what: "A video player for Haiku.",
     category: "MultimediaApplication",
     haiku: ["The lamps are put out.", "On the wall, another sea", "begins to come in."],
-    lede: "Kino brings the feel of a cinema to your desktop. It is an elegant, uncluttered player for your films and series, made for sitting back and watching.",
+    lede: "Kino brings the feel of a cinema to your desktop. It is a lightweight, elegant player with nothing to distract you.",
     hero: ["kino-classic"],
     home: ["kino-floating"],
     features: [
@@ -176,11 +181,12 @@ export const apps: App[] = [
     category: "TravelApplication",
     haiku: ["A name, typed slowly.", "The river bends to meet it.", "Your grandmother’s street."],
     lede: "Maps is a map of the whole world, based on OpenStreetMap. Find the street you need, wander through cities you’ve never been to, and save the places you want to visit.",
+    names: [{ name: "OpenStreetMap", href: "https://www.openstreetmap.org" }],
     hero: ["maps-city"],
     features: [
       {
-        title: "Go anywhere.",
-        line: "Look up a place and learn more about it before you go.",
+        title: "Your favourite places.",
+        line: 'The map opens in an instant, and any place you save is just a few letters away in <a href="/apps/spotty/">Spotty</a>.',
         shots: ["maps-search", "maps-place"],
         stacked: true,
       },
@@ -203,6 +209,11 @@ export const apps: App[] = [
     category: "UtilitiesApplication",
     haiku: ["Where did I put it?", "Two keys, then half of a word.", "There, in the long grass."],
     lede: "Spotty puts everything on your computer one shortcut away. Press Alt+Space to open an app, a document or a game, a favourite place in Maps, or a page from your Flit bookmarks and history. You can even ask Boffin a question and read the answer on the spot.",
+    names: [
+      { name: "Maps", href: "/apps/maps/" },
+      { name: "Flit", href: "/apps/flit/" },
+      { name: "Boffin", href: "/apps/boffin/" },
+    ],
     hero: ["spotty-london"],
     home: ["spotty-london", "spotty-game"],
     features: [
@@ -222,7 +233,7 @@ export const apps: App[] = [
     haiku: ["Fog has closed the road.", "Still, the lamp knows a story", "and tells only you."],
     lede: "Boffin lets you chat with Gemma, Llama, Qwen and other AI models on your own computer. Ask a question, translate text or get help with your writing, in private and without a subscription.",
     note: "Small models are often wrong and still need a powerful computer. Always double-check their answers.",
-    also: ["Works with Spotty, so you can ask a question from anywhere on your desktop."],
+    also: ['Works with <a href="/apps/spotty/">Spotty</a>, so you can ask a question from anywhere on your desktop.'],
     hero: ["boffin-chat"],
     features: [
       {

@@ -10,7 +10,7 @@ export const support = {
 
 export const principles = {
   title: "What we believe",
-  lead: "Haiku is like no other. It has its own way of doing things, and we believe in it. Every part works with every other, and nothing is there without a reason. This is our foundation.",
+  lead: '<a href="https://www.haiku-os.org" target="_blank">Haiku</a> is like no other. It’s fast, clear and consistent. It has its own way of doing things, and we love it. This is our foundation.',
   list: [
     {
       name: "Coherent",
