@@ -35,14 +35,14 @@ Sente's own words, the same wherever it is presented:
 | Its line | Modern. Coherent. Haiku. |
 | Its description | Native apps for real needs, designed to belong together. |
 
-An app has three texts, each written once and copied to the rest word for word:
+An app has two texts, each written once and copied to the rest word for word:
 
 | Text | Says | Written in | Copied to |
 |---|---|---|---|
 | Line | what it is: "A music player for Haiku." | `what` in `src/content/apps.ts` | its README's first line; its `dune-project`'s synopsis and GitHub's description, with no full stop; `SUMMARY` in its `package/build.sh`, as "A music player" |
-| Short description | what one does with it, in a sentence or three | `DESCRIPTION` in its `package/build.sh` | the store, Bento and HaikuDepot among it, by its release |
-| Paragraph | what one gets from it, in two or three sentences | `lede` in `src/content/apps.ts` | its README, under the line |
+| Paragraph | what one gets from it, in two or three sentences | `lede` in `src/content/apps.ts` | its README, under the line; `DESCRIPTION` in its `package/build.sh`, with no links, which the store shows, Bento and HaikuDepot among it, from its next release |
 
+- An app with no page here, as Solitaire and Lovat, has its paragraph written in its README, and its `DESCRIPTION` copied from there. Resonant Grand, another's, has a description of its own.
 - **Say what someone gets, never how it works inside.** The copy is for a person at their desktop, as Apple's is: what they can do, and what it spares them. No filesystem, attributes, folders' paths, packages' insides, protocols or services; that an event is a file in `~/calendar` is for the README. A format is named only where someone has to know whether their file will open. Terminal is offered, never the first way.
 - A button and the part it leads to have one name, as *Get Sente*. That part says how Bento comes into it: Bento shows Sente's apps only once Sente's repository is added in it.
 - **Say what Sente stands for, never defend it.** No answer to an objection nobody made, no comparison with other desktops or with Haiku's forks, and no start from what Haiku lacks.
