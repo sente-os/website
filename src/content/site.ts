@@ -1,5 +1,5 @@
 export const github = "https://github.com/sente-os";
-export const discussions = `${github}/.github/discussions`;
+export const discussions = "https://github.com/orgs/sente-os/discussions";
 export const kofi = "https://ko-fi.com/M2C42CU8AK";
 
 export const support = {
