@@ -1,9 +1,8 @@
 # AGENTS.md
 
 This repository is in Astro: Sente's site, getsente.io, built to static files.
-Work lands on `main` directly. This file is for anyone changing it, human or
-agent; what Sente is, and how its parts fit, is in the `AGENTS.md` of the
-folder this repository is in.
+Work lands on `main` directly. What Sente is, and how its parts fit, is in the
+`AGENTS.md` of the folder this repository is in.
 
 | Before changing | Read |
 |---|---|
@@ -46,7 +45,7 @@ picture of it, is taken again.
 
 ## Code
 
-- A page's layout is Tailwind's utilities in its markup, as on Hypha's sites.
+- A page's layout is Tailwind's utilities in its markup.
 - A file in another folder is imported by its alias, `@components/`,
   `@content/`, `@lib/` and the rest in `tsconfig.json`, never by `../`.
 - A comment says only what the code cannot: a decision a later change would

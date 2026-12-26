@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Astro and Tailwind, built to static files, as Hypha's sites are. It is published at getsente.io, by GitHub Pages, on each push to `main`.
+Astro and Tailwind, built to static files. It is published at getsente.io, by GitHub Pages, on each push to `main`.
 
 ## Users
 
@@ -77,7 +77,7 @@ Sente's apps run on air/OS and on Haiku, and are installed by Bento. There are t
 - Sente is an independent maker of apps for Haiku, working in Haiku's language and never mistaken for the Haiku project: Haiku's leaf, logo and name are never Sente's marks, and Haiku is named only as the system the apps are for: never "a Haiku project" or "a Haiku desktop project", which read as the Haiku project's own.
 - Every place Sente shows itself, the site, GitHub, pkg.getsente.io and a blog to come, is a Haiku desktop at work, signed by the gold pebble where Haiku's leaf would be.
 - The site says nothing of a system of Sente's own.
-- The name is Sente, at getsente.io and github.com/sente-os. Nothing a visitor sees names Hypha.
+- The name is Sente, at getsente.io and github.com/sente-os. Nothing a visitor sees names a company behind it.
 - The site is fashioned after Haiku and air/OS in its interface and palette; airos.works is liked for its overall look and feel.
 - The voice and feel: minimal, zen, Japanese, as a haiku; light, fast, wise, caring for people.
 - The home page's hero is Sente's line. An app's page's has a haiku about the app, a moment and not a list of features. All other prose comes after the hero, plain and exact: it says what a thing is and does.
