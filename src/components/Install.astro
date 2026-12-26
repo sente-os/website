@@ -1,10 +1,11 @@
 ---
+import download from "@assets/pictures/download.svg?url";
+import terminal from "@assets/pictures/terminal.svg?url";
 import type { App } from "@content/apps";
 import { megabytes } from "@lib/format";
 import type { Release } from "@lib/releases";
 import AddRepository from "@components/AddRepository.astro";
 import SystemRow from "@components/SystemRow.astro";
-import Way from "@components/Way.astro";
 
 interface Props {
   app: App;
@@ -16,13 +17,18 @@ const { app, release } = Astro.props;
 const isBento = app.id === "bento";
 ---
 
-<div class="grid items-start gap-6">
-  <Way as="h2" title="Download">
-    <p class="max-w-prose">
-      Open the file, and the system installs {app.name}.{" "}
-      {isBento ? "Sente’s apps are in it, with their updates." : "For updates, add Sente’s repository too."}
-    </p>
-    <ul class="mt-2">
+<div class="ways mt-2 grid gap-8">
+  <div class="tabs" role="tablist" aria-label={`Ways to install ${app.name}`} hidden>
+    <button type="button" role="tab" id="by-file" aria-controls="file">
+      <img src={download} alt="" width="24" height="24" />Download
+    </button>
+    <button type="button" role="tab" id="by-terminal" aria-controls="terminal">
+      <img src={terminal} alt="" width="24" height="24" />Terminal
+    </button>
+  </div>
+  <section class="way" id="file" aria-labelledby="by-file">
+    <h2 class="t-heading mb-4">Download</h2>
+    <ul class="border-b border-(--rule)">
       {
         release.packages.map(({ system, since, processor, url, file, size, sha256 }) => (
           <SystemRow system={system} since={since} processor={processor}>
@@ -34,7 +40,7 @@ const isBento = app.id === "bento";
             >
               Download
             </a>
-            <details class="basis-full text-xs/normal wrap-anywhere text-mute">
+            <details class="min-h-[1.3125rem] basis-full text-xs/normal wrap-anywhere text-mute">
               <summary class="reach">
                 {file} · <span class="whitespace-nowrap">{megabytes(size)}</span>
               </summary>
@@ -46,15 +52,50 @@ const isBento = app.id === "bento";
         ))
       }
     </ul>
-  </Way>
-  <Way as="h2" title={isBento ? "From Terminal" : "With updates"}>
-    <p class="max-w-prose">
-      Add Sente’s repository once, and all its apps are yours to install and keep up to date, in Bento or HaikuDepot. In
-      Terminal, type:
-    </p>
+    {
+      !isBento && (
+        <p class="mt-4 text-sm/normal text-mute">
+          {app.name} is also in <a class="link" href="/apps/bento/">Bento</a>, with updates.
+        </p>
+      )
+    }
+  </section>
+  <section class="way" id="terminal" aria-labelledby="by-terminal">
+    <h2 class="t-heading mb-4">Terminal</h2>
     <AddRepository />
-    <p class="max-w-prose text-sm/normal text-mute">
-      Then look for {app.name} in either, or type <code class="inline-block text-heading">pkgman install {app.id}</code>
+    <p class="mt-4 text-sm/normal text-mute">
+      Then type <code class="inline-block text-heading">pkgman install {app.id}</code>
     </p>
-  </Way>
+  </section>
 </div>
+
+{/* Inline, so that the second way is never seen before it is put away. Without it, both are shown. */}
+<script is:inline>
+  {
+    const ways = document.querySelector(".ways");
+    const tabs = [...ways.querySelectorAll("[role=tab]")];
+    const choose = (chosen) => {
+      for (const tab of tabs) {
+        const on = tab === chosen;
+        tab.ariaSelected = on;
+        tab.tabIndex = on ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+      }
+    };
+    for (const tab of tabs) {
+      const way = document.getElementById(tab.getAttribute("aria-controls"));
+      way.setAttribute("role", "tabpanel");
+      way.querySelector("h2").hidden = true;
+      tab.addEventListener("click", () => choose(tab));
+      tab.addEventListener("keydown", ({ key }) => {
+        if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+        const other = tabs[(tabs.indexOf(tab) + 1) % tabs.length];
+        choose(other);
+        other.focus();
+      });
+    }
+    ways.classList.replace("gap-8", "gap-0");
+    ways.querySelector("[role=tablist]").hidden = false;
+    choose(tabs[0]);
+  }
+</script>

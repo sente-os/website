@@ -202,6 +202,49 @@
     }
   }
 
+  /* Haiku's tab view: the chosen tab opens into the page, the other lies
+     behind, darker and a little lower. */
+  .tabs {
+    display: flex;
+    box-shadow: inset 0 -1px #a3a3a3;
+    & button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      align-self: end;
+      padding: 5px 16px 5px 12px;
+      border: 1px solid #a3a3a3;
+      border-radius: 3px 3px 0 0;
+      font-size: var(--text-sm);
+      line-height: 1.5;
+      color: #000;
+      background: linear-gradient(#dcdcdc, #cfcfcf);
+      box-shadow: inset 0 1px #ececec;
+      cursor: pointer;
+      &:hover {
+        background: linear-gradient(#e6e6e6, #d8d8d8);
+      }
+      & + button {
+        margin-left: -1px;
+      }
+    }
+    & [aria-selected="true"] {
+      position: relative;
+      padding-block: 7px;
+      border-bottom-color: var(--color-ground);
+      background: linear-gradient(#fff, var(--color-ground));
+      box-shadow: inset 0 1px #fff;
+      cursor: default;
+      &:hover {
+        background: linear-gradient(#fff, var(--color-ground));
+      }
+    }
+  }
+  /* The line under the tabs is over the first row too. */
+  .tabs:not([hidden]) ~ .way li:first-child {
+    border-top: 0;
+  }
+
   /* As app_server draws it, in its picture's own pixels, --dot each, so that
      the tab and the frame are as large beside what they hold as on the desktop.
      Every line is one --line, a whole number of the screen's pixels, or two
@@ -376,9 +419,10 @@
     & .window {
       width: 100%;
     }
-    & .frame,
-    & .bare {
-      --lift: 0 30px 60px -24px #0b1c2c99;
+    /* The front window has the page's own shadow. Those behind have a fainter
+       one, since under the front one they all add up. */
+    & .blade:not(.front) {
+      --lift: 0 16px 36px -16px #0b1c2c2e;
     }
     /* No part of a tab behind shows past the front one's. */
     & .front ~ .blade .tab {

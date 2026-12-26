@@ -18,7 +18,7 @@ const wall = 0x336698, line = 0x9d9d9d, frame = 7;
 const windows = [
   "bento-all", "bento-install", "bento-updates", "boffin-chat", "boffin-models",
   "ditty-skins", "flit-page", "flit-search", "flit-settings",
-  "games-all", "games-commandos", "games-commandos-desert", "games-controls", "games-halflife", "games-page-commandos", "games-page-sonic", "games-sonic",
+  "games-all", "games-commandos", "games-commandos-desert", "games-controls", "games-halflife", "games-page-commandos", "games-page-halflife", "games-page-sonic", "games-sonic",
   "kino-classic", "kino-floating", "maps-city", "maps-place", "maps-search", "markdown-edit", "markdown-read",
   "telly-channels", "telly-guide",
 ];

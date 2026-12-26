@@ -1,81 +1,52 @@
 ---
-import pig from "@assets/pictures/piggy-bank.svg?url";
-import { kofi, principles, support } from "@content/site";
-import Principles from "@components/Principles.astro";
-import Title from "@components/Title.astro";
+import { discussions, principles, support } from "@content/site";
+import Points from "@components/Points.astro";
+import Support from "@components/Support.astro";
 import Base from "@layouts/Base.astro";
 
-const plans = [
+const needs = [
   {
-    name: "More apps for real life",
-    says: "Useful, well-made apps for the things you do every day, until you no longer need another computer for any of them.",
+    name: "The missing apps",
+    says: "Haiku still lacks many of the apps people rely on elsewhere. We are filling the gaps one by one.",
   },
   {
-    name: "On modern hardware",
-    says: "Haiku at its best on the computers people buy today, with everything in them working as it should.",
+    name: "Modern hardware",
+    says: "Haiku needs better hardware support and more drivers to run well on new computers.",
   },
 ];
 ---
 
 <Base title="Support Sente" description={support.reason}>
-  <section class="desk px-(--edge) py-(--part)">
-    <div class="split items-start">
-      <Title as="h1" icon={pig} name={support.title} line={support.line} />
-      <div class="grid justify-items-start gap-6">
-        <div class="grid max-w-prose gap-4 text-xl">
-          <p>Sente is an independent project. We make native apps for Haiku, designed to belong together.</p>
-          <p>{support.reason}</p>
-        </div>
-        <a class="button default" href={kofi} target="_blank">Donate on Ko-fi</a>
-      </div>
-    </div>
-  </section>
+  <Support as="h1" columns="split" />
 
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
-    <section class="split" aria-labelledby="what">
-      <h2 class="t-title" id="what">What Sente is</h2>
-      <div class="grid max-w-prose gap-4 text-body">
-        <p>
-          Sente is a family of apps: a software centre, a web browser, a calendar, an AI assistant that runs on your own
-          computer, and apps for music, films, television, maps, games, writing and search, with more on the way.
+    <section class="split" aria-labelledby="goal">
+      <div class="grid content-start gap-4">
+        <h2 class="t-title" id="goal">Our goal</h2>
+        <p class="max-w-prose text-body">
+          We want Haiku to be a solid daily driver, for ourselves and for everyone else who uses it.
         </p>
-        <p>Together with the system, they feel like one desktop.</p>
       </div>
+      <Points list={needs} />
     </section>
 
-    <section class="split" aria-labelledby="beliefs">
+    <section class="split" aria-labelledby="principles">
       <div class="grid content-start gap-4">
-        <h2 class="t-title" id="beliefs">{principles.title}</h2>
+        <h2 class="t-title" id="principles">{principles.title}</h2>
         <p class="max-w-prose text-body [&_a]:link" set:html={principles.lead} />
       </div>
-      <Principles class="" />
+      <Points list={principles.list} />
     </section>
 
-    <section class="split" aria-labelledby="plan">
-      <h2 class="t-title" id="plan">Where we are going</h2>
-      <div class="grid max-w-prose gap-4 text-body">
-        <p>
-          Our goal is to make Haiku a solid daily driver, and to keep what people love most about it. It is long-term
-          work, and we are committed to it.
-        </p>
-        <ul class="mt-2 grid">
-          {
-            plans.map(({ name, says }) => (
-              <li class="border-t border-(--rule) py-4">
-                <h3 class="t-heading">{name}</h3>
-                <p class="mt-2">{says}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </section>
-
-    <section class="split" aria-label="Donate">
-      <div class="grid justify-items-start gap-6 border-t border-(--rule) pt-8 lg:col-start-2">
-        <p class="max-w-prose text-xl">If you love Haiku as we do, help us make what comes next.</p>
-        <a class="button default" href={kofi} target="_blank">Donate on Ko-fi</a>
-      </div>
+    <section class="split" aria-labelledby="contributing">
+      <h2 class="t-title" id="contributing">Contributing</h2>
+      <p class="max-w-prose text-xl text-body">
+        New contributors are welcome. If you share our goal and principles, <a
+          class="link"
+          href={discussions}
+          target="_blank">start a discussion on GitHub</a> and tell us what you have in mind. We’ll work out the
+        details together.
+      </p>
     </section>
   </div>
 </Base>

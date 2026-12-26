@@ -39,6 +39,7 @@ export const shots = describe({
   "games-controls": { title: "Mega Drive controls", alt: "A Mega Drive pad, and the key for each of its buttons", fixed: true },
   "games-halflife": { title: "Half-Life", alt: "Half-Life, being played" },
   "games-page-commandos": { title: "Games", alt: "Commandos: Behind Enemy Lines’ page in Games, with what it is about and pictures of it" },
+  "games-page-halflife": { title: "Games", alt: "Half-Life’s page in Games, with what it is about and pictures of it" },
   "games-page-sonic": { title: "Games", alt: "Sonic the Hedgehog’s page in Games, with its cover, what it is about and pictures of it" },
   "games-sonic": { title: "Sonic the Hedgehog", alt: "Sonic the Hedgehog, being played" },
   "kino-classic": { title: "Big Buck Bunny – Kino", alt: "Kino playing Big Buck Bunny" },

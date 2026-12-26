@@ -6,6 +6,7 @@ import { day, summary } from "@lib/format";
 import { releases } from "@lib/releases";
 import { appSchema } from "@lib/schema";
 import Band from "@components/Band.astro";
+import Carousel from "@components/Carousel.astro";
 import Changes from "@components/Changes.astro";
 import Install from "@components/Install.astro";
 import Lede from "@components/Lede.astro";
@@ -27,8 +28,12 @@ const release = releases[app.id];
 const what = app.what[0].toLowerCase() + app.what.slice(1, -1);
 const features = (app.features ?? []).map((feature) => ({
   ...feature,
-  paired: feature.shots.length > 1 && !feature.stacked && !feature.over,
+  paired: feature.shots.length > 1 && !feature.stacked && !feature.over && !feature.carousel,
 }));
+/* Panels, as Spotty's, are small enough to be seen side by side. */
+const panels = app.pictures?.every((id) => shot(id).bare);
+/* Of an odd number in pairs, the first is as wide as two. */
+const wide = (paired: boolean, many: number, i: number) => paired && many % 2 === 1 && i === 0;
 ---
 
 <Base
@@ -54,7 +59,7 @@ const features = (app.features ?? []).map((feature) => ({
       <div class="split gap-y-(--part) lg:grid-rows-[auto_1fr]">
         <section class="lg:col-start-2" aria-label={`What ${app.name} is`}>
           <p class="max-w-prose text-xl text-body"><Lede app={app} /></p>
-          {app.note && <p class="mt-4 max-w-prose text-sm text-body">{app.note}</p>}
+          {app.note && <p class="mt-4 max-w-prose text-sm text-body [&_a]:link" set:html={app.note} />}
           {
             app.also && (
               <ul class="mt-6 grid max-w-prose gap-2 text-body">
@@ -62,6 +67,13 @@ const features = (app.features ?? []).map((feature) => ({
                   <li class="ticked [&_a]:link" set:html={line} />
                 ))}
               </ul>
+            )
+          }
+          {
+            app.pictures && (
+              <div class:list={["mt-8", panels && "grid grid-cols-1 items-start gap-(--gutter) sm:grid-cols-2"]}>
+                {panels ? app.pictures.map((id) => <Shot id={id} class="w-full" sizes={sizes.four} />) : <Carousel of={app.name} shots={app.pictures} />}
+              </div>
             )
           }
         </section>
@@ -107,22 +119,26 @@ const features = (app.features ?? []).map((feature) => ({
 
         <div class="grid grid-cols-1 content-start gap-y-(--part) lg:col-start-2">
           {
-            features.map(({ title, line, shots, paired, over }) => (
+            features.map(({ title, line, shots, paired, over, carousel }) => (
               <section>
                 <h2 class="t-title">{title}</h2>
                 <p class="mt-2 max-w-prose text-body [&_a]:link" set:html={line} />
-                <div class:list={["mt-6 grid grid-cols-1 gap-(--gutter)", { "items-start sm:grid-cols-2": paired, "isolate pb-[10%]": over }]}
-                  style={over && `--share: ${((shot(shots[1]).src.width / shot(shots[0]).src.width) * 100).toFixed(1)}%`}
-                >
-                  {shots.map((id, i) => (
-                    <Shot
-                      id={id}
-                      active={shots.length === 1 || (over && i === 1)}
-                      class={over ? (i === 1 ? "z-10 col-start-1 row-start-1 -mb-[10%] mr-[2.5%] w-(--share) self-end justify-self-end" : "col-start-1 row-start-1 w-full") : "w-full"}
-                      sizes={paired ? sizes.four : sizes.eight}
-                    />
-                  ))}
-                </div>
+                {carousel ? (
+                  <div class="mt-6"><Carousel of={app.name} shots={shots} /></div>
+                ) : (
+                  <div class:list={["mt-6 grid grid-cols-1 gap-(--gutter)", { "items-start sm:grid-cols-2": paired, "isolate pb-[10%]": over }]}
+                    style={over && `--share: ${((shot(shots[1]).src.width / shot(shots[0]).src.width) * 100).toFixed(1)}%`}
+                  >
+                    {shots.map((id, i) => (
+                      <Shot
+                        id={id}
+                        active={shots.length === 1 || (over && i === 1) || wide(paired, shots.length, i)}
+                        class={over ? (i === 1 ? "z-10 col-start-1 row-start-1 -mb-[10%] mr-[2.5%] w-(--share) self-end justify-self-end" : "col-start-1 row-start-1 w-full") : wide(paired, shots.length, i) ? "w-full sm:col-span-2" : "w-full"}
+                        sizes={paired && !wide(paired, shots.length, i) ? sizes.four : sizes.eight}
+                      />
+                    ))}
+                  </div>
+                )}
               </section>
             ))
           }

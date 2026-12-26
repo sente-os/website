@@ -1,5 +1,6 @@
 ---
 import logo from "@assets/brand/sente-logo.svg?url";
+import { icon } from "@lib/assets";
 ---
 
 <header class="bg-ground px-(--edge) py-4">
@@ -7,8 +8,19 @@ import logo from "@assets/brand/sente-logo.svg?url";
     <a class="py-2" href="/">
       <img class="h-auto w-[96px] sm:w-[128px]" src={logo} alt="Sente" width="128" height="26" />
     </a>
-    <div class="flex flex-wrap items-center gap-2 whitespace-nowrap text-sm sm:gap-x-8">
-      <a class="link reach" href="/#apps">See the apps</a>
+    <div class="flex flex-wrap items-center gap-2 whitespace-nowrap text-sm sm:gap-x-4">
+      {/* Opens the finder; without JavaScript, it leads to the apps. */}
+      <a
+        class="rounded-[3px] p-1.5 hover:bg-black/8"
+        href="/#apps"
+        title="Find an app (Alt+Space)"
+        aria-label="Find an app"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Alt+Space"
+        data-find
+      >
+        <img class="size-7" src={icon("spotty")} alt="" width="28" height="28" />
+      </a>
       <a class="button default" href="/#download">Get Sente</a>
     </div>
   </nav>

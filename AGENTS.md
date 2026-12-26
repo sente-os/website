@@ -64,8 +64,10 @@ picture of it, is taken again.
   three are not in its command, by the owner's decision.
 - `hero` is what heads its page, and `home` its row where that differs. A
   window is shown whole once on a page: one in front in the hero has no part of
-  its own below, and what it shows is a line in `also`. Kino's two looks are the exception,
-  shown together.
+  its own below, and what it shows is a line in `also`.
+- `pictures` are those that need no words, under the paragraph, in place of
+  features that would only say what they show: several windows are a
+  carousel, and `bare` panels, as Spotty's, stand side by side.
 - A feature has a title that names it and a line that adds a fact. Neither, nor
   a line in `also`, repeats the paragraph.
 - A haiku is five, seven and five syllables. Count them aloud, and leave out
@@ -103,6 +105,7 @@ picture of it, is taken again.
 
 ## Donations
 
-They are taken on Ko-fi's own page, which `/support/` leads to. Its panel and
-its floating button are not used: in a frame its check for robots cannot be
-shown, and the button is a script of others' on every page.
+They are taken on Ko-fi's own page, which *Support Sente* leads to, on the
+home page and on `/support/`. Its panel and its floating button are not used:
+in a frame its check for robots cannot be shown, and the button is a script of
+others' on every page.

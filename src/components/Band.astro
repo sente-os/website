@@ -22,10 +22,10 @@ const columns = `--all: ${apps.length}; --half: ${Math.ceil(apps.length / 2)}`;
     {line && <h2 class="t-title lg:pr-16">{line}</h2>}
     <div
       class:list={[
-        "mx-[max(-1rem,-1*var(--edge))] grid grid-cols-[repeat(2,minmax(0,5.5rem))] justify-between",
+        "mx-[max(-1rem,-1*var(--edge))] grid grid-cols-[repeat(2,minmax(0,5.5rem))] justify-between gap-y-6 lg:gap-y-8",
         "min-[20rem]:grid-cols-[repeat(3,minmax(0,5.5rem))] min-[22.5rem]:grid-cols-[repeat(4,minmax(0,5.5rem))] sm:grid-cols-[repeat(var(--half),minmax(0,5.5rem))]",
         line
-          ? "max-w-xl gap-y-4 lg:grid-cols-[repeat(4,minmax(0,5.5rem))] xl:grid-cols-[repeat(var(--half),minmax(0,5.5rem))]"
+          ? "lg:grid-cols-[repeat(4,minmax(0,5.5rem))] xl:grid-cols-[repeat(var(--half),minmax(0,5.5rem))]"
           : "xl:grid-cols-[repeat(var(--all),minmax(0,5.5rem))]",
       ]}
       style={columns}

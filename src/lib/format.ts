@@ -18,4 +18,13 @@ export function summary(text: string, most = 160): string {
 
 const escaped = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
-export const withCode = (text: string) => escaped(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+/** A change's own marks, `code` and *emphasis*, as HTML. */
+export const marked = (text: string) =>
+  escaped(text)
+    .split(/(`[^`]+`)/)
+    .map((part) =>
+      /^`[^`]+`$/.test(part)
+        ? `<code>${part.slice(1, -1)}</code>`
+        : part.replace(/(?<![\w*])\*([^\s*](?:[^*]*[^\s*])?)\*(?![\w*])/g, "<em>$1</em>"),
+    )
+    .join("");

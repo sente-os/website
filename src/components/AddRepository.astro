@@ -2,9 +2,15 @@
 import { breakAtSlashes } from "@lib/format";
 import { repository, systems } from "@lib/releases";
 import SystemRow from "@components/SystemRow.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
 ---
 
-<ul class="mt-2 border-b border-(--rule)">
+<ul class:list={["border-b border-(--rule)", className]}>
   {
     systems.map(({ system, since, processor, path }) => (
       <SystemRow system={system} since={since} processor={processor}>

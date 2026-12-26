@@ -1,7 +1,6 @@
 ---
-import pig from "@assets/pictures/piggy-bank.svg?url";
 import { apps, type App, type AppId } from "@content/apps";
-import { principles, support } from "@content/site";
+import { principles } from "@content/site";
 import { icon } from "@lib/assets";
 import { megabytes } from "@lib/format";
 import { releases } from "@lib/releases";
@@ -10,9 +9,9 @@ import AddRepository from "@components/AddRepository.astro";
 import AppRow from "@components/AppRow.astro";
 import Band from "@components/Band.astro";
 import Desktops from "@components/Desktops.astro";
-import Principles from "@components/Principles.astro";
+import Points from "@components/Points.astro";
+import Support from "@components/Support.astro";
 import SystemRow from "@components/SystemRow.astro";
-import Title from "@components/Title.astro";
 import Way from "@components/Way.astro";
 import Base from "@layouts/Base.astro";
 
@@ -43,7 +42,7 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
     <div class="mx-auto max-w-page">
       <h2 class="t-title">{principles.title}</h2>
       <p class="mt-2 max-w-prose text-xl text-body [&_a]:link" set:html={principles.lead} />
-      <Principles class="mt-8 lg:grid-cols-4" />
+      <Points list={principles.list} class="mt-8 lg:grid-cols-4" />
     </div>
   </section>
 
@@ -58,14 +57,14 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
     <div class="mx-auto grid max-w-page gap-2">
       <h2 class="t-title">Get Sente</h2>
       <p class="max-w-prose text-xl text-body">
-        Sente is a family of apps, and you choose which to install. The easiest way to get them is with Bento,
-        Sente’s own software centre.
+        The easiest way to install Sente’s apps is with <a class="link" href="/apps/bento/">Bento</a>, our own software
+        centre. You can also install them with pkgman from Terminal.
       </p>
     </div>
     <div class="halves mt-8 items-start gap-y-(--part)">
       <Way as="h3" title="With Bento" icon={icon("bento")}>
         <p class="max-w-prose">
-          Download Bento and open the file to install it. Sente’s apps are in it, with their updates.
+          Sente’s repository is already set up, so you can go straight to the apps.
         </p>
         <ul class="mt-2 border-b border-(--rule)">
           {
@@ -82,9 +81,9 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
       </Way>
       <Way as="h3" title="From Terminal">
         <p class="max-w-prose">
-          One command adds Sente’s apps to HaikuDepot, and their updates then come with the system’s.
+          Add Sente’s repository for your system first, then install the apps you want.
         </p>
-        <AddRepository />
+        <AddRepository class="mt-2" />
         <p class="max-w-prose text-sm/normal text-mute">
           Then install one, or several: <code class="text-heading">pkgman install {named.join(" ")}</code>
         </p>
@@ -92,13 +91,7 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
     </div>
   </section>
 
-  <section class="desk px-(--edge) py-(--part)" aria-labelledby="support">
-    <div class="halves items-start">
-      <Title as="h2" id="support" icon={pig} name={support.title} line={support.line} loading="lazy" />
-      <div class="grid justify-items-start gap-6">
-        <p class="max-w-prose text-xl">{support.reason}</p>
-        <a class="button default" href="/support/">Support Sente</a>
-      </div>
-    </div>
-  </section>
+  <Support as="h2" columns="halves">
+    <a class="link reach text-sm" href="/support/">Our goal and how to contribute</a>
+  </Support>
 </Base>

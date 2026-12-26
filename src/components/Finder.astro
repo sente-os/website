@@ -1,0 +1,166 @@
+---
+import pig from "@assets/pictures/piggy-bank.svg?url";
+import { apps, type AppId } from "@content/apps";
+import { support } from "@content/site";
+import { icon } from "@lib/assets";
+
+/* What people type for an app that its own words do not say. */
+const words: Partial<Record<AppId, string>> = {
+  bento: "store shop packages haikudepot",
+  games: "play emulator steam",
+  flit: "internet firefox chrome",
+  ditty: "audio songs mp3",
+  kino: "film films movie movies media",
+  telly: "tv television",
+  cally: "date events reminders",
+  spotty: "find spotlight",
+  boffin: "chat chatgpt llm",
+  markdown: "text notes md",
+};
+/* `more` is searched too, after the name and what is read under it. */
+const places = [
+  ...apps.map(({ id, name, what, lede }) => ({ name, what, more: `${lede} ${words[id] ?? ""}`, icon: icon(id), href: `/apps/${id}/` })),
+  { name: "Get Sente", what: "Download for Haiku or air/OS.", more: "install pkgman", icon: icon("bento"), href: "/#download" },
+  { name: support.title, what: support.line, more: "donate contribute goal", icon: pig, href: "/support/" },
+];
+---
+
+{/* Spotty's own panel, over the site's pages. */}
+<dialog
+  class="finder mx-auto mt-[12vh] w-[min(640px,calc(100vw-32px))] bg-transparent backdrop:bg-[#0b1c2c66]"
+  id="finder"
+  aria-label="Find an app"
+>
+  <div class="rounded-[9px] border border-[#777] bg-panel p-1.5 text-black shadow-(--lift)">
+    <div class="flex">
+      <img class="m-2 size-10 shrink-0" src={icon("spotty")} alt="" width="40" height="40" />
+      <input
+        class="relative -mb-px w-full min-w-0 rounded-t-[7px] border border-[#8a8a8a] border-b-[#ccc] bg-white px-4 text-xl outline-none placeholder:text-mute"
+        type="text"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="found"
+        aria-label="Find an app"
+        placeholder="Find an app"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+    </div>
+    <div class="rounded-[7px] rounded-tr-none border border-[#8a8a8a] bg-white p-1">
+      <div class="max-h-[min(25.5rem,60svh)] overflow-y-auto overscroll-contain" id="found" role="listbox" aria-label="Found">
+        {
+          places.map(({ name, what, more, icon, href }, i) => (
+            <a
+              class="group flex items-center gap-4 rounded-[5px] border-2 border-transparent px-3 py-1.5 no-underline aria-selected:border-key"
+              id={`found-${i}`}
+              role="option"
+              aria-selected="false"
+              tabindex="-1"
+              href={href}
+              data-more={more}
+            >
+              <img class="size-10" src={icon} alt="" width="40" height="40" loading="lazy" />
+              <span class="grid min-w-0 flex-1">
+                <span class="group-aria-selected:font-bold" data-name>
+                  {name}
+                </span>
+                <span class="text-sm text-mute" data-what>
+                  {what}
+                </span>
+              </span>
+              <span class="invisible text-mute group-aria-selected:visible" aria-hidden="true">
+                ↵
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <p class="p-6 text-center text-mute" role="status" hidden>Nothing found</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const finder = document.querySelector<HTMLDialogElement>("#finder")!;
+  const input = finder.querySelector("input")!;
+  const list = finder.querySelector<HTMLElement>("[role=listbox]")!;
+  const nothing = finder.querySelector<HTMLElement>("[role=status]")!;
+  const places = [...list.querySelectorAll("a")].map((link) => ({
+    link,
+    texts: [link.querySelector("[data-name]")!.textContent!, link.querySelector("[data-what]")!.textContent!, link.dataset.more!].map(
+      (text) => text.trim().toLowerCase(),
+    ),
+  }));
+
+  let found: HTMLAnchorElement[] = [];
+  let chosen = 0;
+
+  const choose = (at: number) => {
+    chosen = Math.max(0, Math.min(at, found.length - 1));
+    for (const { link } of places) link.ariaSelected = String(link === found[chosen]);
+    input.setAttribute("aria-activedescendant", found[chosen]?.id ?? "");
+  };
+
+  /* First what begins with the words, then what has them in its name, in what
+     it is, and in the rest that is said of it. Past the name they must begin a
+     word, or "get" would find "together". */
+  const rank = ([name, ...rest]: string[], words: string) => {
+    if (name.startsWith(words)) return 0;
+    if (name.includes(words)) return 1;
+    const at = rest.findIndex((text) => ` ${text}`.includes(` ${words}`));
+    return at < 0 ? Infinity : 2 + at;
+  };
+
+  const search = () => {
+    const words = input.value.trim().toLowerCase();
+    const ranked = places.map(({ link, texts }) => ({ link, rank: rank(texts, words) }));
+    for (const { link, rank } of ranked) link.hidden = rank === Infinity;
+    found = ranked
+      .filter(({ rank }) => rank < Infinity)
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ link }) => link);
+    list.append(...found);
+    list.hidden = found.length === 0;
+    nothing.hidden = found.length > 0;
+    list.scrollTop = 0;
+    choose(0);
+  };
+
+  const open = () => {
+    if (finder.open) return;
+    input.value = "";
+    finder.showModal();
+    search();
+    input.focus();
+  };
+
+  input.addEventListener("input", search);
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      choose(chosen + (event.key === "ArrowDown" ? 1 : -1));
+      found[chosen]?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      found[chosen]?.click();
+    }
+  });
+  for (const { link } of places) {
+    link.addEventListener("pointermove", () => choose(found.indexOf(link)));
+    link.addEventListener("click", () => finder.close());
+  }
+  finder.addEventListener("click", ({ target }) => target === finder && finder.close());
+
+  for (const opener of document.querySelectorAll("[data-find]"))
+    opener.addEventListener("click", (event) => {
+      event.preventDefault();
+      open();
+    });
+  document.addEventListener("keydown", (event) => {
+    if (!event.altKey || event.code !== "Space") return;
+    event.preventDefault();
+    open();
+  });
+</script>

@@ -46,8 +46,10 @@ An app has two texts, each written once and copied to the rest word for word:
 - **Say what someone gets, never how it works inside.** The copy is for a person at their desktop, as Apple's is: what they can do, and what it spares them. No filesystem, attributes, folders' paths, packages' insides, protocols or services; that an event is a file in `~/calendar` is for the README. A format is named only where someone has to know whether their file will open. Terminal is offered, never the first way.
 - A button and the part it leads to have one name, as *Get Sente*. Beside each system it says the oldest version the apps are for, before the processor.
 - **Say what Sente stands for, never defend it.** No answer to an objection nobody made, no comparison with other desktops or with Haiku's forks, and no start from what Haiku lacks.
-- *What we believe* is the vision: it names no app and no feature, and claims nothing the apps do not do. BeOS is not named on the site, as not everyone knows it.
-- **Sell the app, never explain it.** The paragraph says why someone would want the app, in two or three short sentences of everyday English. No instructions, no list of buttons and keys, and nothing the picture beside it already shows; Spotty's Alt+Space is the exception, as it is what Spotty is.
+- *Principles* says how Sente decides: its opening is about Sente, and each principle is a plain statement about any app that stands on its own, from one app to all of them together. It names no app and no feature, and claims nothing the apps do not do. The four are of one length, so that they stand level. BeOS is not named on the site, as not everyone knows it.
+- **Explain the app, never sell it.** The paragraph says what the app is and what one does with it, in two or three sentences of everyday English, as to someone who asked. No praise, no promises, no instructions, no list of buttons and keys, and nothing the picture beside it already shows; Spotty's Alt+Space is the exception, as it is what Spotty is.
+- **No ready-made sentence shapes.** Never "You add a game, and it sets it up", an action and its reward; never "not this, but that"; no "but" that makes an excuse; no run of orders, as "Find…, browse…, install…". Each is what a model writes by default, and readers hear it.
+- **Where there is nothing to tell, nothing is told.** A picture that speaks for itself has no heading and no line: it goes in the carousel under the paragraph.
 - **Nothing trivial.** What anyone expects of any app of its kind, as results that appear while one types, is not a feature and is not mentioned. Nor is a count that the next release changes, as how many models Boffin offers.
 - Sente is presented to people who know Haiku; what Haiku is needs no explaining in its line or description. What is promoted is that the apps are modern in what they do, coherent with each other and the system, and built on Haiku's classic base; never how they are made, with no word of toolkits or guitype.
 - Sente's line stands alone, with no slogan under it: its description follows where there is room, and always where Sente is new to the reader. The line is three words, by the owner's decision; nothing else is written in clipped fragments.
@@ -59,7 +61,7 @@ An app has two texts, each written once and copied to the rest word for word:
 - What is not proven yet is not named, though it is in the app: Kino's AirPlay is one.
 - A text says only what the app's latest release does. It gives its limits: "where they are known", "for MP3 and FLAC files".
 - One word for one thing: app, not application or program, but where a program is what is meant, as in Boffin's messages; gamepad; mini-player; visualisations; software centre. British spelling: equaliser, licence.
-- Not used: "native" of a single app, as all are; "modern", "powerful", "seamless", "simple" of an app. Flit, a "native browser, simple to use", and Markdown, "small and simple", are the exceptions, by the owner's decision.
+- Not used: "native" of a single app, as all are; "modern", "powerful", "seamless", "simple" of an app. Kino, "simple and lightweight", and Markdown, "small and simple", are the exceptions, by the owner's decision.
 
 ## Operating Context
 
@@ -90,10 +92,10 @@ Sente's apps run on air/OS and on Haiku, and are installed by Bento. There are t
 
 ## Product Principles
 
-These guide the work. The first four are *What we believe* on the home page and on `/support/`, written once: `principles` in `src/content/site.ts`.
+These guide the work. The first four are *Principles* on the home page and on `/support/`, written once: `principles` in `src/content/site.ts`.
 
-1. Coherent: a desktop feels designed as a whole. The apps share conventions and a common look, so whoever knows one knows their way round the next.
-2. Native: an app belongs to the system it runs on, and is designed the way the system itself is.
-3. Connected: no app stands alone. Each works with the rest and makes the most of the system's facilities, and does not reinvent them.
-4. Focused: an app does one thing, and does it well. What is another job is another app's.
+1. Native: an app is designed the way the system itself is designed, and follows the same guidelines.
+2. Focused: an app does one thing, and does it well. What is another job is another app's.
+3. Coherent: apps share their conventions and a common look, so whoever knows one knows their way round the next.
+4. Connected: apps are made to be used together. They extend each other and the system, and do not reinvent what it has.
 5. Everyday use decides what is made next.

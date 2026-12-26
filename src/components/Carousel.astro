@@ -1,0 +1,66 @@
+---
+import type { ShotId } from "@content/shots";
+import { sizes } from "@lib/assets";
+import Shot from "@components/Shot.astro";
+
+interface Props {
+  of: string;
+  shots: ShotId[];
+}
+
+const { of, shots } = Astro.props;
+/* The list's padding leaves the windows' shadows room: what scrolls cuts them. */
+---
+
+{
+  shots.length === 1 ? (
+    <Shot id={shots[0]} active class="w-full" sizes={sizes.eight} />
+  ) : (
+    <div class="carousel" role="group" aria-roledescription="carousel" aria-label={`Pictures of ${of}`}>
+      <ul
+        class="-mx-5 -mb-6 flex snap-x snap-mandatory scroll-px-5 items-start gap-10 overflow-x-auto px-5 pb-12 [scrollbar-width:none]"
+        tabindex="0"
+        aria-label={`Pictures of ${of}`}
+      >
+        {
+          shots.map((id) => (
+            <li class="w-full flex-none snap-start">
+              <Shot id={id} active class="w-full" sizes={sizes.eight} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="relative flex gap-2" data-controls hidden>
+        <button class="button disabled:pointer-events-none disabled:opacity-50" type="button" data-by="-1" aria-label="Previous picture">
+          <svg width="8" height="20" viewBox="0 0 8 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 5 2 10l5 5" /></svg>
+        </button>
+        <button class="button disabled:pointer-events-none disabled:opacity-50" type="button" data-by="1" aria-label="Next picture">
+          <svg width="8" height="20" viewBox="0 0 8 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 5 5 5-5 5" /></svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  for (const carousel of document.querySelectorAll<HTMLElement>(".carousel")) {
+    const track = carousel.querySelector("ul")!;
+    const controls = carousel.querySelector<HTMLElement>("[data-controls]")!;
+    const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-by]")];
+    const slides = [...track.children] as HTMLElement[];
+    const width = () => slides[1].offsetLeft - slides[0].offsetLeft;
+    const at = () => Math.round(track.scrollLeft / width());
+    const mark = () => {
+      const now = at();
+      for (const button of buttons) button.disabled = !slides[now + Number(button.dataset.by)];
+    };
+    for (const button of buttons)
+      button.addEventListener("click", () => {
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        track.scrollTo({ left: (at() + Number(button.dataset.by)) * width(), behavior: still ? "auto" : "smooth" });
+      });
+    track.addEventListener("scroll", mark, { passive: true });
+    mark();
+    controls.hidden = false;
+  }
+</script>

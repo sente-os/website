@@ -121,7 +121,7 @@ The board's warm ink and gold on its paper, with Haiku's own colours for Haiku's
 
 ### Primary
 - **Ink** (#161412): every heading and all text that is read; the board's ink.
-- **Gold** (#c38f22): the board's gold deep; a rule over a principle, the pebble's lower light.
+- **Gold** (#c38f22): the board's gold deep; a rule over a principle or a goal, the pebble's lower light.
 
 ### Secondary
 - **Haiku Yellow** (#ffcb00): the active window's tab, and text selection. Haiku's, and nothing else is yellow.
@@ -161,7 +161,7 @@ Four heading steps and four text sizes, all of them Tailwind's own but the hero;
 One grid, all the way down: twelve columns, a 32px gutter, a page of at most 1440px within an edge of 20–88px. Text starts on a column's left edge; none is centred. The grid is split in one of two ways. Why no third: each row had been fitted to what stood in it, until second columns began at seven places down the site.
 
 - **Split** (`split`), four columns and eight: words beside a window, or a title beside what is read under it. With `flip` it is eight and four. It is every row of an app on the home page, an app's page from its head to its foot, *Support*, *Credits* and the page that is not there.
-- **Halves** (`halves`), six and six: two of a kind. On the home page it is the apps' band, the two ways to install and *Support Sente*.
+- **Halves** (`halves`), six and six: two of a kind. On the home page it is the apps' band, the two ways to install and *Support Sente*, which at the head of its own page is a split, as the parts under it are.
 
 What stands inside a column divides it evenly: four principles are the halves halved, and two windows in the eight have four each. So a left edge is at column one, five, seven or nine, and a name beside its icon is 72px in from it.
 
@@ -177,38 +177,41 @@ Spaces are Tailwind's. Inside a part there are four: **8** between a title and t
 
 The page gives way twice: at 40rem, to a phone, and at 64rem, where one column becomes two, everywhere at once.
 
-An icon is 56px beside a Title and in the apps' band, and 40px beside a Heading.
+An icon is 56px beside a Title and in the apps' band, 40px beside a Heading, 24px in a tab, and 28px in the bar.
 
 ## Elevation & Depth
 
 Flat paper, with windows lifted off it as on a desktop.
 
 **Shadow Vocabulary:**
-- **Lift** (`0 16px 36px -16px #0b1c2c5c`): a window or a bare shot on the page.
-- **Fan lift** (`0 30px 60px -24px #0b1c2c99`): a window in a fan.
-- **Desk lift** (`0 20px 40px -16px #0b1c2c99`): a window on the blue.
+- **Lift** (`0 16px 36px -16px #0b1c2c5c`): a window or a bare shot on the page, and a fan's front one.
+- **Fan lift** (`0 16px 36px -16px #0b1c2c2e`): a window behind in a fan, fainter, as all the fan's shadows add up under the front one.
+- **Desk lift** (`0 20px 40px -16px #0b1c2c99`): a window on the blue, a fan's front one too.
 
-A fan stands its windows in perspective: one in front, the rest turned 16° and 150px back each step. Nothing else has depth, and nothing moves.
+A fan stands its windows in perspective: one in front, the rest turned 16° and 150px back each step. Nothing else has depth, and nothing moves by itself.
 
 ## Shapes
 
-Haiku's shapes, square almost everywhere: a control's corner is 3px. A window is square, with its tab on its top edge. Rules are full-width lines: 2px gold over a principle, 2px blue over a way to install, 1px tint of ink between rows.
+Haiku's shapes, square almost everywhere: a control's corner is 3px. A window is square, with its tab on its top edge. Rules are full-width lines: 2px gold over a principle or a goal, 2px blue over a way to install, 1px tint of ink between rows.
 
 ## Components
 
 Haiku's controls and windows keep Haiku's own measures, which stand outside the ladders.
 
-- **Bar:** the head of every page, on Ground with no line under it: the logo at the left, 128px wide and 96px on a phone, leading home; at the right the short link *See the apps*, then *Get Sente*, a default button. Where they do not fit on one line they wrap, under the logo. It scrolls away with the page.
+- **Bar:** the head of every page, on Ground with no line under it: the logo at the left, 128px wide and 96px on a phone, leading home; at the right Spotty's icon, 28px, which opens the finder, then *Get Sente*, a default button. Where they do not fit on one line they wrap, under the logo. It scrolls away with the page.
+- **Finder:** Spotty's own panel, over a dimmed page: its icon in a grey frame, a field in Lead, and what is found on white, the chosen one bold in a 2px Key line. It opens from Spotty's icon in the bar, and with Alt+Space, as Spotty does, and finds the apps, *Get Sente* and *Support Sente*. Without JavaScript the icon leads to the apps.
 - **Button:** Haiku's, a grey gradient in a 1px #8a8a8a border with a 3px corner, Small text, 7px by 20px. A default button is bold, in a #555 border and a 3px #c9c9c9 ring, which turns the focus colour under the keyboard, and on the blue stands 2px off too.
 - **Short link:** underlined Small text on a line of its own, as *See Bento*, or a package's name that opens; a finger may land 8px above or below it.
 - **Window:** as app_server draws it, measured on a real one and in proportion to its picture, never at a size of its own: beside a picture taken at 1.4 pixels a point, the tab is 35 of the picture's pixels high, its title Noto Sans Bold at 18, its close box 24, its zoom's two squares 13 and 18, the small one in front, and the frame five lines: outline, light, face, dark, outline. Every line is one thickness, a whole number of the screen's pixels, but the boxes' outline, about half as thick on a sharp screen. The tab comes down over the frame's outline, which runs into its side. A window that has no zoom button on the desktop has none here. The front one's tab is yellow, and one behind is grey. A skin, Spotty, or what opens from Deskbar is shown bare, with the lift alone.
 - **Apps' band:** every app's icon over its name in white, each in a square of 88px, on the home page in one half, beside Sente's description, a Title, in the other, elsewhere in one row across the page, on a gradient from a lighter blue to Deep. The one under the pointer is lightened; the one whose page it is looks pressed in, darker with a shadow inside its edge, as a Haiku button that stays pressed. Its name keeps 4.5:1 in every state.
 - **Fan:** two windows of one app, three or five, as cards held in a hand, never a grid of them. The front one is in the middle, or at the left of two. A tab behind never shows past the front one's. Two panels too narrow for a fan, as Spotty's and Cally's, stand side by side.
+- **Carousel:** several pictures of one thing on an app's page, under its paragraph or a feature's line, never in the hero: one window at a time, as wide as the eight columns, with two buttons under it at the left. The one with nothing further its way is greyed. It moves only when someone moves it.
 - **Hero's desktops:** three whole desktops, fanned from one edge of the screen to the other, and no wider than 1920px. The front one is ten of the page's twelve columns wide, under a line of all twelve. They have no shadow and no border.
 - **Footer:** the logo, and its links across from it; under them one line of small print. It is the same on every page, and stands at the window's foot where a page is shorter.
-- **Way to install:** plain columns, each under a blue rule, with a heading, a paragraph and its rows of packages or commands; the same on the home page and on an app's.
+- **Way to install:** on the home page, plain columns, each under a blue rule, with a heading, a paragraph and its rows of packages or commands.
+- **Tabs:** on an app's page the two ways, Download and Terminal, are Haiku's tabs, one shown at a time and with no paragraph, as the column is narrow and the rows say it themselves. The chosen tab is light, 4px taller, and opens into the page; the other is grey. They start at the column's left edge. Without JavaScript both ways are shown, each under its heading.
 - **What's new:** the latest release in full, its version in Heading and its day beside it; then a row to each before it, between 1px rules: its version, its line and its day. Nothing opens.
-- **An app's column:** its facts, each name in Mute, then its two ways to install, one under the other; at the left of its page, in sight as the rest scrolls.
+- **An app's column:** its facts, each name in Mute, then its two ways to install, in tabs; at the left of its page, in sight as the rest scrolls.
 - **Share card:** 1280 by 640, drawn at twice that, on Haiku Blue: an app's icon, name and line beside its windows, each whole, with the logo at the foot; Sente's is its banner's picture. Its words are larger than the ladder's, as it is seen a few hundred points wide.
 - **Ticked list:** what else an app does that its paragraph does not say, under it, each line ticked in Key blue.
 
