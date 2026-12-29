@@ -1,6 +1,8 @@
 ---
 import mark from "@assets/brand/sente-mark.svg?url";
+import pig from "@assets/pictures/piggy-bank.svg?url";
 import { apps, type App } from "@content/apps";
+import { icon } from "@lib/assets";
 import AppCard from "./AppCard.astro";
 import Picture from "./Picture.astro";
 import Portal from "./Portal.astro";
@@ -16,12 +18,14 @@ export const getStaticPaths = () => [
   { params: { name: "avatar" }, props: { width: 500, height: 500 } },
   { params: { name: "banner" }, props: { width: 1200, height: 630 } },
   { params: { name: "kofi" }, props: { width: 1200, height: 400 } },
+  { params: { name: "header" }, props: { width: 1200, height: 400 } },
   { params: { name: "sente" }, props: { width: 1280, height: 640 } },
   ...apps.map((app) => ({ params: { name: app.id }, props: { width: 1280, height: 640, app } })),
 ];
 
 const { name } = Astro.params;
 const { width, height, app } = Astro.props;
+const icons = apps.map(({ id }) => icon(id));
 ---
 
 <Picture title={`${name} · Sente`} width={width} height={height}>
@@ -33,7 +37,9 @@ const { width, height, app } = Astro.props;
         <img src={mark} alt="Sente" width="300" height="300" />
       </div>
     ) : name === "kofi" ? (
-      <Signs width={width} height={height} />
+      <Signs width={width} height={height} signs={[...icons, pig]} step={5} />
+    ) : name === "header" ? (
+      <Signs width={width} height={height} signs={icons} step={3} />
     ) : (
       <Portal width={width} height={height} />
     )

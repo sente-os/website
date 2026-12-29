@@ -48,7 +48,7 @@ picture of it, is taken again.
 | `src/styles/site.css` | the tokens, the type and the two splits; and, drawn whole, what is Haiku's or Sente's own, as a window or a fan |
 | `src/cards/` | the share cards' pages, for `cards.sh` alone: they are not published |
 | `src/assets/cards/` | the share cards |
-| `src/assets/profiles/` | Sente's pictures on GitHub and Ko-fi, set there by hand |
+| `src/assets/profiles/` | Sente's pictures on GitHub, Ko-fi, X and Mastodon, set there by hand; `header.png` is for the last two |
 
 ## Code
 

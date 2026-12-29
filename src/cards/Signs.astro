@@ -1,23 +1,20 @@
 ---
-import pig from "@assets/pictures/piggy-bank.svg?url";
-import { apps } from "@content/apps";
-import { icon } from "@lib/assets";
-
 interface Props {
   width: number;
   height: number;
+  signs: string[];
+  /** How many signs on each row starts, so that none stands near itself. */
+  step: number;
 }
 
-const { width, height } = Astro.props;
+const { width, height, signs, step } = Astro.props;
 const rows = 4;
 const across = 120;
 const size = 64;
 const down = height / rows;
-const signs = [...apps.map(({ id }) => icon(id)), pig];
-/* Each row starts five signs on, so that none stands near itself. */
 const places = Array.from({ length: rows }, (_, row) =>
   Array.from({ length: Math.ceil(width / across) + 1 }, (_, i) => ({
-    src: signs[(i + row * 5) % signs.length],
+    src: signs[(i + row * step) % signs.length],
     left: i * across + (row % 2 ? 0 : across / 2) - size / 2,
     top: row * down + (down - size) / 2,
   })),

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Shoots the pages of src/cards/ with headless Chrome: the share cards
-# into src/assets/cards/, and the pictures set by hand on GitHub and Ko-fi
-# into src/assets/profiles/.
+# into src/assets/cards/, and the pictures set by hand on GitHub, Ko-fi, X
+# and Mastodon into src/assets/profiles/.
 set -eu
 cd "$(dirname "$0")/.."
 chrome=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
@@ -22,6 +22,7 @@ shoot() { # folder name width height [pixels a point]
 shoot profiles avatar 500 500
 shoot profiles banner 1200 630 2
 shoot profiles kofi 1200 400 2
+shoot profiles header 1200 400 1.25 # 1500 by 500, as X and Mastodon keep it
 for name in sente $(node -p 'require("./src/content/apps.ts").apps.map((a) => a.id).join(" ")'); do
 	shoot cards "$name" 1280 640 2
 done
