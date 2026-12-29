@@ -36,6 +36,7 @@ const links = [
                 class="grid size-10 place-items-center rounded-[3px] text-heading hover:bg-black/8 [&_svg]:size-5 [&_svg]:fill-current"
                 href={href}
                 target="_blank"
+                rel={id === "mastodon" ? "me" : undefined /* Mastodon verifies the site by it. */}
                 title={name}
                 aria-label={name}
                 set:html={marks[`/src/assets/social/${id}.svg`]!.replace('role="img"', 'aria-hidden="true"').replace(/<title>.*?<\/title>/, "")}

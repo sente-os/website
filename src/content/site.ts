@@ -1,10 +1,11 @@
 export const github = "https://github.com/sente-os";
 export const x = "https://x.com/getsenteio";
-/** Where else Sente is. Mastodon and Reddit stand in for accounts we do not have yet: each leads to the site's own front page. */
+export const mastodon = "https://mastodon.social/@getsenteio";
+/** Where else Sente is. Reddit stands in for an account we do not have yet: it leads to the site's own front page. */
 export const elsewhere = [
   { id: "github", name: "GitHub", href: github },
   { id: "x", name: "X", href: x },
-  { id: "mastodon", name: "Mastodon", href: "https://joinmastodon.org" },
+  { id: "mastodon", name: "Mastodon", href: mastodon },
   { id: "reddit", name: "Reddit", href: "https://www.reddit.com" },
 ] as const;
 export const discussions = "https://github.com/orgs/sente-os/discussions";
