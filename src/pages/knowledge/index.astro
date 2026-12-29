@@ -1,0 +1,46 @@
+---
+import { documents, knowledge } from "@content/knowledge";
+import { newsletters, openbeos } from "@content/newsletters";
+import { resources } from "@content/resources";
+import Hero from "@components/Hero.astro";
+import Points from "@components/Points.astro";
+import Base from "@layouts/Base.astro";
+---
+
+<Base title="Knowledge · Sente" description={knowledge.says}>
+  <Hero id="knowledge" title={knowledge.title} says={knowledge.says} />
+
+  <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
+    <section class="split" aria-labelledby="designing">
+      <div class="grid content-start gap-4">
+        <h2 class="t-title" id="designing">Designing apps</h2>
+        <p class="max-w-prose text-body">What makes an app feel at home in Haiku.</p>
+      </div>
+      <Points list={documents.map(({ id, title, what }) => ({ name: title, says: what, href: `/knowledge/${id}/` }))} />
+    </section>
+
+    <section class="split" aria-labelledby="beos">
+      <div class="grid content-start gap-4">
+        <h2 class="t-title" id="beos">BeOS</h2>
+        <p class="max-w-prose text-body">The system Haiku was made to continue, by the people who built it.</p>
+      </div>
+      <Points list={[{ name: newsletters.title, says: newsletters.says, href: "/knowledge/newsletters/" }]} />
+    </section>
+
+    <section class="split" aria-labelledby="haiku">
+      <div class="grid content-start gap-4">
+        <h2 class="t-title" id="haiku">Haiku</h2>
+        <p class="max-w-prose text-body">Begun in 2001 as OpenBeOS, to write BeOS again as open source.</p>
+      </div>
+      <Points list={[{ name: openbeos.title, says: openbeos.says, href: "/knowledge/openbeos/" }]} />
+    </section>
+
+    <section class="split" aria-labelledby="elsewhere">
+      <div class="grid content-start gap-4">
+        <h2 class="t-title" id="elsewhere">Elsewhere</h2>
+        <p class="max-w-prose text-body">What others make and write.</p>
+      </div>
+      <Points list={[{ name: resources.title, says: resources.says, href: "/knowledge/resources/" }]} />
+    </section>
+  </div>
+</Base>

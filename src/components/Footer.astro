@@ -1,21 +1,24 @@
 ---
 import logo from "@assets/brand/sente-logo.svg?url";
-import { github } from "@content/site";
+import { elsewhere } from "@content/site";
+
+const marks = import.meta.glob<string>("/src/assets/social/*.svg", { eager: true, query: "?raw", import: "default" });
 
 const links = [
-  { label: "Source on GitHub", href: github, target: "_blank" },
-  { label: "Haiku", href: "https://www.haiku-os.org", target: "_blank" },
-  { label: "air/OS", href: "https://airos.works", target: "_blank" },
+  { label: "Knowledge", href: "/knowledge/" },
   { label: "Support", href: "/support/" },
   { label: "Credits", href: "/credits/" },
+  { label: "Haiku", href: "https://www.haiku-os.org", target: "_blank" },
+  { label: "air/OS", href: "https://airos.works", target: "_blank" },
 ];
 ---
 
-<footer class="border-t border-(--rule) bg-ground px-(--edge) py-6 text-sm text-body">
-  <div class="mx-auto grid w-full max-w-page gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+<footer class="border-t border-(--rule) bg-ground px-(--edge) py-4 text-sm text-body">
+  <div class="mx-auto grid w-full max-w-page gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
       <a href="/"><img class="h-auto w-[96px]" src={logo} alt="Sente" width="178" height="36" /></a>
-      <nav class="flex flex-wrap gap-x-6 gap-y-4" aria-label="More">
+      {/* Between the logo and the marks, and under them where the three do not fit. */}
+      <nav class="flex flex-wrap gap-x-6 gap-y-3 max-md:order-last max-md:w-full max-md:pb-2 md:mr-auto" aria-label="More">
         {
           links.map(({ label, href, target }) => (
             <a class="link reach text-heading decoration-heading/35 hover:decoration-blue" href={href} target={target}>
@@ -24,8 +27,25 @@ const links = [
           ))
         }
       </nav>
+      {/* The last mark ends on the page's edge, and a finger has 40px for each. */}
+      <ul class="-mr-2.5 flex flex-wrap" aria-label="Sente elsewhere">
+        {
+          elsewhere.map(({ id, name, href }) => (
+            <li>
+              <a
+                class="grid size-10 place-items-center rounded-[3px] text-heading hover:bg-black/8 [&_svg]:size-5 [&_svg]:fill-current"
+                href={href}
+                target="_blank"
+                title={name}
+                aria-label={name}
+                set:html={marks[`/src/assets/social/${id}.svg`]!.replace('role="img"', 'aria-hidden="true"').replace(/<title>.*?<\/title>/, "")}
+              />
+            </li>
+          ))
+        }
+      </ul>
     </div>
-    <div class="flex flex-wrap justify-between gap-x-8 gap-y-2 text-xs text-mute">
+    <div class="flex flex-wrap justify-between gap-x-8 gap-y-1 text-xs text-mute">
       <p>
         Sente is an independent project, and no part of the Haiku Project. Haiku® is a registered trademark of Haiku,
         Inc.

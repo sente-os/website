@@ -1,6 +1,8 @@
 ---
 import logo from "@assets/brand/sente-logo.svg?url";
 import { icon } from "@lib/assets";
+
+const find = Astro.url.pathname.startsWith("/knowledge/") ? "Search Knowledge" : "Find an app";
 ---
 
 <header class="bg-ground px-(--edge) py-4">
@@ -13,8 +15,8 @@ import { icon } from "@lib/assets";
       <a
         class="rounded-[3px] p-1.5 hover:bg-black/8"
         href="/#apps"
-        title="Find an app (Alt+Space)"
-        aria-label="Find an app"
+        title={`${find} (Alt+Space)`}
+        aria-label={find}
         aria-haspopup="dialog"
         aria-keyshortcuts="Alt+Space"
         data-find

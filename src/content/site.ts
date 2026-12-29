@@ -1,4 +1,11 @@
 export const github = "https://github.com/sente-os";
+/** Where else Sente is. X, Mastodon and Reddit stand in for accounts we do not have yet: each leads to the site's own front page. */
+export const elsewhere = [
+  { id: "github", name: "GitHub", href: github },
+  { id: "x", name: "X", href: "https://x.com" },
+  { id: "mastodon", name: "Mastodon", href: "https://joinmastodon.org" },
+  { id: "reddit", name: "Reddit", href: "https://www.reddit.com" },
+] as const;
 export const discussions = "https://github.com/orgs/sente-os/discussions";
 export const kofi = "https://ko-fi.com/M2C42CU8AK";
 
@@ -10,7 +17,7 @@ export const support = {
 
 export const principles = {
   title: "Principles",
-  lead: '<a href="https://www.haiku-os.org" target="_blank">Haiku</a> has its own way of doing things, and we love it. Every decision we make starts there.',
+  lead: "Haiku has its own way of doing things, and we love it. Every decision we make starts there.",
   list: [
     {
       name: "Native",

@@ -1,0 +1,31 @@
+---
+import { openbeos, type Issue as One } from "@content/newsletters";
+import Issue from "@components/knowledge/Issue.astro";
+import OpenBeOSSource from "@components/knowledge/OpenBeOSSource.astro";
+
+const texts = import.meta.glob<string>("/src/content/openbeos/*.html", { eager: true, query: "?raw", import: "default" });
+
+export const getStaticPaths = () =>
+  openbeos.issues.map((issue, i, all) => ({ params: { issue: issue.id }, props: { issue, before: all[i - 1], after: all[i + 1] } }));
+
+interface Props {
+  issue: One;
+  before?: One;
+  after?: One;
+}
+
+const { issue } = Astro.props;
+const text = texts[`/src/content/openbeos/${issue.id}.html`];
+if (!text) throw new Error(`There is no text of issue ${issue.id}`);
+---
+
+<Issue
+  {...Astro.props}
+  name="OpenBeOS Newsletter"
+  says={`Issue ${issue.id}.`}
+  list={{ title: openbeos.title, href: "/knowledge/openbeos/" }}
+  at="/knowledge/openbeos/"
+  text={text}
+>
+  <OpenBeOSSource href={`https://www.haiku-os.org/legacy-docs/openbeosnewsletter/nsl${issue.id}.html`} />
+</Issue>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  id: string;
+  /** A picture's address, to stand before the title. */
+  icon?: string;
+}
+
+const { id, icon } = Astro.props;
+---
+
+<h2 class="t-heading mt-8 scroll-mt-8 first:mt-0" id={id}>
+  {icon && <img class="mr-2 inline-block size-7 align-[-7px]" src={icon} alt="" width="28" height="28" />}<a class="link-quiet" href={`#${id}`}><slot /></a>
+</h2>

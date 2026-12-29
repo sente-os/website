@@ -1,0 +1,33 @@
+---
+import { issues, newsletters, volumes, type Issue as One } from "@content/newsletters";
+import Issue from "@components/knowledge/Issue.astro";
+import Source from "@components/knowledge/Source.astro";
+
+const texts = import.meta.glob<string>("/src/content/newsletters/*.html", { eager: true, query: "?raw", import: "default" });
+
+export const getStaticPaths = () =>
+  issues.map((issue, i) => ({ params: { issue: issue.id }, props: { issue, before: issues[i - 1], after: issues[i + 1] } }));
+
+interface Props {
+  issue: One;
+  before?: One;
+  after?: One;
+}
+
+const { issue } = Astro.props;
+const [number, week] = issue.id.split("-");
+const volume = volumes.find(({ id }) => id === number)!;
+const text = texts[`/src/content/newsletters/${issue.id}.html`];
+if (!text) throw new Error(`There is no text of issue ${issue.id}`);
+---
+
+<Issue
+  {...Astro.props}
+  name="Be Newsletter"
+  says={`Volume ${number}, issue ${week}.`}
+  list={{ title: `${newsletters.title}, ${volume.years}`, href: `/knowledge/newsletters/volume-${number}/` }}
+  at="/knowledge/newsletters/"
+  text={text}
+>
+  <Source href={`https://www.haiku-os.org/legacy-docs/benewsletter/Issue${issue.id}.html`} />
+</Issue>

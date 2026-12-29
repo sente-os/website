@@ -1,7 +1,7 @@
 ---
-import { discussions, principles, support } from "@content/site";
+import { discussions, kofi, principles, support } from "@content/site";
+import Hero from "@components/Hero.astro";
 import Points from "@components/Points.astro";
-import Support from "@components/Support.astro";
 import Base from "@layouts/Base.astro";
 
 const needs = [
@@ -17,7 +17,9 @@ const needs = [
 ---
 
 <Base title="Support Sente" description={support.reason}>
-  <Support as="h1" columns="split" />
+  <Hero id="support" title={support.title} says={support.reason}>
+    <a class="button default" href={kofi} target="_blank">Donate on Ko-fi</a>
+  </Hero>
 
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
     <section class="split" aria-labelledby="goal">
@@ -33,7 +35,7 @@ const needs = [
     <section class="split" aria-labelledby="principles">
       <div class="grid content-start gap-4">
         <h2 class="t-title" id="principles">{principles.title}</h2>
-        <p class="max-w-prose text-body [&_a]:link" set:html={principles.lead} />
+        <p class="max-w-prose text-body">{principles.lead}</p>
       </div>
       <Points list={principles.list} />
     </section>

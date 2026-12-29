@@ -1,0 +1,888 @@
+<h2 id="Engineering3-13">Be Engineering Insights: News From the Front</h2><p class="by">By William Adams</p><p>
+When I was dating my now wife Anita way back when, she bet me that I
+couldn't stop making jokes for 30 minutes. I buttoned up my wit and
+buckled down for a half hour of witless conversation. At the end of the
+allotted time, I burst forth with a stream of jokes and witticisms like
+an uncorked fire hydrant. Well, I haven't written a Newsletter article
+for quite a few months now and I'm brimming with so many ideas I hardly
+know where to start...
+</p><p>
+I've been training for a triathlon for the past few weeks, and a couple
+of times I've taken my daughter Yasmin along on 20 mile bike rides. Let
+me tell you, that's no easy feat! Up and down hills, huffing and puffing,
+Yasmin poking me in the butt, kicking the backs of my feet, making it
+harder. But just when I think I have no more energy left, the end is in
+sight. I make it up the last hill and look back across the landscape of
+miles, puff out my chest and crow with the knowledge that at least Yasmin
+thinks I'm a major stud muffin. Speaking of stud muffins, have you been
+programming the BeOS and using threads lately?
+</p><p>
+If you've done any BeOS programming, you've probably been using threads
+whether you intended to or not. A much-utilized mechanism for
+communicating actions in a BeOS program is the
+<code>BLooper</code> object. <code>BLooper</code>
+greatly simplifies life, and in conjunction with <code>BHandler</code>, is the basis
+of our messaging and scripting capabilities. You have probably seen or
+used a number of times some code that looks like this:
+</p><pre class="cpp">
+BMessage msg('doit');
+aLooper-&gt;PostMessage(&amp;msg);
+</pre><p>
+Also, in the looper or handler of your choice, there is similar code in
+<code>MessageReceived(BMessage* msg</code>)
+that does something interesting in
+response to the particular message. Using <code>BLooper</code> and posting messages is
+a good thing to do in many situations because it keeps the threading and
+deadlocking model pretty straight. No fuss, no muss, no dirty semaphores.
+But as our mantra goes, the BeOS offers pervasive multithreading,
+symmetrical multiprocessing, etc. So aren't you anxious to spread your
+threads and bring your machine to its processing knees cleanly?
+</p><p>
+Many times when you program with <code>BLooper</code> you're engaging in a design
+pattern known as observer/observable. That is, you have some data that
+changes from time to time, and you want various other components to
+notice the changes and react accordingly. I have found it useful to
+explicitly name this interface and create a couple of classes to
+implement it. First, the <code>BObservable</code> class:
+</p><p>
+I've left out the constructor and a couple other things to save space.
+</p><pre class="cpp">
+virtual status_t SendNotificationOf(constint32 notice,
+                                    void *data);
+
+status_t AddObserver(BObserver *, void *data);
+
+status_t RemoveObserver(BObserver *, void *data);
+</pre><p>
+A <code>BObservable</code> is any object that wants other objects to know what it's
+doing. In the Model/View/Controller world of SmallTalk, this would
+probably be the Model. One example of an observable object might be a TV
+tuner. Whenever the channel changes, some other object, notably a display
+object, might be interested so that it can display a new channel number.
+The Observable would call its <code>SendNotification()</code>
+method and the <code>BObserver</code>
+will have its <code>ReceiveNotice()</code> method called.
+Speaking of <code>BObservable</code>,
+here is its interface:
+</p><pre class="cpp">
+virtual bool IsInterestedIn(constint32 notice,
+                            BObservable *observable);
+
+virtual void  ReceiveNotice(constint32 notice,
+                            BObservable *observable,
+                            void *data);
+</pre><p>
+The primary thing to note is the <code>ReceiveNotice()</code> method. This is similar
+to a message filter in that a single integer value is sent. One
+difference from a <code>BMessageFilter</code> is
+that a <code>BObserver</code> can tell a
+<code>BObservable</code> what messages it wants by using the
+<code>InterestedIn()</code> method. The
+<code>BObservable</code> can call this at any time, and
+the <code>BObserver</code> can report <code>true</code>
+or <code>false</code> as to whether it is currently interested in receiving such
+notifications. Another difference from a <code>BMessageFilter</code> is that
+<code>BObserver</code>s can be hooked up to as many BObservable objects as they want.
+You'll notice that one of the parameters to <code>ReceiveNotification()</code> is the
+<code>BObserver</code> that sent the message. Using
+this, the <code>BObserver</code> can perform
+appropriate actions based on which <code>BObservable</code> sent the message.
+</p><p>
+The interfaces of <code>BObservable</code> and
+<code>BObserver</code> say absolutely nothing about
+threading. Where and when threads are used is completely left up to the
+individual implementations. Is this good or bad? Well, it gives you some
+choices, and with choices come responsibilities. Here's the scissors --
+please don't run with them.
+</p><h3 id="id677696">How About Another Example</h3><p>
+I have a CD Player. There is one object, <code>BCDROMDrive</code>, which can act as
+the Observable model. It will send out notices whenever a disk changes,
+tracks change, or any of the other transport commands are activated.
+</p><pre class="cpp">
+enum ECDNotices {
+  CD_STOPPED,
+  CD_PLAY,
+  CD_FASTFORWARD,
+  CD_REWIND,
+  CD_CHANGED
+  ...
+};
+</pre><p>
+There is no visual interface within this object. Then there is the
+<code>BCDROMObserver</code>, which is responsible for displaying up to date disk
+information. I don't want the Observer to slow down the Observable in any
+way, so I've decided that when I receive notifications, I'll just put
+them in a local queue, and return immediately so the Observable can carry
+on with what it was doing:
+</p><pre class="cpp">
+void
+BCDROMObserver::ReceiveNotice(constint32 notice,
+                              BObservable *observable,
+                              void *data)
+{
+  fMessageQueue.push(notice);
+}
+</pre><p>
+Separately, I have a thread that is running in a loop,
+pulling messages off the queue:
+</p><pre class="cpp">
+void
+BCDROMObserver::Run()
+{
+  while(!timeToQuit)
+  {
+    fMessageQueue.wait();
+    int32 aMsg = fMessageQueue.pop();
+
+    // Massive switch statement to do things
+    // based on what the message is.
+  }
+}
+</pre><p>
+There are two things of note here. My message queue implementation is
+thread safe, so I don't have to explicitly lock and unlock the queue to
+do the push and pop. Also, there is other code that makes the <code>Run()</code>
+method occur in its own thread.
+</p><p>
+In essence, this gives you behavior similar to that of <code>BLooper</code>, with a
+little bit more control of what type of messages you send around, and
+where you use threads, ports, and semaphores. In this particular case my
+messages are always just a 32-bit integer. Speed and memory management
+are a concern, so I wanted tighter control of when and where things are
+allocated and how much data is being passed around. Also, this
+application does not receive messages from the outside world, nor does it
+try to send them outside, so leaving <code>BLooper</code> is a reasonable thing to do.
+</p><p>
+Some sample code that uses this technique can be found at:
+ftp://ftp.be.com/pub/samples/R3/support_kit/observable.zip
+</p><p>
+There's the <code>BObserver</code>/<code>able</code>
+code, some threading code, some thread safe
+queue code, and a little sample app that actually uses it. I would love
+to write more, but as any good comedian knows, get off the stage while
+they're still laughing.
+</p><p>
+But before I go, I've been working on some lightweight UI type things. If
+you are a developer who has an interface which is highly customized with
+lots of artwork, and you're wondering how to make nice sliders, buttons,
+and other doohickeys, and keep it all fast and responsive, please drop me
+e-mail, we may have something you can use: wadams@be.com.
+</p><p>
+That's all the news from the front.
+</p><hr><h2 id="Marketing3-13">Getting Press</h2><p class="by">By Dave Johnson</p><p>
+Here is another in my series on making money by developing products for
+the BeOS. Getting press is an important subject so I have promised not to
+include weird jokes, not to knock Apple, and not to use the word "skank."
+</p><p>
+In order for you to make money selling your software, your potential
+customers need to find out about your product. Aside from placing a demo
+of your product on the BeWare web site, the most effective and least
+costly way to get info about your product out to customers is through
+magazine articles and reviews, TV and radio mentions, newspaper articles,
+and articles in trade journals and targeted publications in specific
+market segments. An example of an article in a targeted publication would
+be an article about a new BeOS MIDI sequencer in a publication of
+interest to musicians rather than a general computer magazine.
+</p><p>
+I can't encourage you strongly enough to make an effort to reach the
+press. When the customer gets information from the press it comes with
+greater credibility than when it comes from you. And if you are sending
+press releases this helps bring attention to the BeOS in general as well
+as letting the world know that there are lots of great applications
+available. The more the BeOS becomes well known the better that helps you
+with your product sales.
+</p><h3 id="id677988">Who Is This Article For?</h3><p>
+This article is for freeware and shareware authors as well as commercial
+publishers. Freeware authors want press because you can put it on your
+resume. Shareware and commercial publishers will benefit because
+increased exposure means increased sales. And Be benefits when you get
+press attention as long as they spell our name right (which isn't hard to
+do).
+</p><h3 id="id678006">How To Get Press Attention</h3><p>
+To get press attention you send press releases to editors and reporters,
+and follow up.
+</p><h3 id="id678018">The Format of the Press Release</h3><p>
+Press releases follow a standard format. At the top you should put
+contact information, name, phone and e-mail. If you are sending
+information that can be released immediately, you should put "For
+Immediate Release" at the top.
+</p><p>
+You should have a headline, and possibly a sub-headline. The content of
+the press release consists of several paragraphs of information, often
+ending with general information about your company. The bottom of the
+first page should either have a centered "MORE" if there is another page,
+or "###" if it is the end of the press release. The top of the next page
+should have the title and page number.
+</p><h3 id="id678044">Writing a Press Release</h3><p>
+Your press release serves two purposes. It is your chance to get the
+interest of a busy editor or reporter, and it provides the necessary
+information while framing the story.
+</p><p>
+Think of a press release as a form of direct mail advertising but not as
+an ad. The structure and requirements are actually very similar to a
+direct mail piece. Like a direct mail piece, your press release is going
+to be quickly skimmed and then a decision is made whether to write a
+story. The editor/reporter is reading and thinking "Is this a story that
+will interest my readers?" But...
+</p><h3 id="id678069">A Press Release is Not an Ad!</h3><p>
+You want to provide information, not do a hard sell. It is bad form to
+try to do a sell job on the press. Working with the press is about
+getting accurate information to the reader, and editors and reports will
+appreciate that.
+</p><h3 id="id678084">The Headline</h3><p>
+When viewed in this direct mail context you can see that the headline can
+be the most important part of your press release. It must entice the
+editor or reporter to read further, while accurately conveying your
+message. The headline should be a very short and to-the-point statement
+telling what the press release is about while maintaining the interest of
+the reader. You should think of it as a headline in a newspaper—as the
+way you want your story to appear in the publication.
+</p><p>
+You can also have a sub-headline that conveys more information or
+additional information.
+</p><p>
+Note: Use "BeOS" somewhere in the headline. The BeOS is hot right now;
+editors are interested in it and they know their readers are interested
+in it. Normally you would be competing with hundreds of press releases
+for attention. Putting "BeOS" in the title should help you break through
+the clutter.
+</p><h3 id="id678117">The Content</h3><p>
+The first paragraph has to contain the important information of interest
+to the reader. If the headline is interesting enough for the
+reporter/editor to read further you want to clinch it with the 1st
+paragraph. It begins with a location and a date in parenthesis. "Menlo
+Park, CA, (March 31, 1998)." You should tell your story quickly, briefly
+and interestingly while providing necessary information. You've got
+interest if they're reading this paragraph and you need to turn the
+interest into a desire to write a story.
+</p><p>
+If it is decided that a story will be written, the press release will be
+read more closely and will serve to frame the story. The content must
+satisfy the customer who is interested in what you're selling and
+reading. It no longer needs to be enticing, just informative. If the
+reader is looking at this part at all it's likely an article will be
+forthcoming.
+</p><h3 id="id678137">Is Everything In There?</h3><p>
+Be sure that your press release contains all the necessary information.
+Does it tell the version and price of the product? Do you make clear the
+availability—when and where and how to order or get more information.
+Is there a demo available? Special hardware requirements? Be sure to
+include your web address and please mention Be's BeWare page address.
+</p><h3 id="id678154">Include A Blurb About The BeOS!</h3><p>
+The BeOS is new, so not everyone is going to know what you're writing
+about when you say your product runs on the BeOS. Along with "BeOS" in
+the title you should include a paragraph describing the BeOS, where to
+get more info about it, and where to get it. And it certainly doesn't
+hurt if you describe the various ways your application runs better on the
+BeOS.
+</p><h3 id="id678172">A Blurb About The BeOS</h3><p>
+The BeOS (available from Be, Inc. at the be web site ) is a new, modern,
+high-performance, media-optimized personal computer operating system that
+runs on Intel Pentium-based and PowerPC desktop computers. The BeOS
+incorporates pervasive multithreading, symmetric multiprocessing,
+protected memory, a 64-bit journaling file system, client-server based
+architecture and an object-oriented API. The BeOS delivers the
+performance required for multimedia applications, with unprecedented user
+responsiveness and enabling real-time manipulation &amp; feedback
+capabilities in applications.
+</p><h3 id="id678183">End With General Company Info</h3><p>
+Often press releases end with general information about your company
+itself. When was the company established, markets, products, personnel,
+etc...
+</p><h3 id="id678197">Where to Send the Press Release</h3><p>
+Send the press release to the publications where you hope to see articles
+about your product. Remember to include special-interest publications as
+well as computer publications. If you have a fishing product send the
+press release to Field &amp; Stream as well as ALL the computer magazines.
+</p><p>
+There are several approaches to this. One approach is to get a general
+press list and send the press release to everyone on the list. DP
+Directory is an excellent source of press lists and I have included their
+URL below. You can get lists for e-mailing or postal mailing from them.
+We have used these lists and we recommend them.
+</p><p>
+Another way is to purchase a copy of each publication you wish to target
+and locate the masthead. The masthead is a page that lists the editors
+and reporters that put the publication together. Often they list the area
+of specialty for each editor. You can send the press release to everyone
+on the list or only to selected people. You can call the publication and
+ask who the right editor would be for your information.
+</p><p>
+Some PR experts suggest that you send press releases to only one person
+at each news source, others say you it is a good idea to make sure
+everyone knows about you. My feeling is that the more people that know
+about your products the better. They will be writing articles in the
+future and might remember your product, they might even move on to new
+publications and introduce your product to new people there.
+</p><h3 id="id678243">Be Available</h3><p>
+After the press release goes out be sure you are available in case you
+get calls. Give priority to editors who say they are "on deadline."
+</p><h3 id="id678257">Press Tracking Chart</h3><p>
+You can wait and be pleasantly surprised by any articles that appear or
+you can be proactive and take command of the effort. Set up a press
+tracking chart listing each publication and contact, and call them to
+find out what is scheduled with what publication dates. (The call can
+also serve as a nudge to please put you on the schedule.)
+</p><p>
+You can also assign yourself certain important targets that you deem
+necessary for your PR effort. These targets can then be contacted until
+you can get a commitment for something to appear in the publication.
+</p><p>
+After a while a picture will emerge of what press attention is coming
+over time. With the knowledge of what articles will appear and when they
+will be published you can coordinate your marketing efforts, such as what
+months you want to have your product advertised in software catalogs,
+etc...
+</p><h3 id="id678289">Never Lie or Mislead</h3><p>
+Honest information is the Big Kahuna of press relations. If you mislead
+the press you lose your credibility and they will not forgive you. This
+is not the way to handle problems that come up. Don't try to cover up
+problems, just admit them and talk about what you plan to do about them.
+Don't try to be clever. Remember that the press is about getting accurate
+information to the readers. If you are going to be in business for the
+long term you have to keep the respect of the press.
+</p><h3 id="id678309">Reviews</h3><p>
+The press release should tell who editors should contact to obtain review
+copies of your product.
+</p><p>
+When sending out review copies it's a good idea to provide a reviewer's
+guide. A reviewer's guide is a document describing important features,
+what you think the customer will use the product for, and other things
+you want to be sure a reviewer knows. It might contain a script for use
+of the product, like a demo script
+</p><p>
+A review is usually objective and fair. And sometimes a review turns out
+to be an opportunity for you to learn new ways that your product needs
+improvement. :-) A fair reviewer will call you if problems come up and
+give you an opportunity to explain a possible misunderstanding.
+</p><p>
+Often when an article is underway you will be asked if you can provide
+the names of some customers. Writers like to get the customer's
+perspective and some good quotations because the reader can relate to
+other users.
+</p><h3 id="id678346">Tips</h3><p>
+If you are new to this, you don't need to be afraid to ask editors
+questions about how to talk to them, and what you should do to get
+articles scheduled. This is about building a relationship with the press.
+But here's some tips. After you have sent the press release it's useful
+to follow up with a quick call—but respect deadlines. When a deadline
+approaches everyone at a publication gets extremely busy. If you call
+someone and they say they are under deadline don't try to press your
+point. Ask them when to call and then get off the phone.
+</p><p>
+Learn a publication's deadlines. It is useful to know when information
+needs to arrive at a publication and the lead time of the publication.
+Magazines can have lead times of several months. Weeklies have a cutoff
+day the preceding week—nothing gets into the publication after that
+day. If you want something in the next week's issue you need to know what
+day the info needs to be there.
+</p><h3 id="id678367">Demo Tours</h3><p>
+If you want to make a more serious effort to get press attention you
+should schedule a "demo tour." This is where you schedule to visit a
+publication. Contact the appropriate editor and ask if you can schedule
+to come visit and demonstrate your product and discuss it with one or
+more members of the staff of the publication. Often you'll find yourself
+with several people in attendance. This is a good way of establishing a
+good personal relationship with members of the press.
+</p><h3 id="id678386">Your Web Site</h3><p>
+Finally, you should establish a press section of your web site. For ideas
+on how to set this up check out Be's press page located at:
+www.be.com/aboutbe/pressreleases/index.html and Microsoft's press page
+located at: www.microsoft.com/corpinfo/todaynews.htm
+</p><h3 id="id678402">Additional Resources</h3><p>
+Here are some URLs of good information about working with the press:
+</p><ul><li><p>
+<a href="http://www.dpdirectory.com">http://www.dpdirectory.com</a>—A great place to get press lists!
+</p></li><li><p>
+<a href="http://www.dpdirectory.com/prtab1.htm">http://www.dpdirectory.com/prtab1.htm</a>—Tutorial on writing press releases.
+</p></li><li><p>
+<a href="http://www.newstips.com/newsrlse.htm">http://www.newstips.com/newsrlse.htm</a>—A sample press release from
+Newstips, a PR newsletter.
+</p></li><li><p>
+<a href="http://www.smalloffice.com/guru/archive/mgrescre2.htm">http://www.smalloffice.com/guru/archive/mgrescre2.htm</a>—A sample press
+release with some comments. There are other interesting articles on
+marketing at this site.
+</p></li><li><p>
+<a href="http://www.prweb.com/coach/970722a.htm">http://www.prweb.com/coach/970722a.htm</a>—Press release how-to's.
+</p></li><li><p>
+<a href="http://www.smartbiz.com/sbs/cats/pr.htm">http://www.smartbiz.com/sbs/cats/pr.htm</a>—Links to LOTS of "How To" PR and
+marketing sites.
+</p></li><li><p>
+<a href="http://www.smartbiz.com/sbs/arts/bly6.htm">http://www.smartbiz.com/sbs/arts/bly6.htm</a>—Good article on how to PR.
+</p></li><li><p>
+<a href="http://www.prweb.com/">http://www.prweb.com/</a>—A very good site, check out their "PR Coach" page.
+</p></li></ul><hr><h2 id="DevWorkshop3-13">Developers' Workshop: BeOS Programming Basics, Part 2</h2><p class="by">By Eric Shepherd</p><p>
+In my last article, "BeOS Programming Basics, Part 1", we looked at
+creating a basic BeOS application with a single window containing a
+single view. This week, we'll expand on that a bit by adding a menu bar
+to our window and showing how to handle user selections in menus.
+</p><p>
+Before we get to that, though, I thought I'd begin by clarifying a point
+that often confuses people, and briefly review the coordinate system the
+BeOS uses. If you have a rectangle:
+</p><pre class="cpp">
+rect.Set(0, 0, 5, 7);
+</pre><p>
+This rectangle's top-left corner is at (0, 0) and its bottom-right corner
+is at (5,7). It looks something like this:
+</p><pre>
+012345
+******0
+******1
+******2
+******3
+******4
+******5
+******6
+******7
+</pre><p>
+Because the coordinates you specify are inclusive, the top row of the
+rectangle contains the points (0,0), (1,0), (2,0), (3,0), (4,0), and
+(5,0). If you add those up, you can see that the rectangle is six pixels
+wide and eight pixels high.
+</p><p>
+If you call <code>Width()</code> on this rectangle, the result will be 5 (5-0).
+<code>Height()</code> returns 7 (7-0). This is the source of most of the confusion. If
+you want to know the actual width or height in pixels of a rectangle, you
+need to add one to the result of these two functions.
+</p><p>
+Now on to this week's project: Menu World. Menu World is based on the
+Hello World code from my last article; in fact, if you haven't read that
+article, I recommend you visit the Be web site and read it (once again,
+that's at:
+www.be.com/aboutbe/benewsletter/volume_II/Issue7.html#Workshop. You might
+also want to download the source code for Hello World and have a look at
+that as well:
+ftp://ftp.be.com/pub/samples/intro/obsolete/helloworld_article.zip
+</p><p>
+Also, before we get started, I should point out that this article uses
+<code>BMessage</code>s (which is how user interactions are reported to your
+application) without going into a lot of detail on how they work. The
+next article in this series will discuss messaging in more detail.
+</p><p>
+Here are the includes for Menu World:
+</p><pre class="cpp">
+#include &lt;Application.h&gt;
+#include &lt;Window.h&gt;
+#include &lt;View.h&gt;
+#include &lt;MenuBar.h&gt;
+#include &lt;Menu.h&gt;
+#include &lt;MenuItem.h&gt;
+#include &lt;string.h&gt;
+</pre><p>
+Let's start with <code>main()</code>, which is very simple and self-explanatory. The
+only reason I'm including it is because it's slightly different from what
+it was when I wrote the previous article—it now allocates the <code>HelloApp</code>
+object on the stack, which is the C++-approved way of doing things (I
+love progress). Note that because it's allocated on the stack, we don't
+have to remember to delete it, because it's done automatically when
+<code>main()</code> returns.
+</p><pre class="cpp">
+void main(void) {
+  HelloApp theApp;    // The application object
+  theApp.Run();
+}
+</pre><p>
+We also use the following constants for the <code>BMessage</code> command codes for
+each of the menu items that Menu World will provide:
+</p><pre class="cpp">
+constuint32 MENU_FILE_NEW        = 'MFnw';
+constuint32 MENU_FILE_OPEN       = 'MFop';
+constuint32 MENU_FILE_CLOSE      = 'MFcl';
+constuint32 MENU_FILE_SAVE       = 'MFsv';
+constuint32 MENU_FILE_SAVEAS     = 'MFsa';
+constuint32 MENU_FILE_PAGESETUP  = 'MFps';
+constuint32 MENU_FILE_PRINT      = 'MFpr';
+constuint32 MENU_FILE_QUIT       = 'MFqu';
+constuint32 MENU_OPT_HELLO       = 'MOhl';
+</pre><p>
+Now let's take a look at the <code>HelloView</code> class, which has one new method
+and some private data added since last time. This isn't very exciting
+stuff yet, but we'll experiment with menus a bit when we get to that
+point:
+</p><pre class="cpp">
+class HelloView : public BView {
+  public:
+    HelloView(BRect frame);
+    virtual void Draw(BRect updateRect);
+    void SetString(const char *s);
+
+  private:
+    char message[128];
+};
+</pre><p>
+The <code>SetString()</code> function has been added to let you configure what message
+the <code>HelloView</code> class draws. The message is stored in the
+<code>message</code> string,
+as follows:
+</p><pre class="cpp">
+void HelloView::SetString(const char *s) {
+  if (strlen(s) &lt; 127) {
+    strcpy(message, s);
+  }
+}
+</pre><p>
+<code>SetString()</code> just makes sure the string isn't too long, then copies it
+into the message field.
+</p><p>
+The <code>Draw()</code> function has to be changed
+to use the <code>message</code> string:
+</p><pre class="cpp">
+void HelloView::Draw(BRect updateRect) {
+  MovePenTo(BPoint(20,75));      // Move pen
+  DrawString(message);
+}
+</pre><p>
+Finally, the <code>HelloView</code> constructor has to be updated to initialize the
+message string:
+</p><pre class="cpp">
+HelloView::HelloView(BRect frame)
+      : BView(frame, "HelloView", B_FOLLOW_ALL_SIDES,
+        B_WILL_DRAW) {
+  SetString(STRING_HELLO);
+}
+</pre><p>
+Things start to get really interesting when we look at the updated
+<code>HelloWindow</code> class:
+</p><pre class="cpp">
+class HelloWindow : public BWindow {
+  public:
+    HelloWindow(BRect frame);
+    virtual bool QuitRequested();
+    virtual void MessageReceived(BMessage *message);
+
+  private:
+    BMenuBar  *menubar;
+    HelloView *helloview;
+};
+</pre><p>
+In the <code>HelloWindow</code> class, the
+<code>MessageReceived()</code> function is new since
+last time. Notice also that we now have fields for stashing pointers to
+the menu bar and the <code>HelloView</code> attached to the window.
+</p><p>
+Let's go through these methods one by one. The constructor has been
+updated to create and install the menu bar. Here it is:
+</p><pre class="cpp">
+HelloWindow::HelloWindow(BRect frame)
+      : BWindow(frame, "MenuWorld", B_TITLED_WINDOW,
+        B_NOT_RESIZABLE | B_NOT_ZOOMABLE) {
+  BRect r;
+  BMenu *menu;
+  BMenuItem *item;
+
+  // Add the drawing view
+
+  r = Bounds();
+  r.top = 20;
+  AddChild(helloview = new HelloView(r));
+
+  // Add the menu bar
+
+  r.top = 0;
+  r.bottom = 19;
+  menubar = new BMenuBar(r, "menu_bar");
+  AddChild(menubar);
+</pre><p>
+This isn't as complicated as it looks at first glance, since most of the
+content is very repetitive.
+</p><p>
+We start by getting the bounds window rectangle, just as we did for Hello
+World. We want to create our <code>HelloView</code>. However, to make room for the
+menu bar, we set the top edge of the rectangle to 20 (the menu bar will
+be 20 pixels tall and placed above the <code>HelloView</code>). Then we create and add
+the <code>HelloView</code> to the window. Notice that we also store a pointer to the
+view in the member variable <code>helloview</code>.
+</p><p>
+Then we create the menu bar and add it to the window. We set <code>r.top</code> to 0
+and <code>r.bottom</code> to 19, to indicate that the menu bar should take up the top
+20 pixels of the window, and create a <code>BMenuBar</code>
+named <code>menu_bar</code>. A
+pointer to the menu bar is stored in the variable <code>menubar</code>. Then the menu
+bar is added to the window by calling <code>AddChild()</code>.
+</p><p>
+Note that at this point, our window has two views in it: one is the
+<code>HelloView</code>, and one is a <code>BMenuBar</code>
+(which is derived from <code>BMenu</code>, which is
+derived from <code>BView</code>).
+</p><p>
+The File menu is created next:
+</p><pre class="cpp">
+  menu = new BMenu("File");
+</pre><p>
+This line just creates an empty menu named "File." Then it's time to add
+the items to the menu, as follows:
+</p><pre class="cpp">
+  menu-&gt;AddItem(new BMenuItem("New",
+                   new BMessage(MENU_FILE_NEW), 'N'));
+</pre><p>
+This line of code adds the "New" option (with the keyboard shortcut key
+Command+N)
+to the menu by creating a new <code>BMenuItem</code> object and adding it
+to the menu using the <code>AddItem()</code> call.
+</p><p>
+When the user selects a menu item, a <code>BMessage</code> is sent to the window
+containing the menu item (the target for the message can be changed, but
+let's not get ahead of ourselves). The message that's sent to the window
+is created by copying the model message specified when you create the
+<code>BMenuItem</code>.
+</p><p>
+In this case, we specify a model message with the command code
+<code>MENU_FILE_NEW</code>. We'll look at messages in more detail in my next article.
+</p><p>
+We continue adding the rest of the menu items. Note that the keyboard
+shortcut argument to the <code>BMenuItem</code> constructor is optional; if you don't
+specify it, the menu item won't have a keyboard shortcut. Also, we use
+the <code>AddSeparatorItem()</code> function to add dividing lines here and there, to
+make the menu easier to read:
+</p><pre class="cpp">
+  menu-&gt;AddItem(new BMenuItem("Open" B_UTF8_ELLIPSIS,
+                  new BMessage(MENU_FILE_OPEN), 'O'));
+
+  menu-&gt;AddItem(new BMenuItem("Close",
+                  new BMessage(MENU_FILE_CLOSE), 'W'));
+
+  menu-&gt;AddSeparatorItem();
+
+  menu-&gt;AddItem(new BMenuItem("Save",
+                  new BMessage(MENU_FILE_SAVE), 'S'));
+
+  menu-&gt;AddItem(new BMenuItem("Save as" B_UTF8_ELLIPSIS,
+                  new BMessage(MENU_FILE_SAVEAS)));
+
+  menu-&gt;AddSeparatorItem();
+
+  menu-&gt;AddItem(new BMenuItem("Page Setup" B_UTF8_ELLIPSIS,
+                  new BMessage(MENU_FILE_PAGESETUP)));
+
+  menu-&gt;AddItem(new BMenuItem("Print" B_UTF8_ELLIPSIS,
+                  new BMessage(MENU_FILE_PRINT), 'P'));
+
+  menu-&gt;AddSeparatorItem();
+
+  menu-&gt;AddItem(new BMenuItem("Quit",
+                  new BMessage(MENU_FILE_QUIT), 'Q'));
+</pre><p>
+Once all the items have been added to the menu, we add the menu to the
+menu bar by calling the <code>BMenuBar</code> class'
+<code>AddItem()</code> function:
+</p><pre class="cpp">
+  menubar-&gt;AddItem(menu);
+</pre><p>
+Then we create the Options menu, which only has one item in it.
+</p><pre class="cpp">
+  menu = new BMenu("Options");
+  item = new BMenuItem("Say Hello",
+           new BMessage(MENU_OPT_HELLO));
+</pre><p>
+The "Say Hello" menu item is used to toggle between two strings that
+might appear in the <code>HelloView</code> in our window:
+"Hello World" and "Goodbye
+World." This menu item has a check mark next to it if "Hello World" is
+displayed, and no check mark if "Goodbye World" is displayed. Let's make
+"Hello World" the default and make sure the "Say Hello" item is initially
+checked:
+</p><pre class="cpp">
+  item-&gt;SetMarked(true);
+</pre><p>
+Passing <code>true</code> to <code>SetMarked()</code>
+puts a check mark in front of the menu item,
+while passing <code>false</code> removes the check mark.
+</p><p>
+Then we add the "Say Hello" item to the menu and add the Options menu to
+the menu bar.
+</p><pre class="cpp">
+  menu-&gt;AddItem(item);
+  menubar-&gt;AddItem(menu);
+</pre><p>
+Finally, we make the window visible by calling <code>Show()</code>.
+</p><pre class="cpp">
+  Show();
+}
+</pre><p>
+<code>QuitRequested()</code> is unchanged from Hello World.
+</p><p>
+<code>MessageReceived()</code> is where the heavy lifting of handling and dispatching
+user selections in the menu bar is done. When the user selects a menu
+option, an appropriate <code>BMessage</code> is created and sent to the window
+containing the menu. The window's <code>MessageReceived()</code> function receives the
+message and handles it:
+</p><pre class="cpp">
+void HelloWindow::MessageReceived(BMessage *message) {
+  switch(message-&gt;what) {
+    case MENU_OPT_HELLO:
+      /* see below for the code that goes here */
+      break;
+
+    default:
+      BWindow::MessageReceived(message);
+      break;
+  }
+}
+</pre><p>
+One of the public fields of a <code>BMessage</code>
+object is called <code>what</code>; it
+contains the command code that was specified when creating the <code>BMessage</code>.
+We can therefore tell what kind of message the <code>BMessage</code> represents by
+looking at the value of the <code>what</code> field.
+</p><p>
+For now, the only message we handle is <code>MENU_OPT_HELLO</code>, which is sent when
+the user selects the "Say Hello" item in the Options menu (if you look in
+the <code>HelloWindow</code> constructor, the model
+<code>BMessage</code> for the "Say Hello" item
+has this command code). All other messages are forwarded to
+<code>BWindow::MessageReceived()</code> for further processing.
+</p><p>
+The "Say Hello" item toggles the text displayed in the view between
+"Hello World" and "Goodbye World." It also adds a checkbox to the menu
+item if "Hello World" is displayed, and removes it if "Goodbye World" is
+displayed. Let's have a look at the code.
+</p><pre class="cpp">
+    case MENU_OPT_HELLO:
+      {
+        BMenuItem *item;
+        const char *s;
+        bool mark;
+
+        message-&gt;FindPointer("source", (void **) &amp;item);
+        if (item-&gt;IsMarked()) {
+          s = STRING_GOODBYE;
+          mark = false;
+        }
+        else {
+          s = STRING_HELLO;
+          mark = true;
+        }
+        helloview-&gt;SetString(s);
+        item-&gt;SetMarked(mark);
+        helloview-&gt;Invalidate();
+      }
+      break;
+</pre><p>
+The <code>BMessage</code> that's received by your
+<code>MessageReceived()</code> function when the
+user selects a menu item is the model message specified when the menu
+item was created, with three additional fields added to it:
+</p><p>
+The <code>when</code> field contains a
+<code>B_INT64_TYPE</code> value that specifies the time
+the item was selected, measured in terms of the number of microseconds
+since 12:00:00 AM on January 1, 1970.
+</p><p>
+The <code>source</code> field contains a <code>B_POINTER_TYPE</code> value that's a pointer to
+the <code>BMenuItem</code> object itself.
+</p><p>
+The <code>index</code> field contains a
+<code>B_INT32_TYPE</code> value that specifies the
+ordinal position of the selected menu item within the menu, where 0 is
+the first item in the menu.
+</p><p>
+In order to toggle the check mark next to the menu item, we need a
+pointer to its <code>BMenuItem</code> object. We could have cached it in our window
+object, but it's more interesting from a sample code standpoint to fetch
+it from the "source" field in the
+<code>BMessage</code>, so that's what we do. We use
+the <code>FindPointer()</code> function to get the pointer out of the message and
+store it in the variable called <code>item</code>.
+</p><p>
+We then call <code>item-&gt;IsMarked()</code>
+to determine whether the menu item is
+currently checked or not. If it's checked, <code>IsMarked()</code>
+returns <code>true</code> (which
+means the text in the view is currently "Hello World." We set up a
+pointer to the string "Goodbye World," and set the variable mark to
+<code>false</code>. If <code>IsMarked()</code>
+returns <code>false</code> (meaning that "Goodbye World" is
+displayed), we set the string pointer to "Hello World"
+and <code>mark</code> to <code>true</code>.
+</p><p>
+Then we call the <code>HelloView</code>'s
+<code>SetString()</code> function to change the text
+being displayed, and call <code>item-&gt;SetMark()</code>
+to turn on or off the check
+mark; if <code>mark</code> is <code>false</code>, the check mark is
+removed. If <code>mark</code> is <code>true</code>, the
+check mark is added.
+</p><p>
+Then we invalidate the <code>HelloView</code>. Invalidating a view causes the
+application server to <code>Draw()</code> the entire view. This is necessary to
+refresh the view's contents.
+</p><p>
+The <code>BMenuItem</code> class has some other functions you might want to experiment
+with, such as <code>SetEnabled()</code> and
+<code>IsEnabled()</code>, which let you control whether
+or not a menu item is disabled (dimmed and unselectable), or <code>SetLabel()</code>
+and <code>Label()</code>, which let you set and retrieve the current text displayed
+for the menu item when it's drawn.
+</p><p>
+To make life easier, you can download the complete source code for this
+week's project:
+ftp://ftp.be.com/pub/samples/intro/obsolete/menuworld_article.zip
+</p><p>
+Since this week's article has opened the <code>BMessage</code> can of worms, I think
+it's only proper that part three of the BeOS Programming Basics series
+cover message services on the BeOS in a little more detail. For now, play
+with the <code>BMenuBar</code>, <code>BMenu</code>,
+and <code>BMenuItem</code> classes and see where you can go
+with it. See you again in six weeks or so.
+</p><hr><h2 id="Gassee3-13">Early Impressions</h2><p class="by">By Jean-Louis Gassée</p><p>
+Two weeks ago, we were preparing for our BeDC, our developers' conference
+in Santa Clara, and we were unusually nervous. What was unusual was that
+we felt reasonably well-prepared this time, unlike our August '97
+conference in Boston, for instance. And, happily, most everything worked
+this time, with very few glitches.
+</p><p>
+I won't go into details but I'd like to thank those participants who gave
+us feedback and suggestions for improving the formula or the execution.
+Speaking of which, it felt a little strange, at first, having court
+reporters in the sessions, but their purpose was non-prosecutorial.
+Transcripts of the presentations will be preserved for posterity on our
+site, with appropriate beautification from our embalming editors, I hope.
+</p><p>
+I had a good time. Developer conferences motivate me, because they are a
+great opportunity to meet the most important people in our life --
+developers. True blue capitalists will argue that shareholders are the
+most important constituency we serve, they have a point, but without
+developers, shares in an operating system aren't worth much.
+</p><p>
+In any event, we value the opportunity to stand in front of a jury of our
+peers and present our work and our plans for the future. At the same
+time, one of the high points for me at the BeDC was watching the Masters
+Awards ceremony. I remember the old joke in the early difficult days of
+the Macintosh: there are three forms of lying, action, omission, and
+there is software for the Macintosh.
+</p><p>
+Seeing the quality and abundance of applications rewarded, not just
+submitted, I feel (cautiously) optimistic about our prospects. Please
+point your browser to
+www.be.com/aboutbe/pressreleases/98-03-19_beos_masters.html for details.
+And please don't ask me which program I prefer. I've excluded myself from
+the judging because I'm a little too enthusiastic. I also remember the
+first part of 1985 when everyone was so down on the Macintosh, and I got
+a nice job out of the common and unwarranted pessimism.
+</p><p>
+Back at the office, we got a good dose of cold water. Early orders for
+Release 3 were coming in at a nice clip, so nice, in fact, that it
+quickly revealed an embarrassing bug in our order taking system. Somehow,
+we managed to drop the last digit of credit card numbers and we were
+faced with having to call over fifteen hundred customers, apologize for
+our mistake, expose our mastery of computer technology, and sheepishly
+ask for their credit card number again.
+</p><p>
+Fortunately, Ron Theis, our Web Master, found an algorithm to recalculate
+this last digit. It worked for about 70% of cases. For the other 30%,
+this turned into an opportunity to deal with another issue: hardware
+configurations. Even if we take precautions on our Web site, in the
+documentation, and in any medium we can find, if our customer orders the
+BeOS and can't run it on his/her machine, we're going to create
+frustrations and bad word-of-mouth.
+</p><p>
+So, as we called customers, we checked, and the good news is a very high
+proportion indeed have hardware we support at this time and are clearly
+of the geek persuasion. We know we need to broaden the range of
+configurations we support and we acknowledge we need to make the
+installation process smoother, so we were relieved to see our early
+customers were quite patient with our imperfections. Our thanks to them,
+and our apologies to those we didn't satisfy as much and as quickly as
+they expected. We now have a clear picture of what we have to do.
+</p>

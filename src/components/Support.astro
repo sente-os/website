@@ -2,19 +2,12 @@
 import pig from "@assets/pictures/piggy-bank.svg?url";
 import { kofi, support } from "@content/site";
 import Title from "@components/Title.astro";
-
-interface Props {
-  as: "h1" | "h2";
-  /** The split of the parts it stands beside. */
-  columns: "split" | "halves";
-}
-
-const { as, columns } = Astro.props;
 ---
 
+{/* The home page's part; its own page has a page's hero. */}
 <section class="desk px-(--edge) py-(--part)" aria-labelledby="support">
-  <div class:list={[columns, "items-start"]}>
-    <Title as={as} id="support" icon={pig} name={support.title} line={support.line} loading={as === "h2" ? "lazy" : undefined} />
+  <div class="halves items-start">
+    <Title as="h2" id="support" icon={pig} name={support.title} line={support.line} loading="lazy" />
     <div class="grid justify-items-start gap-6">
       <p class="max-w-prose text-xl">{support.reason}</p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-4">

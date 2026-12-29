@@ -1,0 +1,49 @@
+import Example from '@components/knowledge/Example.astro';
+import Shot from '@components/knowledge/Shot.astro';
+
+## Alert windows
+
+Alert windows are the single easiest way to make usability mistakes. Most often, they are used to show error messages. The problem is that they are used *far* more often than they should be and the error messages that are used in them are too technical for a regular user to understand or are just plain useless. They are also used to ask the user a question. More often than not, the question that is asked could have just as easily been answered by the developer, had he thought ahead a bit. Do just about whatever it takes to gracefully handle errors without bothering the user. Only when all other options have been exhausted should you show an error message. For help on writing good error messages, see [Chapter 6](/knowledge/hig/text/).
+
+Before you ask the user a question, be sure that it is one which you honestly can’t answer yourself or can’t do without possibly disturbing the way the user works. For example, it is good courtesy to ask the user if he would like your program to be the default handler for a particular kind of file when your program is installed. It is *never* acceptable to ask the user “Are you sure you want to quit?” If your program is asked to quit, handle unsaved documents and quit. “Are you sure…” questions should be asked only if the action involves the undoable destruction of data, such as deleting a file instead of moving it to the Trash. Avoiding these kinds of situations entirely is a better solution. If the confirmation is asked too often, the user will develop the habit of confirming it without a second thought and your asking the question will be rendered moot.
+
+When you do use an alert window, please follow these guidelines:
+
+1. On a notification, such as an error message, use “OK” for the label of the button
+2. When asking a question, make the least destructive of the most common choices the default.
+3. Avoid Yes / No button labels. It is much better to use the name of the action in the label, such as Save Changes / Discard Changes. Only in *very* rare cases are Yes / No labels the best choice.
+
+<Example
+  of="alerts"
+  title="Quit"
+  do={{ alt: "A question with buttons named for what they do: Discard changes, and Save changes, the default" }}
+  dont={{ alt: "The same question with the buttons No and Yes" }}
+/>
+
+## Find windows
+
+Windows used to search for data in a document are not very different from others, but how they are used can help, hinder, or annoy the user when searching. It only needs to be shown when the user needs to set the search terms. Once they are set, the window should itself disappear and the search should be performed. A find window which stays visible clutters the screen and often obscures part of the current document, even the result of the search. It also places the program in a separate mode, which should generally be avoided. The search itself should default to case-insensitive searches with an option to allow case sensitivity. Search by regular expression is an option that should normally be limited to programs which have programmers as the intended audience.
+
+<Shot of="find-window" title="Find" alt="StyledEdit’s Find window: the text, three options that are off, Cancel and Find" />
+
+## Settings window design
+
+Windows to allow the user to change various program settings are another place where developers commonly commit a usability faux pas or two. The most common mistakes are poorly-chosen defaults, inappropriate language for the target audience, and too many choices. Here are some guidelines for making a good one:
+
+- Choose defaults which fit the most number of people.
+- When possible, have changes take place immediately instead of requiring the user to click OK. If you do this, provide buttons to revert changes and also to set the default values.
+- Provide settings for significant features. This would include things like default file format for CD ripper, European vs American date format (although the system-wide setting should be used instead), or the default account in a mail client. Unnecessary settings include “Use Ins key for paste” and “Confirm Program Quit”.
+- Use language appropriate for the target audience as mentioned in [Chapter 2](/knowledge/hig/good-software/). For example, the web browser option “Move system caret with focus/selection changes” requires some technical knowledge. A better way to label such an option would be “Allow text to be selected with the keyboard.” Both refer to the same option. The difference is how many people can understand what it does.
+
+<Example
+  of="settings"
+  title="Settings"
+  do={{ alt: "Settings in plain words, applied at once, with Defaults and Revert buttons" }}
+  dont={{ alt: "Settings named in technical words, one to confirm quitting, with OK and Cancel" }}
+/>
+
+## Open and save panels
+
+BFilePanel is used for both opening and saving files, but there is more to using them well than merely showing a list of files. Remember the location the user was viewing, and if it is inaccessible for some reason, show the Home folder. When possible, make use of file filters to eliminate files your program does not handle. By filtering out “bad” files, you eliminate errors and at the same time reduce the amount of time the user needs to find the file he wants by reducing the number of options. Offering a possible file name when saving a new document is another way to help the user. The title of the panel needs to match the task, whether it is Import, Export as, Save as, Save, Open, or something else.
+
+<Shot of="open-panel" title="StyledEdit: Open" alt="StyledEdit’s Open window, showing a folder of letters with one selected" />

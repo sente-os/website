@@ -1,0 +1,19 @@
+---
+import { openbeos } from "@content/newsletters";
+import Hero from "@components/Hero.astro";
+import Issues from "@components/knowledge/Issues.astro";
+import OpenBeOSSource from "@components/knowledge/OpenBeOSSource.astro";
+import Base from "@layouts/Base.astro";
+---
+
+<Base title={`${openbeos.title} · Sente`} description={openbeos.says}>
+  <Hero id="openbeos" title={openbeos.title} says={openbeos.says}>
+    <a class="link reach text-sm" href="/knowledge/">Knowledge</a>
+  </Hero>
+
+  <div class="px-(--edge) py-(--part)">
+    <p class="mx-auto max-w-page text-body"><span class="block max-w-prose">{openbeos.about}</span></p>
+    <div class="mt-(--part)"><Issues list={openbeos.issues} at="/knowledge/openbeos/" /></div>
+    <div class="mx-auto mt-(--part) max-w-page"><OpenBeOSSource /></div>
+  </div>
+</Base>

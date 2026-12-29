@@ -1,6 +1,10 @@
 ---
+import book from "@assets/pictures/book.png?url";
 import pig from "@assets/pictures/piggy-bank.svg?url";
 import { apps, type AppId } from "@content/apps";
+import { documents, knowledge } from "@content/knowledge";
+import { newsletters, openbeos } from "@content/newsletters";
+import { resources } from "@content/resources";
 import { support } from "@content/site";
 import { icon } from "@lib/assets";
 
@@ -18,18 +22,38 @@ const words: Partial<Record<AppId, string>> = {
   markdown: "text notes md",
 };
 /* `more` is searched too, after the name and what is read under it. */
-const places = [
+const everywhere = [
   ...apps.map(({ id, name, what, lede }) => ({ name, what, more: `${lede} ${words[id] ?? ""}`, icon: icon(id), href: `/apps/${id}/` })),
   { name: "Get Sente", what: "Download for Haiku or air/OS.", more: "install pkgman", icon: icon("bento"), href: "/#download" },
+  {
+    name: knowledge.title,
+    what: knowledge.says,
+    more: `docs guides beos hig be newsletters ${documents.map(({ title }) => title).join(" ")}`,
+    icon: book,
+    href: "/knowledge/",
+  },
   { name: support.title, what: support.line, more: "donate contribute goal", icon: pig, href: "/support/" },
 ];
+/* In Knowledge its documents are found, and all that is written in them. */
+const reading = Astro.url.pathname.startsWith("/knowledge/");
+const places = reading
+  ? [
+      ...documents.map(({ id, title, what }) => ({ name: title, what, more: id, icon: book, href: `/knowledge/${id}/` })),
+      { name: newsletters.title, what: newsletters.says, more: "", icon: book, href: "/knowledge/newsletters/" },
+      { name: openbeos.title, what: openbeos.says, more: "haiku", icon: book, href: "/knowledge/openbeos/" },
+      { name: resources.title, what: resources.says, more: "links forks youtube", icon: book, href: "/knowledge/resources/" },
+    ]
+  : everywhere;
+const label = reading ? "Search Knowledge" : "Find an app";
+const row = "group flex items-center gap-4 rounded-[5px] border-2 border-transparent px-3 py-1.5 no-underline aria-selected:border-key";
 ---
 
 {/* Spotty's own panel, over the site's pages. */}
 <dialog
   class="finder mx-auto mt-[12vh] w-[min(640px,calc(100vw-32px))] bg-transparent backdrop:bg-[#0b1c2c66]"
   id="finder"
-  aria-label="Find an app"
+  aria-label={label}
+  data-reading={reading || undefined}
 >
   <div class="rounded-[9px] border border-[#777] bg-panel p-1.5 text-black shadow-(--lift)">
     <div class="flex">
@@ -40,8 +64,8 @@ const places = [
         role="combobox"
         aria-expanded="true"
         aria-controls="found"
-        aria-label="Find an app"
-        placeholder="Find an app"
+        aria-label={label}
+        placeholder={label}
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -52,7 +76,7 @@ const places = [
         {
           places.map(({ name, what, more, icon, href }, i) => (
             <a
-              class="group flex items-center gap-4 rounded-[5px] border-2 border-transparent px-3 py-1.5 no-underline aria-selected:border-key"
+              class={row}
               id={`found-${i}`}
               role="option"
               aria-selected="false"
@@ -79,13 +103,35 @@ const places = [
       <p class="p-6 text-center text-mute" role="status" hidden>Nothing found</p>
     </div>
   </div>
+  <template>
+    <a class={row} role="option" aria-selected="false" tabindex="-1">
+      <span class="grid min-w-0 flex-1">
+        <span class="group-aria-selected:font-bold" data-name></span>
+        <span class="text-sm text-mute" data-from></span>
+        <span class="truncate text-sm text-body [&_mark]:bg-transparent [&_mark]:font-bold [&_mark]:text-black" data-text></span>
+      </span>
+      <span class="invisible text-mute group-aria-selected:visible" aria-hidden="true">↵</span>
+    </a>
+  </template>
 </dialog>
 
 <script>
+  interface Part {
+    url: string;
+    excerpt: string;
+    meta: { title: string; from: string };
+  }
+  interface Index {
+    options(options: { excerptLength: number }): Promise<void>;
+    search(words: string): Promise<{ results: { data(): Promise<Part> }[] }>;
+  }
+
   const finder = document.querySelector<HTMLDialogElement>("#finder")!;
   const input = finder.querySelector("input")!;
   const list = finder.querySelector<HTMLElement>("[role=listbox]")!;
   const nothing = finder.querySelector<HTMLElement>("[role=status]")!;
+  const template = finder.querySelector("template")!;
+  const reading = "reading" in finder.dataset;
   const places = [...list.querySelectorAll("a")].map((link) => ({
     link,
     texts: [link.querySelector("[data-name]")!.textContent!, link.querySelector("[data-what]")!.textContent!, link.dataset.more!].map(
@@ -95,10 +141,14 @@ const places = [
 
   let found: HTMLAnchorElement[] = [];
   let chosen = 0;
+  /* The parts of documents found and not shown yet: they come as the list is scrolled. */
+  let rest: { data(): Promise<Part> }[] = [];
+  let searches = 0;
 
   const choose = (at: number) => {
+    if (found[chosen]) found[chosen].ariaSelected = "false";
     chosen = Math.max(0, Math.min(at, found.length - 1));
-    for (const { link } of places) link.ariaSelected = String(link === found[chosen]);
+    if (found[chosen]) found[chosen].ariaSelected = "true";
     input.setAttribute("aria-activedescendant", found[chosen]?.id ?? "");
   };
 
@@ -112,27 +162,86 @@ const places = [
     return at < 0 ? Infinity : 2 + at;
   };
 
-  const search = () => {
-    const words = input.value.trim().toLowerCase();
-    const ranked = places.map(({ link, texts }) => ({ link, rank: rank(texts, words) }));
-    for (const { link, rank } of ranked) link.hidden = rank === Infinity;
-    found = ranked
+  const ranked = (words: string) =>
+    places
+      .map(({ link, texts }) => ({ link, rank: rank(texts, words) }))
       .filter(({ rank }) => rank < Infinity)
       .sort((a, b) => a.rank - b.rank)
       .map(({ link }) => link);
-    list.append(...found);
+
+  const show = (links: HTMLAnchorElement[]) => {
+    for (const link of found) link.ariaSelected = "false";
+    found = links;
+    list.replaceChildren(...found);
     list.hidden = found.length === 0;
+    nothing.textContent = "Nothing found";
     nothing.hidden = found.length > 0;
     list.scrollTop = 0;
     choose(0);
+  };
+
+  const row = ({ url, excerpt, meta }: Part, at: number) => {
+    const link = template.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+    link.href = url;
+    link.id = `found-part-${at}`;
+    link.querySelector("[data-name]")!.textContent = meta.title;
+    link.querySelector("[data-from]")!.textContent = meta.from;
+    link.querySelector("[data-text]")!.innerHTML = excerpt;
+    return link;
+  };
+  const next = () => Promise.all(rest.splice(0, 12).map((part) => part.data()));
+
+  let index: Promise<Index> | undefined;
+  const load = () =>
+    (index ??= (async () => {
+      const path = "/pagefind/pagefind.js";
+      const loaded: Index = await import(/* @vite-ignore */ path);
+      await loaded.options({ excerptLength: 14 });
+      return loaded;
+    })());
+
+  const search = async () => {
+    const words = input.value.trim().toLowerCase();
+    const asked = ++searches;
+    rest = [];
+    if (!reading || !words) return show(ranked(words));
+    try {
+      const { results } = await (await load()).search(words);
+      if (asked !== searches) return;
+      rest = results;
+      const parts = await next();
+      if (asked === searches) show([...ranked(words), ...parts.map(row)]);
+    } catch {
+      index = undefined;
+      if (asked !== searches) return;
+      show(ranked(words));
+      nothing.textContent = "The search did not load. Try again.";
+    }
+  };
+
+  let adding = false;
+  const more = async () => {
+    if (adding || !rest.length || list.scrollTop + list.clientHeight < list.scrollHeight - 200) return;
+    adding = true;
+    const asked = searches;
+    try {
+      const parts = await next();
+      if (asked !== searches) return;
+      const rows = parts.map((part, i) => row(part, found.length + i));
+      found.push(...rows);
+      list.append(...rows);
+    } finally {
+      adding = false;
+    }
   };
 
   const open = () => {
     if (finder.open) return;
     input.value = "";
     finder.showModal();
-    search();
+    void search();
     input.focus();
+    if (reading) load().catch(() => (index = undefined));
   };
 
   input.addEventListener("input", search);
@@ -147,10 +256,13 @@ const places = [
       found[chosen]?.click();
     }
   });
-  for (const { link } of places) {
-    link.addEventListener("pointermove", () => choose(found.indexOf(link)));
-    link.addEventListener("click", () => finder.close());
-  }
+  list.addEventListener("scroll", more);
+  const under = ({ target }: Event) => (target as Element).closest<HTMLAnchorElement>("[role=option]");
+  list.addEventListener("pointermove", (event) => {
+    const link = under(event);
+    if (link) choose(found.indexOf(link));
+  });
+  list.addEventListener("click", (event) => under(event) && finder.close());
   finder.addEventListener("click", ({ target }) => target === finder && finder.close());
 
   for (const opener of document.querySelectorAll("[data-find]"))

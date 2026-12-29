@@ -1,0 +1,103 @@
+import Example from '@components/knowledge/Example.astro';
+import Note from '@components/knowledge/Note.astro';
+
+While it might seem a simple case to get input from the user, it is often not the case if you wish to account for many external factors, such as accessibility, speed, and user expertise.
+
+## Mouse vocabulary, AKA “What’s this button do?”
+
+The mouse, while the favorite rodent of most users, is not a very intuitive device: mouse skills must be learned. Most of the time, mouse skills are not an issue because the user is clicking on buttons, menus, and so forth, but sometimes a program must deal directly with mouse clicks and moves. Mouse operations fall into one of three categories.
+
+### Skills you can expect the user to have
+
+- Single-click
+- Double-click on primary mouse button
+- Single click with secondary mouse button
+- Drag with primary mouse button
+
+### Skills the user might have
+
+- Drag with secondary mouse button
+- Single-click with tertiary mouse button
+- Single-click on primary mouse button with modifier key
+- Triple-click with primary mouse button
+- Scroll with scroll wheel
+- Scroll with scroll wheel and modifier key
+- Drag with the tertiary mouse button
+
+### Don’t use these
+
+- Click-and-a-half: Mouse down + mouse up + drag with a second mouse down
+- Multiple click with non-primary mouse button
+- More than 3 consecutive clicks (quadruple clicking or more)
+- Drag with tertiary mouse button
+- Drag with modifier keys
+- Secondary/Tertiary click with modifier keys
+
+<Note>
+
+Dragging with the tertiary button is in both of the lists above. The text below gives it a use: panning.
+
+</Note>
+
+In the event that your program must deal with directly handling mouse input, there are certain rules of thumb for how each of the expected skills is to be used. Single clicks are used for the most common actions in operating a control. This would be selecting items in a list, pushing a button, choosing a menu item, and placing the blinking text cursor in a BTextView. Double clicks are used for secondary functions, such as invoking an item in a BListView or selecting a word in a BTextView. Secondary mouse clicks (most commonly called “right-clicking”) are generally used for a context-sensitive menu or, in the case of graphics programs, drawing with the secondary color. Mouse dragging is used for selecting text or moving things around. Mouse dragging with B\_TERTIARY\_BUTTON is generally used for panning. The scroll wheel by itself should be used just for scrolling, but your program may have a use for the scroll wheel when used with a modifier key, as below:
+
+### Scroll wheel +
+
+| Keys | What it does |
+|---|---|
+| B\_COMMAND\_KEY | Zoom in/out |
+| B\_OPTION\_KEY | Scroll by one full page |
+| B\_CONTROL\_KEY | Increase/decrease font size |
+
+## Keyboard accelerators: the sports cars of GUIs
+
+More advanced users often like using keyboard shortcuts for common tasks because they reduce the considerable amount time spent switching between the keyboard and the mouse.
+
+### Standard system accelerators
+
+| Keys | What it does |
+|---|---|
+| B\_COMMAND\_KEY + N | New document |
+| B\_COMMAND\_KEY + O | Open document |
+| B\_COMMAND\_KEY + S | Save document |
+| B\_COMMAND\_KEY + Shift + S | Save as… (show Save dialog window) |
+| B\_COMMAND\_KEY + P | Print |
+| B\_COMMAND\_KEY + W | Close active window |
+| B\_COMMAND\_KEY + Q | Quit |
+| B\_COMMAND\_KEY + C | Copy |
+| B\_COMMAND\_KEY + X | Cut |
+| B\_COMMAND\_KEY + V | Paste |
+| B\_COMMAND\_KEY + F | Show find window |
+| B\_COMMAND\_KEY + G | Find again |
+| B\_COMMAND\_KEY + B\_OPTION\_KEY + F | Show Replace window |
+| B\_COMMAND\_KEY + L | Replace and Find |
+| B\_COMMAND\_KEY + , | Settings window |
+| B\_COMMAND\_KEY + B | (Word processor) Bold font |
+| B\_COMMAND\_KEY + U | (Word processor) Underline font |
+| B\_COMMAND\_KEY + I | (Word processor) Italicized font |
+| B\_COMMAND\_KEY + A | Select all |
+| B\_COMMAND\_KEY + Z | Undo |
+| B\_COMMAND\_KEY + B\_SHIFT\_KEY + Z | Redo |
+| Tab / Shift + Tab | Keyboard navigation |
+| B\_CONTROL\_KEY + Tab | Switch programs |
+
+When choosing keyboard accelerators for your program, use them only for commonly-used tasks. Do not use one of the system combinations for a task different from the list above. Doing so will only confuse and frustrate users. Choose key combinations which are easily associated with the functions that go with them. For example, Tracker uses Alt + Up to go to the parent folder of the current window. The Command key should be the main shortcut key. The Option key is generally used to modify an existing shortcut with a closely related function. Command + F shows the Find window. Command + Option + F shows the Replace window.
+
+<Note>
+
+On a PC keyboard, Haiku’s Command key is Alt unless it is changed in the Keymap preferences. In StyledEdit, Replace is Command + R.
+
+</Note>
+
+## Design to prevent Fitts
+
+According to Mr. Fitts, when using a mouse or other pointing device, the amount of time it takes to point to something is proportional to how far away that something is and how big it is. While it might seem obvious, this is often overlooked when a program is designed. The easiest places for a user to click are the four corners of the screen and the pixel directly under the cursor. The reason for this is because the mouse does not need to be moved to click on the pixel under it. The user also does not have to think much when moving the cursor to a corner because as soon as it reaches an edge, it can go no farther in that direction regardless of how much the mouse is moved. The Deskbar is in one corner of the screen for this reason.
+
+When you design the graphical interface for your program, make controls easy to click on. Toolbars that have a text label as part of each button are inherently easier to click because the labels add to the size of the buttons. A number of existing image editing programs use the secondary mouse button for a pop-up menu to access common features because the mouse doesn’t have to move in order to bring the menu up. Researchers have even experimented with circular menus – called pie menus – which capitalize on Fitts’ Law in order to make a menu as fast as possible. Your program need not go to such measures, but do keep in mind that teeny controls slow users down.
+
+<Example
+  of="fitts"
+  title="Letter"
+  do={{ alt: "A toolbar whose buttons have a picture and a word: New, Reply, Forward" }}
+  dont={{ alt: "The same toolbar with small pictures alone" }}
+/>

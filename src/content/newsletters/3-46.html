@@ -1,0 +1,713 @@
+<h2 id="Engineering3-46">Be Engineering Insights: The Kitchen Sink</h2><p class="by">By Robert Polic</p><p>
+What started as simple tutorial on how to do context-sensitive menus and
+drag-n-drop in a list view has turned into a light- weight application
+launcher. The full source (all 520 lines including headers and comments)
+for "EZ Launcher" can be found on our ftp site...
+</p><p>
+ftp://ftp.be.com/pub/samples/application_kit/EZLauncher.zip
+</p><p>
+EZ Launcher is a simple <code>BApplication</code> that constructs a single window with
+a scrolling list view containing icons and labels for all applications in
+the <code>/boot/apps</code> folder.
+Users can launch an application either by
+double-clicking the item, right-clicking the mouse to access a
+context-sensitive menu, or dragging and dropping back onto the window.
+All operations are done asynchronously to limit the amount of time the
+window is locked (and therefor unresponsive). Overkill for this app? You
+bet, but with the BeOS, it's almost as simple to spawn a thread to handle
+user actions as not to.
+</p><p>
+So I'll assume everyone here is familiar with constructing an application
+and window and will skip over that part and get to the meat, which in
+this case is the list. In this app I'll use a scrolling <code>BListView</code> to both
+maintain my list items and allow the user to select them...
+</p><pre class="cpp">
+TEZLauncherWindow::TEZLauncherWindow(BRect frame)
+    :BWindow(frame, "EZ Launcher", B_TITLED_WINDOW,
+        B_NOT_ZOOMABLE | B_WILL_ACCEPT_FIRST_CLICK)
+{
+    // set up a rectangle and instantiate a new view
+    BRect       aRect(Bounds());
+    BScrollView *aScroller;
+
+
+    // reduce by size of vertical scroll bar
+    aRect.right -= B_V_SCROLL_BAR_WIDTH;
+    // construct a BListView
+    fList = new TEZLauncherView(aRect);
+    // construct a scroll view containing the list view
+    //and add it to the window
+    AddChild(aScroller = new BScrollView("", fList,
+        B_FOLLOW_ALL, B_WILL_DRAW, true,
+        true, B_PLAIN_BORDER));
+    BuildList();
+}
+</pre><p>
+<code>BuildList()</code> is the method that actually adds all the items from the
+<code>/boot/apps</code> directory to the list...
+</p><pre class="cpp">
+void TEZLauncherWindow::BuildList()
+{
+    BDirectory  dir;
+    BEntry  entry;
+    BPath       path;
+
+
+    // walk through the apps directory adding
+    //all apps to the list
+    find_directory(B_APPS_DIRECTORY, &amp;path, true);
+    dir.SetTo(path.Path());
+    // loop until we get them all
+    while (dir.GetNextEntry(&amp;entry, true) ==
+            B_NO_ERROR)
+    {
+        if (entry.IsFile())
+            // construct a new BListItem
+            fList-&gt;AddItem(new TListItem(&amp;entry));
+    }
+}
+</pre><p>
+<code>TListItem</code> is derived from from <code>BListItem</code>
+and takes a single parameter, an
+entry_ref. Through this entry_ref,
+<code>TListItem</code> will extract and cache the
+application name and icon...
+</p><pre class="cpp">
+TListItem::TListItem(BEntry *entry)
+    :BListItem()
+{
+    BNode   node;
+    BNodeInfo   node_info;
+
+
+    // try to get node info for this entry
+    if ((node.SetTo(entry) == B_NO_ERROR) &amp;&amp;
+        (node_info.SetTo(&amp;node) == B_NO_ERROR)) {
+        // cache name
+        entry-&gt;GetName(fName);
+        // create bitmap large enough for icon
+        fIcon = new BBitmap(
+            BRect(0, 0, B_LARGE_ICON - 1,
+                    B_LARGE_ICON - 1), B_COLOR_8_BIT);
+        // cache the icon
+        node_info.GetIcon(fIcon);
+        // adjust size of item to fit icon
+        SetHeight(fIcon-&gt;Bounds().Height() +
+                    kITEM_MARGIN);
+        // cache ref
+        entry-&gt;GetRef(&amp;fref);
+    }
+    else {
+        fIcon = NULL;
+        strcpy(fName, "&lt;Lost File&gt;");
+        SetHeight(kDEFAULT_ITEM_HEIGHT);
+    }
+}
+</pre><p>
+<code>TListItem</code> is also responsible for drawing the
+item in the <code>BListView</code>'s
+view...
+</p><pre class="cpp">
+void TListItem::DrawItem(BView *view, BRect rect,
+                bool /* complete */)
+{
+    float       offset = 10;
+    BFont       font = be_plain_font;
+    font_height finfo;
+
+
+    // set background color
+    if (IsSelected()) {
+        // fill color
+        view-&gt;SetHighColor(kSELECTED_ITEM_COLOR);
+        // anti-alias color
+        view-&gt;SetLowColor(kSELECTED_ITEM_COLOR);
+    }
+    else {
+        view-&gt;SetHighColor(kLIST_COLOR);
+        view-&gt;SetLowColor(kLIST_COLOR);
+    }
+    // fill item's rect
+    view-&gt;FillRect(rect);
+
+
+    // if we have an icon, draw it
+    if (fIcon) {
+        view-&gt;SetDrawingMode(B_OP_OVER);
+        view-&gt;DrawBitmap(fIcon,
+            BPoint(rect.left + 2, rect.top + 3));
+        view-&gt;SetDrawingMode(B_OP_COPY);
+        offset = fIcon-&gt;Bounds().Width() + 10;
+    }
+
+
+    // set text color
+    (IsEnabled()) ?  view-&gt;SetHighColor(kTEXT_COLOR) :
+            view-&gt;SetHighColor(kDISABLED_TEXT_COLOR);
+
+
+    // set up font
+    font.SetSize(12);
+    font.GetHeight(&amp;finfo);
+    view-&gt;SetFont(&amp;font);
+
+
+    // position pen
+    view-&gt;MovePenTo(offset,
+        rect.top + ((rect.Height() - (finfo.ascent +
+        finfo.descent + finfo.leading)) / 2) +
+        (finfo.ascent + finfo.descent) - 2);
+    // and draw label
+    view-&gt;DrawString(fName);
+}
+</pre><p>
+All mouse actions are directed to our ListView and from here we decide
+whether to display a context-sensitive menu, spawn a task to see if we
+need to initiate a drag, or do nothing and let the base class handle it...
+</p><pre class="cpp">
+void TEZLauncherView::MouseDown(BPoint where)
+{
+    uint32  buttons;
+
+
+    // retrieve the button state from the
+    // MouseDown message
+    if (Window()-&gt;CurrentMessage()-&gt;FindInt32(
+         "buttons", (int32 *)&amp;buttons) == B_NO_ERROR)
+    {
+        // find item at the mouse location
+        int32 item = IndexOf(where);
+        // make sure item is valid
+        if ((item &gt;= 0) &amp;&amp; (item &lt; CountItems()))
+        {
+            // if clicked with second mouse button,
+            // let's do a context-sensitive menu
+            if (buttons &amp; B_SECONDARY_MOUSE_BUTTON) {
+                BPoint  point = where;
+                ConvertToScreen(&amp;point);
+                // select this item
+                Select(item);
+                // do an async-popupmenu
+                fMenu-&gt;Go(point, true, false, true);
+                return;
+            }
+            // clicked with primary button
+            else
+            {
+                int32 clicks;
+                // see how many times we've
+                //been clicked
+
+
+                Window()-&gt;CurrentMessage()-&gt;
+                        FindInt32("clicks", &amp;clicks);
+                // if we've only been clicked once
+                // on this item, see if user
+                // intends to drag
+                if ((clicks == 1) ||
+                    (item!=CurrentSelection()))
+                {
+                    // select this item
+                    Select(item);
+
+
+                    // create a structure of
+                    // useful data
+                    list_tracking_data *data =
+                        new list_tracking_data();
+                    data-&gt;start = where;
+                    data-&gt;view = this;
+
+
+                    // spawn a thread that watches
+                    // the mouse to see if a drag
+                    // should occur.  this will free
+                    // up the window for more
+                    // important tasks
+
+
+                    resume_thread(spawn_thread(
+                        (status_t (*)(void *)) TrackItem,
+                        "list tracking",
+                        B_DISPLAY_PRIORITY, data));
+                    return;
+                }
+            }
+        }
+    }
+    // either the user dbl-clicked an item or
+    //clicked in an area with no
+    // items.  either way, let BListView take care of it
+    BListView::MouseDown(where);
+}
+</pre><p>
+If we've determined that mouse down was a single-click on the item, we'll
+spawn a thread that monitors the mouse position and if the mouse moves
+more than <code>kDRAG_SLOP</code> in any direction, we'll initiate a DragMessage...
+</p><pre class="cpp">
+status_t TEZLauncherView::TrackItem(
+                    list_tracking_data *data)
+{
+    uint32  buttons;
+    BPoint  point;
+
+
+    // we're going to loop as long as the mouse
+    //is down and hasn't moved
+    // more than kDRAG SLOP pixels
+    while (1) {
+        // make sure window is still valid
+        if (data-&gt;view-&gt;Window()-&gt;Lock()) {
+            data-&gt;view-&gt;GetMouse(&amp;point, &amp;buttons);
+            data-&gt;view-&gt;Window()-&gt;Unlock();
+        }
+        // not?  then why bother tracking
+        else
+            break;
+        // button up?  then don't do anything
+        if (!buttons)
+            break;
+        // check to see if mouse has moved more
+        // than kDRAG SLOP pixels in any direction
+        if ((abs((int)(data-&gt;start.x - point.x))
+                &gt; kDRAG_SLOP) ||
+        (abs((int)(data-&gt;start.y - point.y))
+                &gt; kDRAG_SLOP))
+        {
+            // make sure window is still valid
+            if (data-&gt;view-&gt;Window()-&gt;Lock()) {
+                BBitmap  *drag_bits;
+                BBitmap  *src_bits;
+                BMessage drag_msg(eItemDragged);
+                BView    *offscreen_view;
+                int32    index =
+                    data-&gt;view-&gt;CurrentSelection();
+                TListItem *item;
+
+
+                // get the selected item
+                item = dynamic_cast&lt;TListItem *&gt;
+                    (data-&gt;view-&gt;ItemAt(index));
+                if (item) {
+                    // init drag message with
+                    //some useful information
+                    drag_msg.AddInt32("index",index);
+                    // we can even include the item
+                    drag_msg.AddRef("entry ref",
+                                    item-&gt;Ref());
+
+
+                    // get bitmap from current item
+                    src_bits = item-&gt;Bitmap();
+                    // make sure bitmap is valid
+                    if (src_bits)
+                    {
+                        // create a new bitmap based on
+                        // the one in the list (we
+                        // can't just use the bitmap we
+                        // get passed because the
+                        // app server owns it after we
+                        // call DragMessage, besides
+                        // we wan't to create that cool
+                        // semi-transparent look)
+                        drag_bits = new BBitmap(
+                            src_bits-&gt;Bounds(),
+                            B_RGBA32, true);
+                        // we need a view
+                        // so we can draw
+                        offscreen_view =
+                            new BView(
+                              drag_bits-&gt;Bounds(), "",
+                              B_FOLLOW_NONE, 0);
+                        drag_bits-&gt;
+                            AddChild(offscreen_view);
+
+
+                        // lock it so we can draw
+                        drag_bits-&gt;Lock();
+                        // fill bitmap with black
+                        offscreen_view-&gt;
+                            SetHighColor(0, 0, 0, 0);
+                        offscreen_view-&gt;FillRect(
+                            offscreen_view-&gt;Bounds());
+                        // set the alpha level
+                        offscreen_view-&gt;
+                            SetDrawingMode(B_OP_ALPHA);
+
+
+                        offscreen_view-&gt;
+                            SetHighColor(0, 0, 0, 128);
+
+
+                        offscreen_view-&gt;
+                            SetBlendingMode(
+                                B_CONSTANT_ALPHA,
+                                B_ALPHA_COMPOSITE);
+                        // blend in bitmap
+                        offscreen_view-&gt;
+                            DrawBitmap(src_bits);
+                        drag_bits-&gt;Unlock();
+
+
+                        // initiate drag from center
+                        // of bitmap
+
+
+                        data-&gt;view-&gt;DragMessage(
+                          &amp;drag_msg, drag_bits,
+                          B_OP_ALPHA,
+                          BPoint(
+                          drag_bits-&gt;Bounds().Height()/2,
+                          drag_bits-&gt;Bounds().Width()/2 ));
+                    } // endif src bits
+                    else
+                    {
+                        // no src bitmap?
+                        // then just drag a rect
+                        data-&gt;view-&gt;DragMessage(&amp;drag_msg,
+                            BRect(0, 0, B_LARGE_ICON - 1,
+                              B_LARGE_ICON - 1));
+                    }
+                } // endif item
+                data-&gt;view-&gt;Window()-&gt;Unlock();
+            } // endif window lock
+            break;
+        } // endif drag start
+        // take a breather
+        snooze(10000);
+    } // while button
+    // free resource
+    free(data);
+    return B_NO_ERROR;
+}
+</pre><p>
+The only thing left is to wait for a launch message to arrive at the
+window...
+</p><pre class="cpp">
+void TEZLauncherWindow::MessageReceived(BMessage *msg)
+{
+    char        string[512];
+    int32       index;
+    entry_ref   entry;
+    entry_ref   *ref = NULL;
+    status_t    result;
+    TListItem   *item;
+
+
+    switch (msg-&gt;what) {
+        case eItemDblClicked:
+            // item was dbl-clicked.
+            //from the message we can find the item
+            msg-&gt;FindInt32("index", &amp;index);
+            item = dynamic_cast&lt;TListItem *&gt;
+                (fList-&gt;ItemAt(index));
+            if (item)
+                ref = item-&gt;Ref();
+            break;
+
+
+        case eItemMenuSelected:
+            // item was selected with menu.
+            //find item using CurrentSelection
+            index = fList-&gt;CurrentSelection();
+            item = dynamic_cast&lt;TListItem *&gt;
+                (fList-&gt;ItemAt(index));
+            if (item)
+                ref = item-&gt;Ref();
+            break;
+
+
+        case eItemDragged:
+            // item was dropped on us.
+            //get ref from message
+            if (msg-&gt;HasRef("entry ref")) {
+                msg-&gt;FindRef("entry ref", &amp;entry);
+                ref = &amp;entry;
+            }
+            break;
+
+
+        default:
+            BWindow::MessageReceived(msg);
+    }
+    if (ref) {
+        // if we got a ref, try launching it
+        result = be_roster-&gt;Launch(ref);
+        if (result != B_NO_ERROR) {
+            sprintf(string,
+            "Error launching: %s", strerror(result));
+            (new BAlert("", string, "OK"))-&gt;Go();
+        }
+    }
+}
+</pre><hr><h2 id="DevWorkshop3-46">Developers' Workshop: The Bitchin' Async</h2><p class="by">By Owen Smith</p><p>
+Recent events, such as, say, the intense effort to get R4 out the door,
+have inspired me to keep this article short and sweet.
+</p><p>
+I'll be addressing R4's asynchronous control capabilities in this
+article. These have already been covered in the R4 Beta release notes
+(with a few not-quite-correct points that will be cleared up here), and
+The Animal's most nifty summary article:
+</p><p>
+<a href="/knowledge/newsletters/3-45/#Engineering3-45">Be Engineering Insights: That BeOS is one baaad mother-[Shut your mouth!]
+...just talking 'bout BeOS</a>
+</p><p>
+My simple contribution here is to add some sample code so that you can
+see these controls in action.
+</p><p>
+Enter Pot, the kitchen utensil for this week:
+ftp://ftp.be.com/pub/samples/interface_kit/pot.zip
+</p><p>
+Actually, Pot doesn't refer to a kitchen utensil, nor to a beefy roast,
+nor even to that medicinal restorative which entertains countless
+carefree souls, but rather to a simple <code>BControl</code>-derived class that
+implements a rotating dial. I've also thrown in, absolutely free of
+charge, a test application which shows this control in action (and
+demonstrates the new <code>B_OP_ALPHA</code> mode on the side).
+</p><h3 id="id760273">Whither Async?</h3><p>
+New programmers and/or programmers coming from
+MFC or other
+async-friendly APIs probably won't need much motivation to start taking
+advantage of asynchronous controls. For those coming from the BeOS R3
+world of controls, though, some justification may be in order.
+</p><p>
+Here's how your control might have handled mouse movements in the past:
+</p><pre class="cpp">
+void ArthriticCtrl::MouseDown(BPoint where)
+{
+    // handle mouse down
+
+
+    BPoint prev = where;
+    uint32 buttons;
+    do {
+        snooze(40000);
+        GetMouse(&amp;where, &amp;buttons);
+        if (buttons &amp;&amp; (where != prev)) {
+            // handle mouse moved
+        }
+    } while (buttons);
+
+
+    // handle mouse up
+}
+</pre><p>
+There are two big wins you can get by moving to asynchronous controls:
+</p><ol><li><p>
+Simplicity. In the previous case you have to write a mouse processing
+loop and call a lower-level mouse handling function to figure out when
+the mouse is moved and released. With asynchronous controls, almost all
+of this work is done for you. All you have to do is write the code to
+handle the mouse moved and mouse button release.
+</p></li><li><p>
+Performance. The code listed above is inefficient because it forces the
+looper to sleep while it's not handling mouse functions. (Note that
+simply removing the snooze doesn't alleviate this situation at all, and
+degrades system performance!) With asynchronous controls, your looper is
+free to handle other messages while waiting for mouse input, which allows
+your control to remain responsive to other events.
+</p></li></ol><h3 id="id760422">Implementing Asynchronous Controls</h3><p>
+Here are four simple steps to asynchronous nirvana if you're deriving
+from <code>BControl</code>:
+</p><ol><li><p>
+Inside <code>MouseDown()</code>, when you want to track the mouse movement, you need
+to tell the app server that you want to receive all the generated mouse
+events while the mouse is moving—including movements outside of your
+view! Usually you'll want to use <code>SetMouseEventMask()</code>, because the tracking
+is automatically ended for you when the mouse button is released.
+</p></li><li><p>
+Mouse movements are usually sent to you whenever the mouse is over the
+view—not necessarily when you're tracking the mouse. So, you also need
+to keep track inside your class of when you're actively tracking mouse
+movement. <code>BControl</code> provides two functions,
+<code>SetTracking()</code> and <code>IsTracking()</code>,
+that do this for you. Call
+<code>SetTracking(true)</code>
+from within <code>MouseDown()</code>, and
+you'll be on your way.
+</p></li><li><p>
+Override <code>MouseMoved()</code>, and if you're currently tracking the mouse
+(<code>IsTracking() == true)</code>,
+do whatever you need to do when the mouse moves.
+</p></li><li><p>
+Override <code>MouseUp</code>, and if you're currently tracking the mouse
+(<code>IsTracking() == true)</code>,
+call <code>SetTracking(false)</code> after you've finished
+handling the mouse up event, to mark that you've finished tracking the
+mouse.
+</p></li></ol><p>
+<code>BPot</code>, my twiddle-happy control example, shows how this is done.
+</p><h3 id="id760553">Using Interface Kit Controls</h3><p>
+<code>BButton</code>, <code>BCheckBox</code>,
+and all the other Interface Kit classes that derive
+from <code>BControl</code>, now lead a two-faced existence. For compatibility's sake,
+they track mouse movement the old way (using the mouse processing loop in
+<code>MouseDown()</code>) by default. However, they can be told to use the asynchronous
+method instead. You tell these controls to use the new implementation by
+passing the flag <code>B_ASYNCHRONOUS_CONTROLS</code> to their parent window. Because
+of the performance gain that the asynchronous method offers, you'll
+probably want to enable asynchronous controls in your windows, unless
+you're doing something special with the controls that depends on their
+previous mouse handling behavior.
+</p><p>
+If you're deriving from any of these classes, you can of course
+completely replace their mouse handling behavior, or leave their mouse
+handling code alone. However, if you want to augment their existing
+behavior, you need to be careful that you're working with them correctly:
+</p><ul><li><p>
+Make sure <code>B_ASYNCHRONOUS_CONTROLS</code> is set in the parent window if you
+want them to handle things asynchronously—otherwise, you'll be in for
+a rude shock when the implementation's <code>MouseDown()</code> is called!
+</p></li><li><p>
+If you call the inherited <code>MouseDown()</code>, ALWAYS call the inherited
+<code>MouseMoved()</code> and <code>MouseUp()</code>
+as well if you override these functions. Many of
+the Interface Kit controls set up a special state in <code>MouseDown()</code> that needs
+to be modified or cleaned up when the mouse is moved or released.
+</p></li><li><p>
+If you call the inherited <code>MouseDown()</code>, you needn't take the liberty of
+calling <code>SetMouseEventMask()</code> and
+<code>SetTracking()</code> in the code—these calls will
+be taken care of in the inherited function, so long as you've set
+<code>B_ASYNCHRONOUS_CONTROLS</code> correctly in the window.
+</p></li></ul><h3 id="id760666">Tweaking Asynchronous Behavior</h3><p>
+Last week's article covered these, but to recap, there are several ways
+you can tweak the asynchronous behavior to Do The Right Thing™,
+depending on what your needs are:
+</p><ul><li><p>
+You have a burning desire to capture not only <code>MouseMoved()</code>
+and <code>MouseUp()</code>
+events which occur outside of your view, but also <code>MouseDown()</code> events. Or,
+let's say you want to receive mouse events which occur outside of your
+view all the time. <code>SetMouseEventMask()</code> just won't cut it here, because it
+gets turned off when the mouse is released, at which point you'd need to
+concoct some way to turn it back on. Rather, use the more powerful
+<code>SetEventMask()</code>, which is called in exactly the same way as
+<code>SetMouseEventMask()</code>, and does essentially the same thing, but stays in
+effect until you explicitly turn it off (using the call
+<code>SetEventMask(0)</code>).
+</p></li><li><p>
+You'd really rather that Focus Follows Mouse doesn't steal the glory
+from your window when one of the child views is trying to track the
+mouse. Pass the flag <code>B_LOCK_WINDOW_FOCUS</code> as an option to
+<code>SetMouseEventMask()</code>, and you'll ensure that the focus doesn't change while
+you're tracking the mouse. (This option doesn't have any effect when it's
+passed to <code>SetEventMask()</code>; only
+<code>SetMouseEventMask()</code> supports it.)
+</p></li><li><p>
+You notice that <code>MouseUp()</code> events don't get handled until several seconds
+after you release the mouse. The problem here may be that your <code>MouseMoved()</code>
+implementation is taking too long—I can receive upwards of 90 mouse
+events per second on my machine, and if each <code>MouseMoved()</code> call takes .1 s
+to complete, the message queue deficit builds up awfully quickly. One way
+to keep the queue clean, and keep your application responsive, is to
+discard intermediate <code>MouseMoved()</code> events while you're busy tracking the
+mouse. The <code>B_NO_POINTER_HISTORY</code> option in
+<code>SetMouseEventMask()</code> takes care of
+this for you, so that your queue only has one pending <code>MouseMoved()</code> event at
+a time.
+</p><p>
+This problem is a symptom of a larger problem that afflicts many Be
+applications: the more time you spend in message handling functions, the
+less responsive your looper becomes. In this case, discarding <code>MouseMoved()</code>
+events may still have the undesirable effect of skipping user input, and
+suspending other looper activities, while an event is being processed. An
+even better solution, when it's feasible, is to reduce the time the
+looper spends processing the messages, by accumulating results before
+performing expensive operations on them, or passing off expensive
+calculations to helper threads. Doing this frees up your looper to
+respond to user events, and improves the visible performance of your
+application.
+</p></li><li><p>
+You want to receive keyboard events, or want to keep the focus views
+from receiving keyboard events. Add <code>B_KEYBOARD_EVENTS</code> to the mask, or add
+<code>B_SUSPEND_VIEW_FOCUS</code> to the options you pass to
+<code>SetMouseEventMask()</code>.
+(<code>B_SUSPEND_VIEW_FOCUS</code> also doesn't have an effect on
+<code>SetEventMask()</code>; only
+<code>SetMouseEventMask()</code> supports it.)
+</p></li></ul><h3 id="id760837">Using Asynchronous Mouse Handling in Doodle</h3><p>
+Of course, you can use this shiny new mouse handling behavior in other
+places than controls. In fact, any <code>BView</code>-derived class can take advantage
+of the event mask. You'll probably need to conjure up some equivalent to
+<code>BControl</code>'s <code>SetTracking()</code>
+and <code>IsTracking()</code>, though; a simple bool in your
+class ought to take care of this.
+</p><p>
+In trying to keep with the times, I've altered Doodle yet again so that
+the document view can take advantage of asynchronous mouse handling
+(which really is a lot closer to the way that the MFC library in Windows
+does things). The new version of Doodle's source code can be found among
+the optional items on the up-and-coming R4 CD-ROM, in:
+</p><p>
+/boot/optional/sample-code/doodle/
+</p><p>
+One big difference between the BeOS approach and the Windows approach
+here is the number of simultaneous objects that can "capture the mouse"
+(i.e., receive all mouse events). In Windows, only one view at a time
+captures the mouse, and instead of something like <code>IsTracking()</code>, you craft
+your code in OnMouseMove to check to see whether the current view with
+the capture is your view. In the BeOS, any number of views can capture
+the mouse simultaneously, so each view needs to keep track separately of
+whether they are currently capturing the mouse. Also notice that the
+event mask in BeOS is more flexible, allowing both mouse and keyboard
+events to be captured, and giving you ways to tweak the behavior that
+I've described above.
+</p><p>
+That wraps it up for this week. Back to my post-release hibernation...
+</p><hr><h2 id="Gassee3-46">More Notes From the Road: Comdex</h2><p class="by">By Jean-Louis Gassée</p><p>
+Last week, I wrote from Tokyo, where we had a great time with our
+partners, Hitachi and Plat'Home. This week, although the neon resembles
+Tokyo by night—down to the creative syntax—the streets are broader
+and the cabbies more aggressive, so this must be Vegas.
+</p><p>
+I'll skip the fashionable complaints about Las Vegas and Comdex. For me,
+Las Vegas looks like (I'll tone down the metaphor) an experienced diner
+waitress, fast on her feet, professional, and wise to the ways of human
+behavior. It's the perfect setting for the excesses of our own
+profession. I like those excesses; they're the mark of a prosperous and
+still young industry. Would we prefer a convention of steam engine
+makers? Put another way, there's no good culture without a dash of bad
+taste; a monopoly of good taste suggests restraint—you're not pushing
+the envelope. In this regard, Vegas and Comdex are very reassuring.
+</p><p>
+For the BeOS Release 4 coming out party, we have our own booth. Last
+year, we were in the main hall, guests of our Umax friends. This year, as
+true Comdex beginners, we're in the basement of the Sands, with a large
+number of small, aspiring companies. This beginner's status turns out to
+be a pleasant one. Between people who wanted to see us, and people who
+didn't expect to, we enjoy pretty good traffic. Also, we can converse and
+give demonstrations without the deafening noise in the main hall. There,
+like diners in a noisy restaurant who must talk loudly because of the din
+from other tables, exhibitors turn up the volume to be heard over their
+neighbors' loud song and dance acts. While we hope to have that problem
+in the future, for now we enjoy not having to shout at the top of our
+lungs.
+</p><p>
+We approached the first public demonstrations of R4 with the usual level
+of trepidation. "Undocumented features" have a way of eluding testing,
+only to manifest themselves at embarrassing moments, in the midst of a
+trade show demo, preferably with media or OEM dignitaries in the audience
+for added impact. The first day of this particular phase of public
+testing went well, no claims expressed or implied, and the demonstrations
+from our friends at Ro Design, Beatware, MGI, Mediapede, Gobe, Maxon, and
+Hitachi went smoothly.
+</p><p>
+Tomorrow, we'll hold a press conference, an opportunity to re-state our
+basic messages: the Media OS, Release 4 breaking the laws of system
+software physics (more features and faster), new applications, the
+specialized Media OS coexisting peacefully with the general-purpose
+Windows. On the last point, cheeky visitors needled me a little about the
+latest bit of BeOS PR, from Microsoft this time, at their shareholders
+meeting last week. It appears Bill Gates mentioned Linux and the BeOS as
+competitive concerns. To borrow a famous line, I'm shocked. But
+seriously, I hope this isn't a bedtime story for the DOJ, especially when
+Apple is nowhere mentioned.
+</p><p>
+Looking at our respective financial weights, according to the terms of
+our last round of financing, Be is worth between 1/2000th and 1/3000th of
+Microsoft market capitalization. So, on the sunny side of Bill's
+statement, he agrees with our investors, he sees potential. In any event,
+we appreciate the publicity, we need it. Or, as we say in California, we
+feel validated.
+</p>

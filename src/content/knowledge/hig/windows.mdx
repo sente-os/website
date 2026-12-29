@@ -1,0 +1,73 @@
+import Row from '@components/knowledge/Row.astro';
+
+## You need the basics
+
+Windows are such common controls that every developer should know the basics of how to use them properly. Some operating systems suffer from the overuse and abuse of windows, such as bizarre error messages, incessant confirmations, wrong window types for tasks, and many other mistakes. Learn the proper ways of working with windows and you will have overcome a major usability hurdle.
+
+## Styles and purpose
+
+Haiku allows you to specify the look and feel when creating a window. Setting these properly will help the user immediately know what kind of window they are dealing with, and it also restricts the operations they are allowed to perform on it.
+
+<Row
+  of={[
+    { of: "look-document", alt: "A window with the Document look", says: "Document" },
+    { of: "look-titled", alt: "A window with the Titled look", says: "Titled" },
+    { of: "look-floating", alt: "A window with the Floating look", says: "Floating" },
+    { of: "look-modal", alt: "A window with the Modal look", says: "Modal" },
+    { of: "look-bordered", alt: "A window with the Bordered look", says: "Bordered" },
+    { of: "look-borderless", alt: "A window with the Borderless look", says: "Borderless" },
+  ]}
+/>
+
+| Look | Purpose |
+|---|---|
+| Document | Windows containing a user document, such as an editor or viewer |
+| Titled | General purpose |
+| Floating | Tool and utility windows |
+| Modal | Modal window |
+| Bordered | Alert-type dialog windows |
+| Borderless | Splash screens |
+
+| Feel | Purpose |
+|---|---|
+| Normal | General purpose |
+| Modal:Subset | Only when you need to block all windows in a subset |
+| Modal:App | When a user decision is required to continue with the rest of the program |
+| Modal:All | When the user needs to make a system-critical decision, such as system shutdown confirmation. Use this feel only when you absolutely have to. |
+| Floating:Subset | When a subset window needs to take priority in its subset. |
+| Floating:App | Tool and utility windows |
+| Floating:All | System monitors and other windows which the user will always want to have visible. Like Modal:All, use this only when absolutely necessary. |
+
+| Type | Look + Feel |
+|---|---|
+| Titled | Titled + Normal |
+| Document | Document + Normal |
+| Modal | Modal + Modal:App |
+| Floating | Floating + Floating:App |
+| Bordered | Bordered + Normal |
+
+Probably 90% of the time you will end up using Titled and Document windows with an occasional floating window. Borderless windows are used frequently for splash windows that are displayed as a program is loading. Bordered windows, which, by the way, do not have a window tab, aren’t used much except in BAlerts. Modal windows shouldn’t be used more than is absolutely necessary for reasons explained under the Modality section in this chapter.
+
+## Naming, placement, size, and other decisions
+
+Merely knowing what kind of window look and feel to use in a given situation is not enough: you also have to be aware of resizing, zooming, moving, closing, and minimizing because they affect your program in different ways. Once you know what kind of window you need, you should also figure out what its initial size and location are going to be. You also should not restrict the other actions a user can perform on a window unless you have a good reason that does not include “I don’t want to write code to handle this.”
+
+Care should be given to what name is used for a window. The main window of your program should include your program’s name. Windows which were opened from a menu item should have the same name as that of the menu item without the ellipsis. Document windows should include the document’s name. The first new document in the application should use the name “Untitled” with subsequent new documents appending a number. A titled window should never have an empty title bar.
+
+The size of a window depends on a number of factors. An application window should have an initial size which is the minimum needed to see all controls in it without overcrowding. Controls should never overlap. This initial size should also be the minimum size for the window which is passed to SetSizeLimits. The initial size for a document window should be large enough to see the entire document or at least a significant portion of the document if it is larger than the screen. Do not arbitrarily restrict resizing unless it does not make sense to allow resizing in a particular direction. If a window allows resizing, its size should generally be saved when closed or the program quits and restored to that size when shown again.
+
+Zooming is similar to resizing, but there are differences in which should permit zooming and how it should be done. Utility windows, for example, are not intended to be the main focus of the program, so they should not allow zooming even though they should allow resizing except where inappropriate. Document windows should expand to fill the most sensible space to allow viewing or editing. Often times this is the entire screen, but some for some programs, this doesn’t make sense. An image viewer, for example, should set its size to fit exactly the image currently being shown at its current zoom level.
+
+The placement of a window on the screen also varies depending on its usage. Program windows should initially either show themselves in the center of the screen or just a little above it (use BWindow::CenterOnScreen). The same goes for the initial placement of a document window. Additional document windows should duplicate the most recent document window’s frame offset by the window tab height in both directions. As with size, a program should generally remember the screen placement of the windows and movement should not be restricted unless there is a good reason for it.
+
+A window need not always be visible. Duh. Considering that it can be hidden or closed altogether may be a bit confusing. Generally, a document should allow minimizing to make it possible for the user to get the document “out of the way” for a moment without having to close it entirely. Utility windows and program windows which are not the main window should normally not permit minimizing and just allow closing. The main window should allow minimizing. Note that when a program is not the focus, utility windows with the Floating:Subset and Floating:App behaviors will be hidden. Windows should normally be allowed to close unless there is a very good reason for it.
+
+A number of times in this document it has been mentioned that you should not prevent something unless there is sufficient reason to do so. Particularly on other platforms, developers have been known to just disallow resizing because they didn’t want to bother themselves with writing handler code. There are other instances where, for example, a window could not be closed because the code had a design flaw which would cause a crash if the window were closed. Remember: the more work you do in making your program helpful means the less work the user has to do, which means that your program is easier to use.
+
+## B\_ACCEPTS\_FIRST\_CLICK
+
+In MacOS X, the feature this flag enables is called click-through. It means that clicking on the window passes the click through to the control the mouse was under at the time even when the window does not have the focus. As a rule, this behavior should not be used, but there are times when it is quite useful, such as for system monitor programs, the Deskbar, and so forth. Typically, this flag is used for “helper” applications and utility windows. Note that the user can override this from the Mouse preferences if they wish so, forcing all windows to accept the first click.
+
+## Modality
+
+By default, windows in BeOS operating systems are modeless, meaning that you can click on other windows besides the one with the focus. Occasionally, there is a need to force the user to make a decision before moving on. This is an appropriate time to use a modal window. The need is far less often than what many would believe, however. Most of the time the only reason to use a modal window would be if not doing so would make potential for the user to lose data and there is nothing that can be done to the code architecture to prevent it. This follows the “no restrictions for no good reason” way of thinking mentioned above – modal windows place restrictions on what windows he can or can’t click on.

@@ -1,0 +1,14 @@
+---
+import { openbeos } from "@content/newsletters";
+
+interface Props {
+  /** The issue's own page on Haiku's site. */
+  href?: string;
+}
+
+const { href = openbeos.source } = Astro.props;
+---
+
+<p class="text-xs text-mute">
+  © Haiku, Inc. and the authors, <a class="link" href={href} target="_blank">from haiku-os.org</a>. The words are unchanged, and some links in them no longer work.
+</p>

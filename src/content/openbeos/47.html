@@ -1,0 +1,166 @@
+<h2 id="an-editors-note-or-two">An Editor's Note or Two</h2><p class="by">By Kevin Field</p>
+<p>Howdy, everyone, from your friendly neighbourhood newsletter editor.  If you haven't heard from me in awhile, it's because I've been working behind the scenes for awhile ever since I became editor.  I'd just like to say a few things.</p>
+<p>First of all, welcome back, Michael!  Your dedication to the project through thick and even thicker is inspiring to say the least.  Now get back to work!  ;)  I was also glad to hear of... well, you'll have to read his editorial for the gem.</p>
+<p>Next I'd like to apologize for the missing newsletter edition.  If anything could've gone wrong, it did.  Mishaps and crossed schedules cancelled the last edition, and when we finally geared up for this one, out went the lights.  Anyway, I hope it was worth the wait, and we should be back into the swing of things now.</p>
+<p>Lastly, I'd like to call on the community once again.  Newsletter articles are sparse nowadays, so if you've written before and would like to do a sequel, you have a new perspective on OBOS, you want to advertise your BeOS software, you have some programming wisdom to share, or you feel like making a compilation of interesting goings-on within the OBOS project like Niels does, please, drop us a line.  Just think of the fame and glory you'll have with your name and writing forever immortalized in the OBOS Newsletter Archive.  We also offer free digital donuts to whoever shows up.</p>
+<p>Thanks for coming out!  Enjoy...</p>
+<hr>
+<h2 id="a-deskbar-replicant">A Deskbar Replicant</h2><p class="by">By Olivier Milla</p>
+<p>"Replicants are like any other machine; they're a benefit or a hazard."</p>
+<p>Many people have heard that sentence from the good old movie <a href="http://us.imdb.com/Title?0083658">Blade Runner</a> by Ridley Scott, but only BeOS-geeks actually saw the world full of replicants living their life.  Sure, it's not the same: On the movie side, a replicant is a machine that looks like and acts like a human, while on the BeOS side, it's...hmm...yeah, what is it?</p>
+<p>That's where this article comes in: What's a replicant? What do I do if I want to code one?</p>
+<h3>I - The Concept</h3>
+<p>As I said, a replicant is a BeOS unique feature which could be described as follows: "A replicant is a piece of a program that is plugged into another application." Where can I see an example? Well, everywhere: All the tiny logos in the Taskbar of your Deskbar are replicants. Net+ and SoundPlay can be dragged 'n' dropped onto the desktop, so they're replicants as well. But there are some others that are interesting to use, like some apps that can ask others to give them a certain replicant. For instance, let's say someday we have a BeOS-native Web-browser. (Yeah, I know--no comment!) To display a movie in a web page, the browser could ask the BeOS media player to give it a replicant. The media player would give the browser the view that can handle and display the movie. The same thing could work for any other app. For instance, <a href="http://www.bebits.com/app/430">BeHappy</a> is an app that calls a NetPositive replicant. No need for plug-ins and things, just replicants. Moreover replicants are cheap code: Only a few lines are needed to make them happen.</p>
+<h3>II - Code, always code...</h3>
+<p>Technically, a replicant is an archivable <code>BView</code>, archivable in the sense of the BeOS API (that is, it can be described by the fields of a <code>BMessage</code>--see <code><a href="http://bang.dhs.org/be/bebook/TheSupportKit/Archivable.html">BArchivable</a></code> for details). So here is the idea: Say you wanted a Deskbar replicant. On your app side, you pack up the <code>BView</code> you want the Deskbar to use into a <code>BMessage</code>. The Deskbar then calls a certain function to get the <code>BMessage</code>, unpacks the <code>BMessage</code>, rebuilds your <code>BView</code> and adds it to its view hierarchy at the correct place. Simple. Let's see some already working code. I chose the code of <a href="http://www.bebits.com/app/168">Space</a> (click to download it on BeBits) for its simplicity and clarity. Let's follow the code step by step.</p>
+<p>Brian Matzon, the author, creates the class SpaceView, deriving from the BView class and overloading the <code>Archive()</code> and <code>Instantiate()</code> functions to make its SpaceView archivable (see the <a href="http://bang.dhs.org/be/bebook/TheSupportKit/topic_Archiving.html">Archiving tutorial</a>). Once this is done, he just creates a <code>BView *instantiate_deskbar_item()</code> function which he doesn't forget to export with the following line: <code>extern "C" _EXPORT BView* instantiate_deskbar_item();</code>.</p>
+<p>This function will be called by the Deskbar. Indeed, if you look into our beloved BeBook, you will see that the function which adds a replicant onto the Deskbar (<code><a href="http://bang.dhs.org/be/bebook/Deskbar/Deskbar.html#AddItem()">AddItem()</a></code>) asks for an entry_ref parameter (the other version of <code>AddItem()</code> being deprecated as noted in the Annotated BeBook!).</p>
+<p>Now that everything is in place, you just have to ask the Deskbar to add your replicant: See the <code>main()</code> function.  Get the entry_ref of your app and pass it to a BDeskbar object's <code>AddItem()</code>. This last one will call <code>instantiate_deskbar_item()</code> to get a SpaceView object which will then be archived through <code>Archive()</code> into a <code>BMessage</code>, which will be sent to the Deskbar to be unpacked and reconstructed with <code>Instantiate() </code>, and then finally added to the Deskbar's shelf at the end of the list!</p>
+<h3>III - The traps</h3>
+<p>The track looks simple but is filled with traps which you must be careful not to fall into. Here is a list of the most important ones:</p>
+<ul><li>Do not forget to add your app signature to the <code>BMessage</code> archive! (Line 54 in SpaceView.cpp.) Easy to forget and needed for the process (if it lacks this, nothing will happen.)</li><li>If you have any object to build which needs a <code>BApplication</code> object, do not do it in the constructor, but instead in the <code>AttachedToWindow()</code> method. Indeed, if you do it in the constructor it will fail as the object is not yet attached to the Deskbar. For instance, for Space, Brian builds there a <code>BMessageRunner</code> object.</li><li>Take care of the internal messages you send and where they are handled. For instance, let's say your replicant contains a BButton. Such a thing sends BMessages. If the app that you attach the replicant to understands such a message, it's fine, but if it's not, you might not get what you expected. For instance, if your BButton sends B_QUIT_REQUESTED messages, that's OK and the app will understand, but if you send MY_FANCY_ID messages, you'll have to put the code to handle such a message into your replicant because the Deskbar (or the app that you plugged your replicant into) may not handle them.</li><li>The size of a Deskbar replicant is at max 16x16 pixels so it gets a BRect(0,0,15,15) at most.</li></ul>
+<h3>IV - Communication</h3>
+<p>Here is a last thing I would like to tell you about, as it shows an interesting feature of BMessenger.</p>
+<p>Let's say we are doing an app which, besides its main interface, uses a Deskbar replicant to quickly report its actions to the user. The first example that comes to my mind is a download manager. You have the main window showing you the files you are downloading and their status. A Deskbar replicant can be useful here when this main window is minimized or in another workspace: you click on it and you get a list of the downloads with the percentage of data downloaded. Neat. For this kind of use, the replicant doesn't work on its own like Space does: It needs to contact the main BApplication object to get a report of the downloads and their additional data.</p>
+<p>Sending a message from the Deskbar replicant to a BApplication is simple, like all BeOS messaging is. You just build a BMessenger with your app's signature or team_id and away you go, sending the messages without any problem. To go the other way, from the app to the replicant, is not that simple. You have no direct way to send a BMessage to the replicant or build a BMessenger to do so. So here is the trick: BMessenger has a nice feature which I call "They work from anywhere to anywhere," and which I'm sure the coder of the OBOS BMessenger took great care to reproduce. Practically, you just have to create a method in your replicant BView which is as followed:</p>
+<pre class="cpp">status_t MyReplicantView::SendMessageToMyApp(BMessage *message)
+{
+	status_t 	error = B_OK;
+	BMessenger	here(this);
+	BMessenger  app (MY_APP_SIGNATURE,-1,&amp;error);
+
+	message-&gt;AddMessenger("replicant",here);
+	if (error == B_OK)
+		return app.SendMessage(message);
+
+	return B_ERROR;
+
+}</pre>
+<p>As you can see, we build a BMessenger that points to the replicant itself. This we then add to the message we want to send. So in the app's MessageReceived() all you'll have to do is to retrieve that BMessenger and use it to send the reply:</p>
+<pre class="cpp">void MyApp::MessageReceived(BMessage *message)
+{
+	switch(message-&gt;what){
+		//...
+		case THE_CORRECT_ID:{
+			BMessenger *messenger = NULL;
+			BMessage	answer(ANSWER_ID);
+			message-&gt;FindMessenger("replicant",messenger);
+
+			//Add the lists of downloads and the additional data to 'answer'.
+
+		       messenger-&gt;SendMessage(&amp;answer);
+			break;}
+	}
+}</pre>
+<p>Isn't that nice?</p>
+<hr>
+<h2 id="openbeos-cvs-digest-for-the-10th-of-august-2003">OpenBeOS CVS digest for the 10th of August 2003</h2><p class="by">By Niels Sascha Reedijk</p>
+<p>First of all, sorry that the last issue was somewhat late. It first was a problem
+
+  with my timing (a mini-break messed up my personal schedule), and it was delayed
+
+  even more by Michael Phipps' unfortunate accident. I want to wish him the best,
+
+  and I hope he will continue his work on the vm soon! The past two weeks were
+
+  marked with somewhat less commits than in previous weeks, mainly due to vacation
+
+  period (some prominent names are missing from the statistics list).</p>
+<p>Ingo Weinhold continued on his disk device implementation. Andrew Bachman worked
+
+  on the posix headers. Gabe Yoder did a whole bunch of GCC fixes.</p>
+<table><tr><td><h3>CVS statistics</h3></td></tr><tr><td><table><tr><td>Committer</td><td># of Changes</td><td>Lines Changed</td><td>Lines per Change</td><td>% of Changed Lines</td></tr><tr><td>Ingo Weinhold</td><td>69</td><td>2821</td><td>41</td><td>12%</td></tr><tr><td>darkwyrm</td><td>78</td><td>2343</td><td>30</td><td>10%</td></tr><tr><td>Stephano Ceccherini</td><td>18</td><td>12</td><td>1</td><td>0%</td></tr><tr><td>Michael Pfeiffer</td><td>2</td><td>3</td><td>2</td><td>0%</td></tr><tr><td>Michael Phipps</td><td>91</td><td>2187</td><td>24</td><td>9%</td></tr><tr><td>Michael Wilber</td><td>40</td><td>2250</td><td>56</td><td>9%</td></tr><tr><td>Phillipe Phoudoin</td><td>4</td><td>8</td><td>2</td><td>0%</td></tr><tr><td>Gabe Yoder</td><td>40</td><td>3530</td><td>88</td><td>15%</td></tr><tr><td>Andrew Bachman</td><td>145</td><td>9232</td><td>64</td><td>38%</td></tr><tr><td>Phil Greenway</td><td>2</td><td>24</td><td>12</td><td>0%</td></tr><tr><td>Tyler Dauwalder</td><td>23</td><td>1439</td><td>63</td><td>6%</td></tr><tr><td>Waldemar Kornewald</td><td>15</td><td>430</td><td>29</td><td>2%</td></tr></table>
+<table><tr><td>Total committers:</td><td>12</td></tr><tr><td>Most frequently modified file:</td><td>/cvsroot/open-beos/current/src/apps/stylededit/StyledEditWindow.cpp,v
+
+ (<em>17</em>)</td></tr><tr><td>Most frequent committer:</td><td>Andrew Bachman(<em>145</em>)</td></tr></table></td></tr><tr><td><strong>CVS statistics generated by </strong><strong>cvstat</strong>
+
+      <br>
+
+      These statistics are provided purely for interested developers, and
+
+      are not intended to reflect quality <em>or</em> quality of work done by any
+
+      given developer in CVS, merely to show activity of operations in the
+
+      CVS repository performed by all developers.  If you want to use them
+
+      to motivate yourself, that's fine, but keep in mind that a bit of
+
+      useful work is more meaningful than a lot of useless work.
+
+      <br>
+
+      Created by <a href="http://people.FreeBSD.org/~jmallett/">Juli Mallett</a></td></tr></table>
+<h3>Bits 'n' Pieces</h3>
+<p>Stephano Ceccherini continued his efforts on the interface kit and implemented
+
+  a BScreen. On the 28th of July, he committed:</p>
+<pre>	Added Files:		Screen.cpp 
+
+	Log Message:		Added BScreen implementation, which uses BPrivateScreen (not yet implemented)</pre>
+<p>Darkwyrm continued his work on the app_server with improvements to the pattern
+
+  passing code. On the 28th of July:</p>
+<pre>	Modified Files:		AccelerantDriver.cpp AccelerantDriver.h BitmapDriver.cpp 		BitmapDriver.h DefaultDecorator.cpp DisplayDriver.cpp 		PatternHandler.cpp PicturePlayer.cpp PicturePlayer.h 		RootLayer.cpp ScreenDriver.cpp ScreenDriver.h ViewDriver.cpp 		ViewDriver.h 
+
+	Log Message:		Retooled pattern passing - much neater now. :)</pre>
+<p>On the 28th of July, Michael Phipps checked in the code for the new VM on a
+
+  separate branch in the repository:</p>
+<pre>	Added Files: 	     Tag: newVM		area.cpp area.h areaManager.cpp areaManager.h diskBlock.cpp 		diskBlock.h diskBlockManager.cpp diskBlockManager.h error.cpp 		error.h hashTable.h internalList.h list.h lockedList.h mman.h 		olist.h pageManager.cpp pageManager.h pool.cpp pool.h 		swapFileManager.cpp swapFileManager.h vm2.h vmHeaderBlock.h 		vmInterface.cpp vmInterface.h vm_arch.h 
+
+	Log Message:		New VM</pre>
+<p>Andrew Bachman was working on his text-encoding library, and he started using
+
+  iconv for that. This led to a large discussion on how this had to be done in
+
+  the release. On the 31st of July he committed:</p>
+<pre>	Modified Files:		utf8_conversions.cpp 
+
+	Log Message:		written to use iconv.h</pre>
+<p>Darkwyrm added some quality fonts to the repository, that will be used by our
+
+  first release. On the first of August, he added:</p>
+<pre>        Log Message:
+
+                Directory /cvsroot/open-beos/./current/src/servers/app/server/fonts added to the repository</pre>
+<p>Michael Wilber worked on his ShowImage implementation. On the first of August,
+
+  he added a feature to save images in different formats.</p>
+<pre>	Modified Files:		ShowImageConstants.h ShowImageView.h ShowImageWindow.h 		ShowImageView.cpp ShowImageWindow.cpp 
+
+	Log Message:		Changed Save As sub menu to only show the available destination types
+
+		for bitmap images, implemented Save As feature</pre>
+<p>Philippe Houdoin worked on his new stack. He added attributes to it, to make
+
+  it work in a more BeOS-like way. On the second of August, he added:</p>
+<pre>	Modified Files:		ethernet.c 
+
+	Log Message:		Start to use new buffer attributes feature.</pre>
+<p>Andrew Bachman felt like doing stuff, and he started on the Scrollbar preflet.
+
+  On the sixth of August:</p>
+<pre>	Modified Files:		Jamfile ScrollBar.cpp 
+
+	Added Files:		ScrollBar.rdef 
+
+	Log Message:		added font sensitivity and resources</pre>
+<p>He also added UNIX linefeeds ('\n') to the BTextView widget:</p>
+<pre>	Modified Files:		LineBuffer.cpp LineBuffer.h StyleBuffer.h TextGapBuffer.h 		TextViewSupportBuffer.h 
+
+	Log Message:		unix linefeeds</pre>
+<p>He also posted a lot of updates to the Terminal and StyledEdit applications.</p>
+<p>This has been the digestible status report for the last two weeks. As always, comments, omissions, questions, and liquor are welcome at n.reedijk@planet.nl.</p>
+<hr>
+<h2 id="money-free-stuff-and-fun-in-the-sun">Money, Free Stuff and Fun in the Sun</h2><p class="by">By Michael Phipps</p>
+<p>I spent a good portion of a recent (pre-accident) Saturday at <a href="http://www.oswegoharborfest.com/">Harborfest</a>. As we were walking in, I heard the delicious strains of The Eagles classic hits. I honestly had to look at the stage to realize that it wasn't the real deal, but instead, a cover band. After a few more songs, the band took a break; in announcing the break, they pointed out that if people liked the music, there were T-shirts, CDs and hats available. As I stood in line, I thought about freedom--free software, free music, and free speech.</p>
+<p>The word "free", in the typical sense, means "without restraint". As in "I am not in jail--I am free" or "free kittens". The part of free that interests me for the moment is "without cost". People like free. They are often suspicious of free, as it often has been used by con artists to separate people and their money, but when they realize that free is really free, they like it. They like it a lot. The question becomes, "How can I supply free stuff and still feed my family?"</p>
+<p>Free "stuff", though, often comes with a price. Sometimes people are willing to pay that price. One example is radio. With the recent exception of XM Radio, people have "always" accepted the concept that radio stations need to advertise to pay the bills. Likewise, up until about 20-30 years ago, TV was "free" with commercials. Cable TV is a fairly new innovation. So providing the service for free with commercials is one way to make money while supplying free stuff. This model has been tried with some level of success on computers, too--Opera's browser, web sites with banner ads, and Prodigy are good examples. This methodology, though, is somewhat inelastic in much the same way that hydroelectric power is inelastic: The places in which you can place promotional materials are limited, and the more of them you use, the less valuable your product is to the general public.</p>
+<p>The second way to be reimbursed for free stuff is through donations. This counts on the goodwill and charity of the recipients of your product (or even people who believe in your mission). PBS, GNU, and EFF are all examples of organizations that acquire funds this way. Donations can be a very positive way to measure the public's pleasure with your organization.</p>
+<p>A third way to raise money is to sell "brand" merchandise. A jacket with the band's logo, a Linux T-shirt, or a "Think Different" mouse pad are all examples. Take a low priced item, add "branding" information and sell it at a dramatic profit margin. One thing that is interesting about this concept, from a freedom standpoint, is that it utilizes the same artificial scarcity that proponents of free intellectual property resent: trademark instead of copyright. Without that trademark protection, anyone could make that T-shirt and sell it.</p>
+<p>The last way to bring in revenue is to sell your product. This may sound counter-intuitive when talking about free software, but it is really not. You can sell a nice package, maybe a hard cover book and a number of CDs that saves downloading time. Services (tech support, for example) or non-free software,  for example, the Mac OS X GUI with the open source Darwin core, can also provide incentive to buy.</p>
+<p>To state the obvious:  Getting money involves enticing someone to give it to you. In case number one, above, advertisers are enticed to give away money in exchange for some of the limited space/time available within your product. In case number two, you provide a good or service to people and count on their appreciation. In case three, you build a brand by giving away your goods and/or services and charge people for the ability to associate themselves with you. In the final case, you are actually providing more than just the free product, so one could argue that the free product is not really bringing in the money.</p>
+<p>As a provider of free software, OBOS needs to seriously consider the above models as ways to fund development. Furthermore, being in a pre-release state seriously limits our options. It is hard to have a brand that represents a product that doesn't quite exist for most people. Likewise, it is tough to sell a nice box that doesn't contain software. Banner ads on the web site won't really work all that well, either. That leaves us donations.</p>
+<p>The last stage of the non-profit organization paperwork is in process right now. The New York State approval is complete. The first portion of the IRS paperwork is complete. The last stage is in progress. When it is complete, the new name can be released, the new web site revealed and donations can be accepted. That money will go directly toward finishing OBOS. My ideal would be to hire full time developers to work on it. There is certainly a glut of qualified people in the marketplace right now and good people can be found for reasonable prices. Now is the perfect time to hire people. Unfortunately, it is also the *worst* time to ask for donations.</p>
+<p>The BeOS community has been asked many times to donate for many things. Hardware for driver writers, funds to keep web sites going and much more. I believe that people want to see OBOS finished soon. <em>I</em> certainly do. We all know that we cannot ask more of the volunteers that we have (how many times can we tie Axel up?) It is obvious that the BeOS community doesn't have any more developers who are willing and able to work on OBOS. That really means going outside of the community. Many open source projects hire people. From the BSDs to Gnome, there are people being paid to work on OSS projects. I think that many people want to work on projects where their work will be given away. It is just a matter of being funded.</p>

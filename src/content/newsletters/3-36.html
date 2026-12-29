@@ -1,0 +1,858 @@
+<h2 id="Engineering3-36">Be Engineering Insights: Changes in the BeOS Driver API</h2><p class="by">By Cyril Meurillon</p><p>
+Oh no, you think, yet another article about drivers. Are they crazy about
+drivers at Be, or what? Ouaire iz ze beauty in driverz? The truth is that
+I would have loved to write about another (hotter) topic, one that has
+kept me very busy for the past few months, but my boss said I couldn't
+(flame him at cyrilsboss@be.com ;-). I guess I'll have wait until it
+becomes public information. In the meantime, please be a good audience,
+and continue reading my article.
+</p><p>
+Before I get on with the meat of the subject, I'd like to stress that the
+following information pertains to our next release, BeOS Release 4.
+Because R4 is still in the making, most of what you read here is subject
+to change in the details, or even in the big lines. Don't write code
+today based on the following. It is provided to you mostly as a hint of
+what R4 will contain, and where we're going after that.
+</p><h3 id="id734122">Introduction of Version Control</h3><p>
+That's it. We finally realized that our driver API was not perfect, and
+that there was room for future improvements, or "additions." That's why
+we'll introduce version control in the driver API for R4. Every driver
+built then and thereafter will contain a version number that tells which
+API the driver complies to.
+</p><p>
+In concrete terms, the version number is a driver global variable that's
+exported and checked by the device file system at load time. In
+<code>Drivers.h</code>
+you'll find the following declarations:
+</p><pre class="cpp">
+#define  B_CUR_DRIVER_API_VERSION  2
+extern  _EXPORT int32  api_version;
+</pre><p>
+In your driver code, you'll need to add the following definition:
+</p><pre class="cpp">
+#include &lt;Drivers.h&gt;
+...
+int32  api_version = B_CUR_DRIVER_API_VERSION.
+</pre><p>
+Driver API version 2 refers to the new (R4)
+API. Version 1 is the R3 API.
+If the driver API changes, we would bump the version number to 3. Newly
+built drivers will have to comply to the new API and declare 3 as their
+API version number. Old driver binaries would still declare an old
+version (1 or 2), forcing the device file system to translate them to the
+newer API (3). This incurs only a negligible overhead in loading drivers.
+</p><p>
+But, attendez, vous say. What about pre-R4 drivers, which don't declare
+what driver API they comply to? Well, devfs treats drivers without
+version number as complying to the first version of the API—the one
+documented today in the Be Book. Et voila.
+</p><h3 id="id734250">New Entries in the device_hooks Structure</h3><p>
+I know you're all dying to learn what's new in the R4 driver API... Here
+it is, revealed to you exclusively! We'll introduce scatter-gather and (a
+real) select in R4, and add a few entries in the device_hooks structure
+to let drivers deal with the new calls.
+</p><h4 id="id734264">Scatter-gather</h4><p>
+As discreetly announced by Trey in his article
+<a href="/knowledge/newsletters/3-35/#Engineering3-35">Be Engineering Insights: An Introduction to the Input Server</a>, we've
+added 2 new system calls, well known to the community of UNIX programmers:
+</p><pre class="cpp">
+struct iovec {
+  void   *iov_base;
+  size_t  iov_len;
+};
+typedef struct iovec iovec;
+
+extern ssize_t   readv_pos(int fd, off_t pos,
+  constiovec *vec, size_t count);
+extern ssize_t   writev_pos(int fd, off_t pos,
+  constiovec *vec, size_t count);
+</pre><p>
+These calls let you read and write multiple buffers to/from a file or a
+device. They initiate an IO on the device pointed to by <code>fd</code>, starting at
+position <code>pos</code>, using the <code>count</code> buffers described in the array <code>vec</code>.
+</p><p>
+One may think this is equivalent to issuing multiple simple reads and
+writes to the same file descriptor—and, from a semantic standpoint, it
+is. But not when you look at performance!
+</p><p>
+Most devices that use DMA
+are capable of "scatter-gather." It means that
+the DMA can be programmed to handle, in one shot, buffers that are
+scattered throughout memory. Instead of programming N times an IO that
+points to a single buffer, only one IO needs to be programmed, with a
+vector of pointers that describe the scattered buffers. It means higher
+bandwidth.
+</p><p>
+At a lower level, we've added two entries in the device_hooks structure:
+</p><pre class="cpp">
+typedef status_t (*device_readv_hook)
+  (void *cookie, off_t position, constiovec *vec,
+   size_t count, size_t *numBytes);
+
+typedef status_t (*device_writev_hook)
+  (void *cookie, off_t position, constiovec *vec,
+   size_t count, size_t *numBytes);
+
+typedef struct {
+  ...
+  device_readv_hook  readv;
+    /* scatter-gather read from the device */
+  device_writev_hook writev;
+    /* scatter-gather write to the device  */
+} device_hooks;
+</pre><p>
+Notice that the syntax is very similar to that of the single read and
+write hooks:
+</p><pre class="cpp">
+typedef status_t (*device_read_hook)
+  (void *cookie, off_t position, void *data,
+   size_t *numBytes);
+
+typedef status_t (*device_write_hook)
+  (void *cookie, off_t position, constvoid *data,
+   size_t *numBytes);
+</pre><p>
+Only the descriptions of the buffers differ.
+</p><p>
+Devices that can take advantage of scatter-gather should implement these
+hooks. Other drivers can simply declare them <code>NULL</code>. When a <code>readv()</code> or
+<code>writev()</code> call is issued to a driver that does not handle scatter-gather,
+the IO is broken down into smaller IO using individual buffers. Of
+course, R3 drivers don't know about scatter-gather, and are treated
+accordingly.
+</p><h4 id="id734662">Select</h4><p>
+I'm not breaking the news either with this one. Trey announced in his
+article last week the coming of <code>select()</code>. This is another call that is
+very familiar to UNIX programers:
+</p><pre class="cpp">
+extern int select(int nbits,
+      struct fd_set *rbits,
+      struct fd_set *wbits,
+      struct fd_set *ebits,
+      struct timeval *timeout);
+</pre><p>
+<code>rbits</code>, <code>wbits</code> and <code>ebits</code>
+are bit vectors. Each bit represents a file
+descriptor to watch for a particular event:
+</p><ul><li><p>
+<code>rbits</code>: wait for input to be available (read returns something
+immediately without blocking)
+</p></li><li><p>
+<code>wbits</code>: wait for output to drain (write of 1 byte does not block)
+</p></li><li><p>
+<code>ebits</code>: wait for exceptions.
+</p></li></ul><p>
+<code>select()</code> returns when at least one event has occurred, or when it times
+out. Upon exit, <code>select()</code> returns (in the different bit vectors) the file
+descriptors that are ready for the corresponding event.
+</p><p>
+<code>select()</code> is very convenient because it allows a single thread to deal
+with multiple streams of data. The current alternative is to spawn one
+thread for every file descriptor you want to control. This might be
+overkill in certain situations, especially if you deal with a lot of
+streams.
+</p><p>
+<code>select()</code> is broken down into two calls at the
+driver API level: one hook
+to ask the driver to start watching a given file descriptor, and another
+hook to stop watching.
+</p><p>
+Here are the two hooks we added to the device_hooks structure:
+</p><pre class="cpp">
+struct selectsync;
+typedef struct selectsync selectsync;
+
+typedef status_t (*device_select_hook)
+  (void *cookie, uint8 event, uint32 ref, selectsync *sync);
+
+typedef status_t (*device_deselect_hook)
+  (void *cookie, uint8 event, selectsync *sync);
+
+#define  B_SELECT_READ       1
+#define  B_SELECT_WRITE      2
+#define  B_SELECT_EXCEPTION  3
+
+typedef struct {
+  ...
+  device_select_hook    select;    /* start select */
+  device_deselect_hook  deselect;  /* stop select */
+} device_hooks;
+</pre><p>
+<code>cookie</code> represents the file descriptor to watch. event tells what kind of
+event we're waiting on for that file descriptor. If the event happens
+before the deselect hook is invoked, then the driver has to call:
+</p><pre class="cpp">
+extern void notify_select_event(selectsync *sync, uint32 ref);
+</pre><p>
+with the <code>sync</code> and <code>ref</code>
+it was passed in the select hook. This happens
+typically at interrupt time, when input buffers are filled or when output
+buffers drain. Another place where <code>notify_select_event()</code> is likely to be
+called is in your select hook, in case the condition is already met there.
+</p><p>
+The deselect hook is called to indicate that the file descriptor
+shouldn't be watched any more, as the result of one or more events on a
+watched file descriptor, or of a timeout. It is a serious mistake to call
+<code>notify_select_event()</code> after your deselect hook has been invoked.
+</p><p>
+Drivers that don't implement <code>select()</code> should
+declare these hooks <code>NULL</code>.
+<code>select()</code>, when invoked on such drivers, will return an error.
+</p><h3 id="id735030">Introduction of "Bus Managers"</h3><p>
+Another big addition to R4 is the notion of "bus managers." Arve wrote a
+good article on this, which you'll find at:
+<a href="/knowledge/newsletters/3-20/#Engineering3-20">Be Engineering Insights: Splitting Device Drivers and Bus Managers</a>
+</p><p>
+Bus managers are loadable modules that drivers can use to access a
+hardware bus. For example, the R3 kernel calls which drivers were using
+looked like this:
+</p><pre class="cpp">
+extern long get_nth_pci_info(long index, pci_info *info);
+
+extern long read_pci_config(uchar bus, uchar device,
+  uchar function, long offset, long size);
+
+extern void write_pci_config(uchar bus, uchar device,
+  uchar function, long offset, long size, long value);
+...
+</pre><p>
+Now, they're encapsulated in the PCI bus manager. The same happened for
+the ISA, SCSI and IDE
+bus related calls. More busses will come. This
+makes the kernel a lot more modular and lightweight, as only the code
+handling the present busses are loaded in memory.
+</p><h3 id="id735201">A New Organization for the Drivers Directory</h3><p>
+In R3, <code>/boot/beos/system/add-ons/kernel/drivers/</code> and
+<code>/boot/home/config/add-ons/kernel/drivers/</code> contained the drivers. This
+flat organization worked fine. But it had the unfortunate feature of not
+scaling very well as you add drivers to the system, because there is no
+direct relation between the name of a device you open and the name of the
+driver that serves it. This potentially causes all drivers to be searched
+when an unknown device is opened.
+</p><p>
+That's why we've broken down these directories into subdirectories that
+help the device file system locate drivers when new devices are opened.
+</p><ul><li><p>
+<code>../add-ons/kernel/dev/</code>
+mirrors the devfs name space using symlinks and
+directories
+</p></li><li><p>
+<code>../add-ons/kernel/bin/</code>
+contains the driver binaries
+</p></li></ul><p>
+For example, the serial driver publishes the following devices:
+</p><pre>
+ports/serial1
+ports/serial2
+</pre><p>
+It lives under <code>../add-ons/kernel/bin/</code>
+as <code>serial</code>, and has the following
+symbolic link set up:
+</p><p>
+<code>../add-ons/kernel/drivers/dev/ports/serial</code> -&gt; <code>../../bin/serial</code>
+</p><p>
+If "fred", a driver, wishes to publish a ports/XYZ device, then it should
+setup this symbolic link:
+</p><p>
+<code>../add-ons/kernel/drivers/dev/ports/fred</code> -&gt; <code>../../bin/fred</code>
+</p><p>
+If a driver publishes devices in more than one directory, then it must
+setup a symbolic link in every directory in publishes in. For example,
+driver "foo" publishes:
+</p><pre>
+fred/bar/machin
+greg/bidule
+</pre><p>
+then it should come with the following symbolic links:
+</p><p>
+<code>../add-ons/kernel/drivers/dev/fred/bar/foo</code> -&gt; <code>../../../bin/foo</code><br>
+<code>../add-ons/kernel/drivers/dev/greg/foo</code> -&gt; <code>../../bin/foo</code>
+</p><p>
+This new organization speeds up device name resolution a lot. Imagine
+that we're trying to find the driver that serves the device
+<code>/dev/fred/bar/machin</code>.
+In R3, we have to ask all the drivers known to
+the system, one at a time, until we find the right one. In R4, we only
+have to ask the drivers pointed to by the links in
+<code>../add-ons/kernel/drivers/dev/fred/bar/</code>.
+</p><h3 id="id735373">Future Directions</h3><p>
+You see that the driver world has undergone many changes in BeOS Release
+4. All this is nice, but there are other features that did not make it
+in, which we'd like to implement in future releases. Perhaps the most
+important one is asynchronous IO. The asynchronous <code>read()</code> and <code>write()</code>
+calls don't block—they return immediately instead of waiting for the
+IO to complete. Like <code>select()</code>, asynchronous IO makes it possible for a
+single thread to handle several IOs simultaneously, which is sometimes a
+better option than spawning one thread for each IO you want to do
+concurrently. This is true especially if there are a lot of them.
+</p><p>
+Thanks to the driver API versioning, we'll have no problems throwing the
+necessary hooks into the device_hooks structure while remaining backward
+compatible with existing drivers.
+</p><hr><h2 id="Engineering3-36-2">Be Engineering Insights: Higher-Performance Display</h2><p class="by">By Jean-Baptiste Quéru</p><p>
+In application writing, the Interface Kit (and the Application Server
+which runs underneath the Kit) are responsible for handling all the
+display that finally goes on screen. They provide a nice, reasonably fast
+way to develop a good GUI for your application.
+</p><p>
+Sometimes however, they aren't fast enough, especially for game writing.
+Using a windowed-mode <code>BDirectWindow</code> sometimes helps (or doesn't slow
+things down, in any case), but you still have to cooperate with other
+applications whose windows can suddenly overlap yours or want to use the
+graphics accelerator exactly when you need it. Switching to a full-screen
+<code>BDirectWindow</code> improves things a little more, but you may still want even
+higher performance. What you need is a <code>BWindowScreen</code>.
+</p><p>
+The <code>BWindowScreen</code> basically allows you to establish an (almost) direct
+connection to the graphics driver, bypassing (almost) the whole
+Application Server. Its great advantage over <code>BDirectWindow</code> is that it
+allows you to manipulate all the memory from the graphics card, instead
+of just having a simple frame buffer. Welcome to the world of double- (or
+triple-) buffering, of high-speed blitting, of 60+ fps performance.
+</p><p>
+Looks quite exciting, hey? Unfortunately, all is not perfect.
+<code>BWindowScreen</code> is a low-level API. This means that you'll have to do many
+things by hand that you were used to having the Application Server do for
+you. <code>BWindowScreen</code> is also affected by some hardware and software bugs,
+which can make things harder than they should be.
+</p><p>
+<code>BWindowScreen</code> reflects the R3 graphics architecture. That architecture is
+going away in R4, since it was becoming dated. The architecture that
+replaces it will allow some really cool things in later releases.
+<code>BWindowScreen</code> is still the best way to get high-performance full screen
+display in R4, though it too will be replaced by something even better in
+a later release.
+</p><p>
+Here is a code snippet, ready for you to use and customize:
+</p><pre class="cpp">
+#include &lt;Application.h&gt;
+#include &lt;WindowScreen.h&gt;
+#include &lt;string.h&gt;
+
+typedef long (*blit_hook)(long,long,long,long,long,long);
+typedef long (*sync_hook)();
+
+class NApplication:public BApplication {
+public:
+  NApplication();
+  bool is_quitting;
+    // So that the WindowScreen knows what to do
+    // when disconnected.
+
+private:
+  bool QuitRequested();
+  void ReadyToRun();
+};
+
+class NWindowScreen:public BWindowScreen {
+public:
+  NWindowScreen(status_t*);
+
+private:
+  void ScreenConnected(bool);
+  long MyCode();
+  static long Entry(void*);
+  thread_id tid;
+  sem_id sem;
+  area_id area;
+  uint8* save_buffer;
+  uint8* frame_buffer;
+  ulong line_length;
+  bool thread_is_locked;
+    // small hack to allow to quit the
+    // app from ScreenConnected()
+  blit_hook blit;
+    // hooks to the graphics driver functions
+  sync_hook sync;
+};
+
+main() {
+  NApplication app;
+}
+
+NApplication::NApplication()
+   :BApplication("application/x-vnd.Be-sample-jbq1") {
+  Run(); // see you in ReadyToRun()
+}
+
+void NApplication::ReadyToRun() {
+  status_t ret=B_ERROR;
+  is_quitting=false;
+  NWindowScreen* ws=new NWindowScreen(&amp;ret);
+    // exit if constructing the WindowScreen failed.
+  if ((ws==NULL)||(ret&lt;B_OK))
+    PostMessage(B_QUIT_REQUESTED);
+}
+
+bool NApplication::QuitRequested() {
+  is_quitting=true;
+  return true;
+}
+
+NWindowScreen::NWindowScreen(status_t* ret)
+  :BWindowScreen("Example",B_8_BIT_640x480,ret) {
+  thread_is_locked=true;
+  tid=0;
+  if (*ret==B_OK) {
+    // this semaphore controls the access to the WindowScreen
+    sem=create_sem(0,"WindowScreen Access");
+
+    // this area is used to save the whole framebuffer when
+    // switching workspaces. (better than malloc()).
+    area=create_area("save",&amp;save_buffer,B_ANY_ADDRESS,
+      640*2048,B_NO_LOCK,B_READ_AREA|B_WRITE_AREA);
+
+    // exit if an error occurred.
+    if ((sem&lt;B_OK)||(area&lt;B_OK)) *ret=B_ERROR;
+    else Show(); // let's go. See you in ScreenConnected.
+  }
+}
+
+void NWindowScreen::ScreenConnected(bool connected) {
+  if (connected) {
+    if ((SetSpace(B_8_BIT_640x480)&lt;B_OK)
+         ||(SetFrameBuffer(640,2048)&lt;B_OK)) {
+      // properly set the framebuffer.
+      // exit if an error occurs.
+      be_app-&gt;PostMessage(B_QUIT_REQUESTED);
+      return;
+    }
+
+  // get the hardware acceleration hooks. get them each time
+  // the WindowScreen is connected, because of multiple
+  // monitor support
+  blit=(blit_hook)CardHookAt(7);
+  sync=(sync_hook)CardHookAt(10);
+
+  // cannot work with no hardware blitting
+  if (blit==NULL) {
+     be_app-&gt;PostMessage(B_QUIT_REQUESTED);
+     return;
+  }
+
+  // get the framebuffer-related info, each time the
+  // WindowScreen is connected (multiple monitor)
+  frame_buffer=(uint8*)(CardInfo()-&gt;frame_buffer);
+  line_length=FrameBufferInfo()-&gt;bytes_per_row;
+  if (tid==0) {
+    // clean the framebuffer
+    memset(frame_buffer,0,2048*line_length);
+    // spawn the rendering thread. exit if an error occurs.
+    // don't use a real-time thread. URGENT_DISPLAY is enough.
+    if (((tid=spawn_thread(Entry,"rendering thread",
+          B_URGENT_DISPLAY_PRIORITY,this))&lt;B_OK)
+       ||(resume_thread(tid)&lt;B_OK))
+         be_app-&gt;PostMessage(B_QUIT_REQUESTED);
+    } else
+      for (int y=0;y&lt;2048;y++)
+        // restore the framebuffer when switching back from
+        // another workspace.
+        memcpy(frame_buffer+y*line_length,
+          save_buffer+640*y,640);
+
+    // set our color list.
+    for (int i=0;i&lt;128;i++) {
+      rgb_color c1={i*2,i*2,i*2};
+      rgb_color c2={127+i,2*i,254};
+      SetColorList(&amp;c1,i,i);
+      SetColorList(&amp;c2,i+128,i+128);
+    }
+
+    // allow the rendering thread to run.
+    thread_is_locked=false;
+    release_sem(sem);
+  } else {
+    // block the rendering thread.
+    if (!thread_is_locked) {
+      acquire_sem(sem);
+      thread_is_locked=true;
+    }
+
+    // kill the rendering and clean up when quitting
+    if ((((NApplication*)be_app)-&gt;is_quitting)) {
+      status_t ret;
+      kill_thread(tid);
+      wait_for_thread(tid,&amp;ret);
+      delete_sem(sem);
+      delete_area(area);
+    } else {
+      // set the color list black so that the screen doesn't
+      // seem to freeze while saving the framebuffer
+      rgb_color c={0,0,0};
+      for (int i=0;i&lt;256;i++)
+        SetColorList(&amp;c,i,i);
+      // save the framebuffer
+      for (int y=0;y&lt;2048;y++)
+        memcpy(save_buffer+640*y,
+          frame_buffer+y*line_length,640);
+    }
+  }
+}
+
+long NWindowScreen::Entry(void* p) {
+  return ((NWindowScreen*)p)-&gt;MyCode();
+}
+
+long NWindowScreen::MyCode() {
+  // gain access to the framebuffer before writing to it.
+  acquire_sem(sem);
+  for (int j=1440;j&lt;2048;j++) {
+    for (int i=0;i&lt;640;i++) {
+      // draw the background ripple pattern
+      float val=63.99*(1+cos(2*PI*((i-320)*(i-320)
+        +(j-1744)*(j-1744))/1216));
+      frame_buffer[i+line_length*j]=int(val);
+    }
+  }
+  ulong numframe=0;
+  bigtime_t trgt=0;
+  ulong y_origin;
+  uint8* current_frame;
+  while(true) {
+    // the framebuffer coordinates of the next frame
+    y_origin=480*(numframe%3);
+
+    // and a pointer to it
+    current_frame=frame_buffer+y_origin*line_length;
+
+    // copy the background
+    int ytop=numframe%608,ybot=ytop+479;
+    if (ybot&lt;608) {
+      blit(640,1440+ytop,0,y_origin,639,479);
+    } else {
+      blit(0,1440+ytop,0,y_origin,639,1086-ybot);
+      blit(0,1440,0,y_origin+1087-ybot,639,ybot-608);
+    }
+
+    // calculate the circle position. doing such calculations
+    // between blit() and sync() can save some time.
+    uint32 x=287.99*(1+sin(numframe/72.));
+    uint32 y=207.99*(1+sin(numframe/52.));
+    if (sync) sync();
+
+    // draw the circle
+    for (int j=0;j&lt;64;j++) {
+      for (int i=0;i&lt;64;i++) {
+        if ((i-31)*(i-32)+(j-31)*(j-32)&lt;=1024)
+          current_frame[x+i+line_length*(y+j)]+=128;
+      }
+    }
+
+    // release the semaphore while waiting. gotta release it
+    // at some point or nasty things will happen!
+    release_sem(sem);
+
+    // we're doing some triple buffering. unwanted things would
+    // happen if we rendered more pictures than the card can
+    // display. we here make sure not to render more than 55.5
+    // pictures per second.
+    if (system_time()&lt;trgt) snooze(trgt-system_time());
+    trgt=system_time()+18000;
+
+    // acquire the semaphore back before talking to the driver
+    acquire_sem(sem);
+    // do the page-flipping
+    MoveDisplayArea(0,y_origin);
+    // and go to the next frame!
+    numframe++;
+  }
+  return 0;
+}
+</pre><p>
+There are some traps to be aware of before you begin playing with the
+<code>BWindowScreen</code>:
+</p><p>
+About <code>BWindowScreen()</code>, <code>SetSpace()</code>
+and <code>SetFrameBuffer()</code>:
+</p><ul><li><p>
+The constructor
+does not completely initialize the <code>BWindowScreen</code> internal data.
+</p></li><li><p>
+You should call <code>Show()</code>, <code>SetSpace()</code>
+and <code>SetFrameBuffer()</code> *in that order*
+if you want the structures returned by <code>CardInfo()</code>
+and <code>FrameBufferInfo()</code>
+to be valid.
+</p></li><li><p>
+You should call <code>Show()</code> just after
+constructing the <code>BWindowScreen</code>
+object, and call <code>SetSpace()</code> and
+<code>SetFrameBuffer()</code> in <code>ScreenConnected()</code>
+*each time* your BWindowScreen is connected (not just the first time).
+</p></li><li><p>
+You should neither call <code>SetSpace()</code> without
+<code>SetFrameBuffer()</code> nor call
+<code>SetFrameBuffer()</code> without <code>SetSpace()</code>.
+Always call <code>SetSpace()</code> *then*
+<code>SetFrameBuffer()</code> for the best results.
+</p></li></ul><p>
+Choosing a good color_space and a good framebuffer size:
+</p><ul><li><p>
+You should be aware that in R3.x some drivers do not support 16 bpp,
+and some others do not support 32 bpp. You should also know that some
+graphics cards do not allow you to choose any arbitrary framebuffer size;
+some will not accept a framebuffer wider than 1600 or 2048, or higher
+than 2048, some will only be able to use a small set of widths.
+</p></li><li><p>
+I recommend not using a framebuffer wider than the display area (except
+for temporary development reasons or if you don't care about
+compatibility issues). It's also a good idea not to use the full graphics
+card memory but to leave 1kB to 4kB unused (for the hardware cursor).
+</p></li><li><p>
+Here are some height limits you should not break if you want your
+program to be compatible with the mentioned cards:
+</p><ul><li><p>
+in a <code>B_8_BIT_640x480</code> space:
+</p><p>
+640x1632 all 1MB cards<br>
+640x2048 2MB PowerMac 7300/7600/8500/8600, #9GXE64 (BeBox)<br>
+640x3270 all 2MB cards
+</p></li><li><p>
+in a <code>B_8_BIT_800x600</code> space:
+</p><p>
+800x1305 all 1MB cards<br>
+800x2048 2MB PowerMac 7300/7600/8500/8600, #9GXE64 (BeBox)<br>
+800x2180 2MB Matrox cards<br>
+800x2616 all 2MB cards
+</p></li><li><p>
+in a <code>B_16_BIT_640x480</code> space:
+</p><p>
+640x1635 all 2MB cards<br>
+640x3273 all 4MB cards
+</p></li><li><p>
+in a <code>B_16_BIT_800x600</code> space:
+</p><p>
+800x1308 all 2MB cards<br>
+800x2182 4MB Matrox cards<br>
+800x2618 all 4MB cards
+</p></li><li><p>
+in a <code>B_32_BIT_640x480</code> space:
+</p><p>
+640x1636 all 4MB cards
+</p></li><li><p>
+in a <code>B_32_BIT_800x600</code> space:
+</p><p>
+800x1309 all 4MB cards
+</p></li></ul></li></ul><p>
+<code>MoveDisplayArea()</code> and hardware scrolling:
+</p><ul><li><p>
+Although the Be Book says that <code>MoveDisplayArea()</code> can be used for hardware
+scrolling, you shouldn't try to use it that way. Some graphics cards are
+known to not implement hardware scrolling properly. You should try to use
+<code>MoveDisplayArea()</code> only with x=0, and only for page-flipping (not for real
+hardware scrolling).
+</p></li></ul><p>
+<code>CardHookAt</code>(10) ("sync"):
+</p><ul><li><p>
+One of the keys to high-performance—the graphics card hooks must be
+treated with special attention. If there is a sync function (hook number
+10), all other hooks can be asynchronous. Be careful to call the sync
+hook when it's needed (e.g., to synchronize hardware acceleration and
+framebuffer access, or to finish all hardware accelerations before
+page-flipping or before being disconnected from the screen).
+</p></li></ul><p>
+<code>ScreenConnected()</code> and multiple monitors:
+</p><ul><li><p>
+While R3 does not support any form of multiple monitors, future releases
+will. You should keep in mind that a <code>BWindowScreen</code> might be disconnected
+from one screen and reconnected to another one. Consequently, you must
+refresh the card hooks each time your <code>BWindowScreen</code> is connected, as well
+as any variable that could be affected by a change in <code>CardInfo()</code> or
+<code>FrameBufferInfo()</code>.
+</p></li></ul><p>
+<code>MoveDisplayArea()</code> and the R3 Matrox driver:
+</p><ul><li><p>
+In R3.x, <code>MoveDisplayArea()</code> returns immediately but the display area is
+not effective until the next vertical retrace, except for the Matrox
+driver. The default Matrox driver actually waits until the next vertical
+retrace before returning (and sometimes misses a retrace and has to wait
+until the next one). There is an alternate Matrox driver at
+ftp://ftp.be.com/pub/beos_updates/r3/intel/Matrox.zip which returns
+immediately, but the display area is effective immediately as well. Seen
+from the program, this driver has the same behaviour as all other
+drivers, at the cost of a little tearing. It's advisable to use that
+driver when developing <code>BWindowScreen</code> applications under R3. (All drivers
+will have the same behaviour in R4.)
+</p></li></ul><p>
+About 15/16bpp:
+</p><ul><li><p>
+We have discovered the bugs in the R3 drivers that affected 5/16bpp
+WindowScreens with ViRGE and Matrox cards. There are some updated drivers
+available at:
+ftp://ftp.be.com/pub/beos_updates/r3/intel/Matrox.zip and
+ftp://ftp.be.com/pub/beos_updates/r3/intel/virge.zip
+</p><p>
+Also be aware that some drivers do not support both 15bpp and 16bpp. Even
+worse, the old Matrox driver would use a 15bpp screen when asked for
+16bpp. Update your drivers!
+</p></li></ul><hr><h2 id="DevWorkshop3-36">Developers Workshop: Yet Another Locking Article</h2><p class="by">By Stephen Beaulieu</p><p>
+It is funny, but somewhat fitting that many times the Newsletter article
+you intend to write is not really the Newsletter article you end up
+writing. With the best of intentions, I chose to follow a recent trend in
+articles and talk about multithreaded programming and locking down
+critical sections of code and resources. The vehicle for my discussion
+was to be a Multiple-Reader Single-Writer locking class in the mode of
+<code>BLocker</code>, complete with <code>Lock()</code>,
+<code>Unlock()</code>, <code>IsLocked()</code> and an
+Autolocker-style utility class. Needless to say, the class I was
+expecting is a far cry from what I will present today.
+</p><p>
+In the hopes of this being my first short Newsletter article, I will
+leave the details of the class to the sample code. For once it was
+carefully prepared ahead of time and is reasonably commented. I will
+briefly point out two neat features of the class before heading into a
+short discussion of locking styles. The first function to look at is the
+<code>IsWriteLocked()</code> function, as it shows a way to cache the index of a
+thread's stack in memory, and use it to help identify a thread faster
+than the usual method, <code>find_thread(NULL)</code>.
+</p><p>
+The stack_base method is not infallible, and needs to be backed up by
+<code>find_thread(NULL)</code> when there is no match, but it is considerably faster
+when a match is found. This is kind of like the benaphore technique of
+speeding up semaphores.
+</p><p>
+The other functions to look at are the <code>register_thread()</code> and
+<code>unregister_thread()</code> functions. These are debug functions that keep state
+about threads holding a read-lock by creating a state array with room for
+every possible thread. An individual slot can be set aside for each
+thread and specified by performing an operation: <code>thread_id %
+max_possible_threads</code>. Again, the code itself lists these in good detail.
+I hope you find the class useful. A few of the design decisions I made
+are detailed in the discussion below.
+</p><p>
+I want to take a little space to discuss locking philosophies and their
+trade-offs. The two opposing views can be presented briefly as "Lock
+Early, Lock Often" and "Lock Only When and Where Necessary." These
+philosophies sit on opposite ends of the spectrum of ease of use and
+efficiency, and both have their adherents in the company (understanding
+that most engineers here fall comfortably in the middle ground.)
+</p><p>
+The "Lock Early, Lock Often" view rests on the idea that if you are
+uncertain exactly where you need to lock, it is better to be extra sure
+that you lock your resources. It advises that all locking classes should
+support "nested" calls to <code>Lock()</code>; in other words if a thread holds a lock
+and calls <code>Lock()</code> again, it should be allowed to continue without
+deadlocking waiting for itself to release the lock. This increases the
+safety of the lock, by allowing you to wrap all of your functions in
+<code>Lock()</code> / <code>Unlock()</code> pairs
+and allowing the lock to take care of knowing if
+the lock needs to be acquired or not. An extension of this are
+Autolocking classes, which acquire a lock in their constructor and
+release it in their destructor. By allocating one of these on the stack
+you can be certain that you will safely hold the lock for the duration of
+your function.
+</p><p>
+The main advantage of the "Lock Early, Lock Often" strategy is its
+simplicity. It is very easy to add locking to your applications: create
+an Autolock at the top of all your functions and be assured that it will
+do its magic. The downside of this philosophy is that the lock itself
+needs to get smarter and to hold onto state information, which can cause
+some inefficiencies in space and speed.
+</p><p>
+At the other end of the spectrum is the "Lock Only When and Where
+Necessary." This philosophy asserts that programmers using the "Lock
+Early, Lock Often" strategy do not understand the locking requirements of
+their applications, and that is essentially a bug just waiting to happen.
+In addition, the overhead added to applications by locking when it is
+unnecessary (say, in a function that is only called &gt;from within another
+function that already holds the lock) and by using an additional class to
+manage the lock makes the application larger and less efficient. This
+view instead requires programmers to really design their applications and
+to fully understand the implications of the locking mechanisms chosen.
+</p><p>
+So, which is correct? I think it often depends on the tradeoffs you are
+willing to make. With locks with only a single owner, the state
+information needed is very small, and usually the lock's system for
+determining if a thread holds the lock is fairly efficient (see the
+stack_base trick mentioned above to make it a bit faster.) Another
+consideration is how important speed and size are when dealing with the
+lock. In a very crucial area of an important, busy program, like the
+app_server, increasing efficiency can be paramount. In that case it is
+much, much better to take the extra time to really understand the locking
+necessary and to reduce the overhead. Even better would be to design a
+global application architecture that makes the flow of information clear,
+and correspondingly makes the locking mechanisms much better (along with
+everything else.)
+</p><p>
+The <code>MultiLocker</code> sample code provided leans far to the efficiency side.
+The class itself allows multiple readers to acquire the lock, but does
+not allow these readers to make nested <code>ReadLock()</code> calls. The overhead for
+keeping state for each readers (storage space and stomping through that
+storage space every time a <code>ReadLock()</code> or
+<code>ReadUnlock()</code> call was made) was
+simply too great. Writers, on the other hand, have complete control over
+the lock, and may make <code>ReadLock()</code> or
+additional <code>WriteLock()</code> calls after
+the lock has been acquired. This allows a little bit of design
+flexibility so that functions that read information protected by the lock
+can be safely called by a writer without code duplication.
+</p><p>
+The class does have a debug mode where state information is kept about
+readers so you can be sure that you are not performing nested
+<code>ReadLock()</code>s. The class also has timing functions so that you can see how
+long each call takes in both DEBUG mode and, with slight modifications to
+the class, the benefits of the stack-based caching noted above. I have
+included some extensive timing information from my computers that you can
+look at, or you can run your own tests with the test app included. Note
+that the numbers listed are pretty close to the raw numbers of the
+locking overhead, as writers only increment a counter, and readers simply
+access that counter.
+</p><p>
+The sample code can be found at:
+</p><p>
+ftp://ftp.be.com/pub/samples/support_kit/MultiLock.zip
+</p><p>
+The class should be pretty efficient, and you are free to use it and make
+adjustments as necessary. My thanks go out to Pierre and George from the
+app_server team, for the original lock on which this is based, and for
+their assistance with (and insistence on) the efficiency concerns.
+</p><hr><h2 id="Gassee3-36">Is the A/V Space a Niche Market?</h2><p class="by">By Jean-Louis Gassée</p><p>
+And, if it is, are we wrong to focus on it? Can we pace off enough
+running room to launch the virtuous ascending spiral of developers
+begetting users begetting developers? Is the A/V space large enough to
+swing a cat and ignite a platform?
+</p><p>
+Perhaps there's another way to look at the platform question, one that's
+brought to mind by the latest turn of Apple's fortunes. Back in 1985,
+Apple had a bad episode: The founders were gone, the new Mac wasn't
+taking off and the establishment was dissing Apple as a toy company with
+a toy computer. The advice kept pouring in: reposition the company,
+refocus, go back to your roots, find a niche where you have a distinctive
+advantage. One seer wanted to position Apple as a supplier of
+Graphics-Based Business Systems, another wanted to make the company the
+Education Computer Company. Steve Jobs, before taking a twelve year
+sabbatical, convinced Apple to buy 20% of Adobe, and thus began the era
+of desktop publishing and the Gang of Four (Apple, Adobe, Aldus and
+Canon).
+</p><p>
+Apple focused on publishing, and is still focused on publishing (as
+evidenced by the other Steve—Ballmer—ardently promoting NT as *the*
+publishing platform). Does that make Apple a publishing niche player? Not
+really. iMac buyers are not snapping up the "beetle" Mac for publishing,
+they just want a nice general-purpose computer. Although Apple is still
+thrown into the publishing bin, the Mac has always strived to be an
+everyday personal computer, and the numbers show that this isn't mere
+delusion: For example, Macs outsell Photoshop ten to one. But let's
+assume that at the company's zenith, publishing made up as much as 25% of
+Apple sales. Even then, with higher margin CPUs, Apple couldn't live on
+publishing alone, hence the importance of a more consumer-oriented
+product such as the iMac and hence, not so incidentally, the importance
+of keeping Microsoft Office on the platform.
+</p><p>
+The question of the viability of an A/V strategy stems from us being
+thrown into the same sort of bin as our noble hardware predecessor. But
+at Be we have an entirely different business model. A hardware company
+such as Apple can't survive on a million units per year. Once upon a time
+it could, but those were the salad days of expensive computers and 66%
+gross margins. We, on the other hand, have a software-only business model
+and will do extremely well with less than a million units per year--and
+so will our developers. As a result, the virtuous spiral will ignite
+(grab a cat).
+</p><p>
+More important—and here we share Apple's "niche-yet-general" duality
+-- the question may be one that never needs to be answered: While BeOS
+shows its unique abilities in A/V, we're also starting to see
+applications for everyday personal computing. I'm writing this column on
+Gobe Productive and e-mailing it to the prose-thetic surgeon using
+Mail-It, both purchased using NetPositive and SoftwareValet.
+</p>

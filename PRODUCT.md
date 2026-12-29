@@ -46,7 +46,7 @@ An app has two texts, each written once and copied to the rest word for word:
 - **Say what someone gets, never how it works inside.** The copy is for a person at their desktop, as Apple's is: what they can do, and what it spares them. No filesystem, attributes, folders' paths, packages' insides, protocols or services; that an event is a file in `~/calendar` is for the README. A format is named only where someone has to know whether their file will open. Terminal is offered, never the first way.
 - A button and the part it leads to have one name, as *Get Sente*. Beside each system it says the oldest version the apps are for, before the processor.
 - **Say what Sente stands for, never defend it.** No answer to an objection nobody made, no comparison with other desktops or with Haiku's forks, and no start from what Haiku lacks.
-- *Principles* says how Sente decides: its opening is about Sente, and each principle is a plain statement about any app that stands on its own, from one app to all of them together. It names no app and no feature, and claims nothing the apps do not do. The four are of one length, so that they stand level. BeOS is not named on the site, as not everyone knows it.
+- *Principles* says how Sente decides: its opening is about Sente, and each principle is a plain statement about any app that stands on its own, from one app to all of them together. It names no app and no feature, and claims nothing the apps do not do. The four are of one length, so that they stand level. BeOS is not named on the site, as not everyone knows it, but in *Knowledge*.
 - **Explain the app, never sell it.** The paragraph says what the app is and what one does with it, in two or three sentences of everyday English, as to someone who asked. No praise, no promises, no instructions, no list of buttons and keys, and nothing the picture beside it already shows; Spotty's Alt+Space is the exception, as it is what Spotty is.
 - **No ready-made sentence shapes.** Never "You add a game, and it sets it up", an action and its reward; never "not this, but that"; no "but" that makes an excuse; no run of orders, as "Find…, browse…, install…". Each is what a model writes by default, and readers hear it.
 - **Where there is nothing to tell, nothing is told.** A picture that speaks for itself has no heading and no line: it goes in the carousel under the paragraph.
@@ -62,6 +62,16 @@ An app has two texts, each written once and copied to the rest word for word:
 - A text says only what the app's latest release does. It gives its limits: "where they are known", "for MP3 and FLAC files".
 - One word for one thing: app, not application or program, but where a program is what is meant, as in Boffin's messages; gamepad; mini-player; visualisations; software centre. British spelling: equaliser, licence.
 - Not used: "native" of a single app, as all are; "modern", "powerful", "seamless", "simple" of an app. Kino, "simple and lightweight", and Markdown, "small and simple", are the exceptions, by the owner's decision.
+
+## Knowledge and the blog
+
+Knowledge is what is true of BeOS, Haiku and Sente OS, kept right as it changes; a post is what we did or think on its day, dated, and left as it was. Both are on this site, at `/knowledge/` and `/blog/`, and not on subdomains of their own: one design, one finder, one deployment. The blog is not begun; it is linked to once it has a post.
+
+*Knowledge* holds documents that stay true and are kept up to date, by subject: BeOS and Haiku, and a system of Sente's own only once that is announced. It is for whoever makes apps for Haiku or wants to know why it is as it is, so it may be technical and may name BeOS, which the rest of the site does not.
+
+- Another's document keeps its wording, but for typing errors and long titles. What is out of date or contradicts itself has a note beside it, marked as Sente's.
+- It names its authors, links to its original and carries its licence. One whose licence does not allow it is linked to, never copied.
+- A picture shows real controls of Haiku's. An example of what not to do is a window of our own made for it, never someone's app.
 
 ## Operating Context
 

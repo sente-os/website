@@ -1,0 +1,1282 @@
+<h2 id="Engineering3-21">Be Engineering Insights: Windows 95 Experience on BeOS—Or How to Hack
+on BeOS</h2><p class="by">By Dmitriy Budko</p><p>
+I came to BeOS programming from the Byzantine world of Windows 95. I've
+spent numerous hours fitting together different pieces of old and new
+technologies: DOS drivers, 16- and 32-bit Windows
+DLLs,
+VxDs,
+WDM
+drivers, putting square pegs in round holes. Sometimes it was fun. But
+system and device driver programming on BeOS is so easy that sometimes I
+get bored, so I decided to use my BeOS experience and hack a
+non-conventional device driver. What does this driver do? It doubles
+graphics speed on your Pentium Pro or Pentium II!
+</p><p>
+How is this possible? Pentium Pro and Pentium II have internal registers
+to set up caching types for different regions of memory. Usually, frame
+buffer memory on a graphics board uses a default caching type which is
+uncacheable. So, for example, when the
+CPU
+copies a bitmap from
+RAM to
+the frame buffer, each 4 bytes of data require a separate transaction on
+the PCI bus. This is costly: actual data transfer gets only 20-40% of the
+bus time, and the PCI does unproductive things with the remaining time:
+</p><pre>
+arbitration
+address phase
+4 bytes transfer
+idle
+
+arbitration (many PCI clocks)
+address phase (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+idle
+</pre><p>
+Etc...
+</p><p>
+The Pentium Pro and Pentium II processors can accumulate written bytes in
+internal write buffers if the memory type for the written addresses is
+set up to Write Combining (WC) type. In this case the
+PCI transfers 32 bytes per transaction:
+</p><pre>
+arbitration
+address phase
+4 bytes transfer (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+4 bytes transfer (1 PCI clock)
+idle
+</pre><p>
+Much faster!
+</p><p>
+In general such functionality has to be a part of the OS kernel rather
+than driver-based. And in BeOS R4 it *will* be integrated into the
+kernel. Meanwhile, implementing it without BeOS support is a difficult
+hack (the politically correct name for an unconventional technique).
+</p><p>
+Here are the main problems with hacking this driver:
+</p><ul><li><p>
+The registers have to be synchronously set up on all CPUs in the
+system. All interrupts must be disabled. To do that you have to
+designate a thread per CPU, which the BeOS does
+not support (i.e., CPU affinity for threads).
+</p></li><li><p>
+Move operations to/from x86 control registers that control caching,
+paging, etc., are not supported by the Metrowerks inline assembler. In
+addition, code manually assembled in the data segment somehow has to
+get the correct (code segment not the data segment!) PR relocations.
+</p></li><li><p>
+Kernel threads do not have access to a user memory space.
+</p></li><li><p>
+General paranoia when you touch control and CPU model-specific
+registers. Do not change reserved bits!
+</p></li></ul><p>
+So—how to resolve these challenges?
+</p><ul><li><p>
+Spawn a real-time priority kernel thread per CPU, then block and
+simultaneously release them. Use spinlocks to synchronize threads with
+interrupts disabled.
+</p></li><li><p>
+Use opcodes from x86 databooks. First load the address of the
+assembled code into a pointer, then use this pointer to call the code.
+This way the linker will generate correct
+PE relocations.
+</p></li><li><p>
+Use global to the driver data.
+</p></li><li><p>
+Be careful.
+</p></li></ul><p>
+Here is the heavily commented source code for this driver and the
+application to talk to it. All the more or less obscure elements are
+explained. The code lacks full error checking and recovery and has one
+gross violation of safe driver conduct (see if you can spot it).
+Nevertheless, it's pretty safe for the current Intel PCs and the BeOS
+Release 3.
+</p><p>
+For additional reference, see the "Intel Architecture Software
+Developer's Manual, Volume 3: System Programming Guide," Chapter 9.11 for
+details on Memory Type Range Registers:
+<a href="http://www.intel.com/design/pentiumii/manuals/243192.htm">http://www.intel.com/design/pentiumii/manuals/243192.htm</a>
+</p><pre class="c">
+/********** mtrr_drv.h ****************/
+#ifndef MTRR_DRV_H
+#define MTRR_DRV_H
+
+#include &lt;Drivers.h&gt;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum
+{
+  UC_MEM = 0,  /* uncacheable    */
+  WC_MEM = 1, /* write combining  */
+  WT_MEM = 4,  /* write-through  */
+  WP_MEM = 5, /* write-protected  */
+  WB_MEM = 6  /* writeback    */
+} MEM_TYPE;
+
+typedef enum
+{
+  RANGE_CLEAR,
+  RANGE_SET
+} RANGE_ACTION;
+
+typedef struct
+{
+  RANGE_ACTION  action;  /* clear/set */
+  uint64    base;
+  uint64    len;
+  MEM_TYPE  mem_type;
+} mtrr_drv_command_t;
+/* len has to be a power of 2 and base has to be aligned
+ on at least len boundary. The minimum len is 4 KByte. */
+
+enum
+{
+  MTTR_DRV_COMMAND = B_DEVICE_OP_CODES_END + 1
+};
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+
+
+/*********** mtrr_drv.c *****************/
+
+#include &lt;KernelExport.h&gt;
+#include &lt;Drivers.h&gt;
+#include &lt;Errors.h&gt;
+
+#include &lt;OS.h&gt;
+#include &lt;perfmon_kernel.h&gt;
+
+#include "mtrr_drv.h"
+
+
+int    n_cpus;
+sem_id  mtrr_drv_lock_sem;
+sem_id  main_sem;  /* acquired by the main thread,
+                      released by the work threads */
+sem_id  work_sem;  /* acquired by the work threads,
+                      released by the main thread */
+volatile long  work_begin_spinlock = 0,
+               work_end_spinlock = 0;
+/* for work threads synchronization with disabled interrupts */
+volatile long  n_errors;  /* to count work threads errors */
+
+mtrr_drv_command_t  kernel_mtrr_command;
+
+int32 work_thread(void* mtrr_command);
+
+static status_t
+  set_memory_type(mtrr_drv_command_t* mtrr_command);
+static status_t
+  set_memory_range_type(constmtrr_drv_command_t* mtrr_command);
+
+static status_t
+  set_mtrr(int64 base, uint64 len, MEM_TYPE mem_type,
+           uint64 mtrr0, int num_mtrrs);
+static status_t
+  clear_mtrr(int64 base, uint64 mtrr0, int num_mtrrs);
+
+static status_t
+lock_mtrr_drv(void)
+{
+  return acquire_sem(mtrr_drv_lock_sem);
+}
+
+static status_t
+unlock_mtrr_drv(void)
+{
+  return release_sem(mtrr_drv_lock_sem);
+}
+
+
+/*
+Only Pentium Pro and Pentium II have memory range type
+registers. Tell the kernel to load the driver only on a
+system with the right CPU. The driver is very conservative
+and does not do anything remotely dangerous, like read CPU
+model-specific registers in init_hardware(). A user has to
+explicitly load/open/read/ioctl this driver to touch the
+hardware.
+*/
+
+status_t
+init_hardware (void)
+{
+  system_info  sys_info;
+
+  get_system_info(&amp;sys_info);
+  switch (sys_info.cpu_type)
+  {
+  case B_CPU_INTEL_PENTIUM_PRO:
+  case B_CPU_INTEL_PENTIUM_II_MODEL_3:
+  case B_CPU_INTEL_PENTIUM_II_MODEL_5:
+    return B_OK;
+
+  default:
+    return B_ERROR;
+  }
+}
+
+
+status_t
+init_driver (void)
+{
+  if((mtrr_drv_lock_sem =
+      create_sem(1, "mtrr_drv_lock")) &lt; B_OK)
+    return B_ERROR;
+
+  return B_OK;
+}
+
+void
+uninit_driver (void)
+{
+  delete_sem(mtrr_drv_lock_sem);
+}
+
+static status_t
+mtrr_drv_open (const char *name, uint32 flags, void** cookie)
+{
+  return B_OK;
+}
+
+static status_t
+mtrr_drv_read (void* cookie, off_t position, void *buf,
+               size_t* num_bytes)
+{
+  *num_bytes = 0;     /* tell caller nothing was read */
+  return B_IO_ERROR;
+}
+
+static status_t
+mtrr_drv_write (void* cookie, off_t position,
+                const void* buffer, size_t* num_bytes)
+{
+  *num_bytes = 0;     /* tell caller nothing was written */
+  return B_IO_ERROR;
+}
+
+static status_t
+mtrr_drv_control (void* cookie, uint32 ioctl, void* arg,
+                  size_t len)
+{
+  status_t  res;
+
+  lock_mtrr_drv();
+  switch(ioctl)
+  {
+  case MTTR_DRV_COMMAND:
+    res = set_memory_type((mtrr_drv_command_t*) arg);
+    break;
+
+  default:
+    res= B_BAD_VALUE;
+  }
+  unlock_mtrr_drv();
+  return res;
+}
+
+static status_t
+mtrr_drv_close (void* cookie)
+{
+  return B_OK;
+}
+
+static status_t
+mtrr_drv_free (void* cookie)
+{
+  return B_OK;
+}
+
+static const char *mtrr_drv_name[] = {
+  "cpu/mtrr",
+  NULL
+};
+
+device_hooks mtrr_drv_hooks = {
+  mtrr_drv_open,
+  mtrr_drv_close,
+  mtrr_drv_free,
+  mtrr_drv_control,
+  mtrr_drv_read,
+  mtrr_drv_write
+};
+
+const char**
+publish_devices()
+{
+  return mtrr_drv_name;
+}
+
+device_hooks*
+find_device(const char* name)
+{
+  return &amp;mtrr_drv_hooks;
+}
+
+/* Access to x86 control registers */
+
+/*
+Metrowerks inline assembler does not support
+move to/from x86 registers so assemble them manually.
+*/
+uint8 mov_cr0_eax__ret[] =
+{
+   0x0F, 0x22, 0xC0,  /* mov cr0, eax  */
+   0xC3               /* ret      */
+};
+
+uint8 mov_cr3_eax__ret[] =
+{
+   0x0F, 0x22, 0xD8,  /* mov cr3, eax  */
+   0xC3               /* ret      */
+};
+
+uint8 mov_eax_cr0__ret[] =
+{
+   0x0F, 0x20, 0xC0,  /* mov eax, cr0  */
+   0xC3               /* ret      */
+};
+
+uint8 mov_eax_cr3__ret[] =
+{
+   0x0F, 0x20, 0xD8,  /* mov eax, cr3  */
+   0xC3               /* ret      */
+};
+
+static void
+set_cr0(uint32 val)
+{
+  /*
+  Generate the correct relocation record for code in
+  the data segment. Simple "call mov_cr0_eax__ret" will
+  be patched as if mov_cr0_eax__ret were in the code
+  segment.
+  */
+  void* f_ptr = mov_cr0_eax__ret;
+
+  asm
+  {
+    mov eax, val
+    call f_ptr
+  }
+}
+
+static uint32
+get_cr0(void)
+{
+  void*  f_ptr = mov_eax_cr0__ret;
+  uint32  res = 0;
+
+  asm
+  {
+    call f_ptr
+    mov  res, eax  /* play it safe */
+  }
+  return res;
+}
+
+static void
+set_cr3(uint32 val)
+{
+  void* f_ptr = mov_cr0_eax__ret;
+
+  asm
+  {
+    mov eax, val
+    call f_ptr
+  }
+}
+
+static uint32
+get_cr3(void)
+{
+  void*  f_ptr = mov_eax_cr0__ret;
+  uint32  res = 0;
+
+  asm
+  {
+    call f_ptr
+    mov  res, eax
+  }
+  return res;
+}
+
+static uint32
+get_cpu_features(void)
+{
+  uint32  res = 0;
+
+  asm
+  {
+    pusha
+    mov eax, 1
+    cpuid
+    mov res, edx
+    popa
+  }
+  return res;
+}
+
+/* roundup the arg to the nearest 2 to the nth power */
+static uint64
+roundup(uint64 val)
+{
+  int i;
+  uint64  roundup_val;
+  uint64  tmp_val;
+
+  for(i=0, tmp_val = val - 1; tmp_val != 0; tmp_val &gt;&gt;= 1, i++)
+
+    ;
+  roundup_val = 1 &lt;&lt; i;
+
+  return roundup_val;
+}
+
+static bool
+is_aligned(uint64 addr, uint64 alignment)
+{
+  do
+  {
+    alignment &gt;&gt;= 1;
+    if(addr &amp; alignment)
+      return FALSE;
+  }
+  while(alignment != 0);
+
+  return TRUE;
+}
+
+static status_t
+set_memory_type(mtrr_drv_command_t* mtrr_command)
+{
+  system_info      sys_info;
+  physical_entry   phys_mem_start;
+  int              i;
+
+  /* dprintf("%d %d %Lx %Lx\n", mtrr_command-&gt;action,
+     mtrr_command-&gt;mem_type,
+     mtrr_command-&gt;base, mtrr_command-&gt;len); */
+
+  /* do arguments checking and conditioning  */
+  /* allow only supported memory types       */
+  switch(mtrr_command-&gt;mem_type)
+  {
+    case UC_MEM :  /* uncachable       */
+    case WC_MEM :  /* write combining  */
+    case WT_MEM :  /* write-through    */
+    case WP_MEM :  /* write-protected  */
+    case WB_MEM :  /* writeback        */
+      break;
+
+    default:
+      return B_BAD_VALUE;
+  }
+
+  /*
+  len has to be a power of 2 and base has to be aligned
+  on at least len boundary. The minimum len is 4 KByte.
+  */
+  if(mtrr_command-&gt;action == RANGE_SET)
+  {
+    mtrr_command-&gt;len = roundup(mtrr_command-&gt;len);
+    if(mtrr_command-&gt;len &lt; 4096)
+      return B_BAD_VALUE;
+  }
+
+  /*
+   The driver gets virtual base address but mtrrs need
+   physical address. Convert virtual to physical. In error
+   case assume that physical address was passed.
+  */
+  get_memory_map((const void*)mtrr_command-&gt;base, 4096,
+                 &amp;phys_mem_start, 1);
+  if(phys_mem_start.size &gt;= 4096)
+    /* this virtual address is mapped */
+    mtrr_command-&gt;base = (uint64)phys_mem_start.address;
+
+  if(mtrr_command-&gt;action == RANGE_SET)
+  {
+    if(!is_aligned(mtrr_command-&gt;base, mtrr_command-&gt;len))
+      return B_BAD_VALUE;
+  }
+
+  get_system_info(&amp;sys_info);
+  n_cpus = sys_info.cpu_count;
+
+  /* create a semaphore for the main thread to wait for
+     all work threads to start/finish */
+  main_sem = create_sem(0, "mtrr_drv_main");
+
+  /* create a semaphore for work threads to wait to start
+     simultaneously */
+  work_sem = create_sem(0, "mtrr_drv_work");
+
+  /*
+   copy data from the user space to the kernel space: kernel
+   threads do not have access to the user space.
+  */
+  memcpy(&amp;kernel_mtrr_command, mtrr_command,
+         sizeof(kernel_mtrr_command));
+
+  /* spawn a kernel thread for each cpu in the system */
+  for(i=0; i&lt; n_cpus; i++)
+  {
+    char thread_name[] = "mtrr_x";
+
+    thread_name[5]=i+'0';
+    resume_thread(spawn_kernel_thread(work_thread,
+      thread_name, B_REAL_TIME_PRIORITY,
+      (void*)&amp;kernel_mtrr_command));
+  }
+
+  /* reset the work threads error counter */
+  n_errors = 0;
+
+  /* wait for all work threads to start */
+  acquire_sem_etc(main_sem, n_cpus, 0, 0);
+
+  /* release all work threads together. Big Bang!*/
+  release_sem_etc(work_sem, n_cpus, 0);
+  /* All work threads are running on all CPUs in the system */
+
+  /* wait until all work threads have done the job */
+  acquire_sem_etc(main_sem, n_cpus, 0, 0);
+
+  /* give some time to work threads to die */
+  snooze(10*1000);
+
+  dprintf("n_errors = %d\n", n_errors);
+  /* Done! */
+
+  /* do not leak semaphores */
+  delete_sem(work_sem);
+  delete_sem(main_sem);
+
+  return (n_errors == 0) ? B_OK : B_ERROR;
+}
+
+
+int32
+work_thread(void* arg)
+{
+  cpu_status  ps;
+  int32       res;
+  constmtrr_drv_command_t* mtrr_command =
+    (constmtrr_drv_command_t*) arg;
+
+  /* tell the main thread that this thread started */
+  release_sem(main_sem);
+
+  /* wait the beginning of the Big Bang */
+  acquire_sem(work_sem);
+
+  /* Each work thread is running on its own CPU. Disable
+     scheduling and thus lock work threads on CPUs */
+  ps = disable_interrupts();
+  /*
+   Yes! This thread owns the current CPU until
+   restore_interrupts() or any scheduling calls
+   (acquire/release_sem(), etc.). Start multiple-processor
+   MTTR change protocol. See Intel Architecture Software
+   Developer's Manual, Volume 3: System Programming Guide,
+   chapter 9.11.8 for details.
+   http://www.intel.com/design/pentiumii/manuals/243192.htm
+  */
+
+  /*
+  Busy wait for other CPUs/work threads to reach this point.
+  A thread can not call acquire_sem() or any potentially blocking calls
+  if interrupts are disabled.
+  */
+
+  /* tell other work threads: "I am here." */
+  atomic_add(&amp;work_begin_spinlock, 1);
+
+  /* Busy wait. work_spinlock is volatile so the compiler
+     will not optimize out this loop */
+  while(work_begin_spinlock != n_cpus)
+    ;
+
+  /* Do the real work */
+  res = set_memory_range_type(mtrr_command);
+
+  /* tell other work threads: "I am here." */
+  atomic_add(&amp;work_end_spinlock, 1);
+  /* Busy wait. */
+  while(work_end_spinlock != n_cpus)
+    ;
+
+  /* return to the normal mode */
+  restore_interrupts(ps);
+
+  /* update error counter */
+  if(res != B_OK)
+    atomic_add(&amp;n_errors, 1);
+
+  /* Tell the main tread: "I am done!" */
+  release_sem(main_sem);
+
+  return res;
+}
+
+
+
+/* ----------
+  set_mtrrs - scans the variable MTRRs to find already
+  programmed MTRR. If such MTTRs is not found, find the
+  first unused and program it to use mem_type for memory
+  with starting address base and length len. len has to be
+  a power of 2 and base has to be aligned on at least len
+  boundary. The minimum len is 4 KByte.
+
+  Returns B_OK if the MTRR is set or already has been set.
+  Returns B_ERROR if all MTRRs are in use
+----- */
+
+static status_t
+set_mtrr(int64 base, uint64 len, MEM_TYPE mem_type,
+         uint64 mtrr0, int num_mtrrs)
+{
+  uint64 mask;
+  uint64 mtrr;
+
+  mask = len - 1;
+  mask = ~mask;
+  mask &amp;= 0x0000000FFFFFF000ULL;
+  mask |= (1 &lt;&lt; 11); /* set enable bit */
+
+  base = (base &amp; 0xFFFFFF000ULL) | mem_type;
+
+  for(mtrr = mtrr0; mtrr &lt; mtrr0 + num_mtrrs*2; mtrr += 2)
+  {
+    if(read_msr(mtrr) == base)
+    {
+      if(read_msr(mtrr + 1) == mask)
+        /* BIOS already has set this memory range
+           with our type */
+      {
+        return B_OK;
+      }
+      else  /* BIOS setup is broken, reprogram this register */
+      {
+        write_msr(mtrr,  base);
+        write_msr(mtrr+1, mask);
+        return B_OK;
+      }
+    }
+  }
+
+  /* find an unused MTRR */
+  for(mtrr = mtrr0; mtrr &lt; mtrr0 + num_mtrrs*2; mtrr += 2)
+  {
+    if(!(read_msr(mtrr+1) &amp; (1 &lt;&lt; 11) ))
+      /* the register is disabled, we can use it! */
+      break;
+  }
+  if(mtrr == (mtrr0 + num_mtrrs*2))
+    /* all regs are in use, we can't do anything */
+    return B_ERROR;
+
+  write_msr(mtrr,  base);
+  write_msr(mtrr+1, mask);
+  return B_OK;
+}
+
+static status_t
+clear_mtrr(int64 base, uint64 mtrr0, int num_mtrrs)
+{
+  uint64 mtrr;
+
+  base = base &amp; 0xFFFFFF000ULL;
+
+  for(mtrr = mtrr0; mtrr &lt; mtrr0 + num_mtrrs*2; mtrr += 2)
+  {
+    if((read_msr(mtrr) &amp; 0xFFFFFF000ULL ) == base)
+    {
+      write_msr(mtrr+1, 0); /* clear enable bir */
+      write_msr(mtrr,  0); /* clear base reg, just for
+                              completeness */
+      return B_OK;
+    }
+  }
+
+  /* Generally it is not an error: such range does not exist
+     so it is "disabled" */
+  return B_ERROR;
+}
+
+static status_t
+set_memory_range_type(constmtrr_drv_command_t* mtrr_command)
+{
+  uint32  cr0, cr0_old;
+  uint64  default_mtrr_type, mtrr_cap;
+  bool    wc_supported;
+  int     num_mtrrs;
+  status_t  res;
+  int     i;
+
+
+  if(!(get_cpu_features() &amp; (1 &lt;&lt; 12) ) )
+    /* MTRRs are not supported */
+    return B_ERROR;
+
+  /* Does the CPU support write combining memory ? */
+  mtrr_cap = read_msr(0xFE);
+  wc_supported = ((mtrr_cap &amp; (1 &lt;&lt; 10)) != 0 );
+
+  if((!wc_supported) &amp;&amp;
+     (mtrr_command-&gt;mem_type == WC_MEM) &amp;&amp;
+     (mtrr_command-&gt;action == RANGE_SET))
+    return B_ERROR;
+
+  /* How many mtrrs does the CPU have? */
+  num_mtrrs = mtrr_cap &amp; 0xFF;
+
+  /* Get the default memory type and enable flags for fixed
+     and variable range mtrrs */
+  default_mtrr_type = read_msr(0x2FF);
+
+  /* enter no-fill cache mode */
+  cr0 = cr0_old = get_cr0();
+  cr0 |=   (1 &lt;&lt; 30);
+  cr0 &amp;= ~(1 &lt;&lt; 29);
+  set_cr0(cr0);
+
+  asm { wbinvd }  /* flush and invalidate cache */
+  set_cr3(get_cr3()); /* flush TLBs */
+
+  write_msr(0x2FF, 0); /* disable all MTRRs */
+  /* do actual mttr change */
+  switch(mtrr_command-&gt;action)
+  {
+  case RANGE_SET:
+    res = set_mtrr(mtrr_command-&gt;base, mtrr_command-&gt;len,
+                   mtrr_command-&gt;mem_type, 0x200, num_mtrrs);
+    break;
+
+  case RANGE_CLEAR:
+    clear_mtrr(mtrr_command-&gt;base, 0x200, num_mtrrs);
+    res = B_OK;
+    break;
+  }
+
+  write_msr(0x2FF, default_mtrr_type | (1 &lt;&lt; 11) );
+    /* enable variable-range MTRRs*/
+  asm { wbinvd }  /* flush and invalidate cache */
+  set_cr3(get_cr3()); /* flush TLBs */
+  set_cr0(cr0_old);  /* restore caching */
+
+  return res;
+}
+
+/******** fastvid.c **********/
+#include &lt;OS.h&gt;
+#include &lt;PCI.h&gt;
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdio.h&gt;
+
+#include &lt;unistd.h&gt; /* ioctl() */
+#include &lt;fcntl.h&gt; /* open()/close() */
+#include &lt;errno.h&gt;
+#include &lt;string.h&gt; /* strerror() */
+
+#include "mtrr_drv.h"
+
+void print_usage(void)
+{
+  printf("fastvid enables/disables write combining
+    for a graphic frame buffer.\n");
+  printf("Usage:\n");
+  printf("  fastvid set|clear\n");
+  printf("  fastvid set mem_base mem_len mem_type\n");
+  printf("  fastvid clear mem_base\n");
+  exit(0);
+}
+
+void
+find_frame_buffer(mtrr_drv_command_t* info)
+{
+  int       i;
+  pci_info  h;
+  long      n;
+
+  for (n=0; get_nth_pci_info(n, &amp;h) == B_OK; n++)
+  {
+
+    if (h.class_base != PCI_display &amp;&amp;
+      !(h.class_base == PCI_early &amp;&amp;
+        h.class_sub  == PCI_early_vga) )
+        continue;
+
+    for (i = 0; i &lt; 6; i++)
+    {
+      if (h.u.h0.base_register_flags [i] &amp; PCI_address_space)
+        continue;
+
+      if (h.u.h0.base_register_sizes[i] &lt; (1024*1024) )
+        continue;
+
+      info-&gt;len = h.u.h0.base_register_sizes[i];
+      info-&gt;base = h.u.h0.base_registers[i];
+
+      if(info-&gt;len &gt; 8*1024*1024) /* limit the size of the
+                                     guessed frame buffer */
+         info-&gt;len = 8*1024*1024;
+      return; /* B_OK; */
+    }
+  }
+  printf("Can not find frame buffer\n");
+  exit(2);
+  /* info-&gt;len = info-&gt;base = 0; */
+  /*return B_ERROR;*/
+}
+
+int main(int argc, char* argv[])
+{
+  mtrr_drv_command_t  command;
+  int        fd;
+  status_t   ret;
+
+  if(argc&lt;2)
+    print_usage();
+
+  if(strcmp(argv[1], "set") == 0)
+  {
+    command.action = RANGE_SET;
+
+    switch(argc)
+    {
+    case 2:
+      find_frame_buffer(&amp;command);
+      command.mem_type = WC_MEM;
+      break;
+
+    case 5:
+      command.base = strtoull(argv[2], NULL, 0);
+      command.len = strtoull(argv[3], NULL, 0);
+      command.mem_type = (MEM_TYPE)strtoul(argv[4], NULL, 0);
+      break;
+
+    default:
+      print_usage();
+    }
+  }
+  else if(strcmp(argv[1], "clear") == 0)
+  {
+    command.action = RANGE_CLEAR;
+
+    switch(argc)
+    {
+    case 2:
+      command.action = RANGE_CLEAR;
+      find_frame_buffer(&amp;command);
+      break;
+
+    case 3:
+      command.base = strtoull(argv[2], NULL, 0);
+      break;
+
+    default:
+      print_usage();
+    }
+  }
+  else
+  {
+    print_usage();
+  }
+  /* printf("%d %d %Lx %Lx\n", command.action, command.mem_type,
+       command.base, command.len); */
+
+  errno = 0;
+  fd = open( "/dev/cpu/mtrr", O_RDWR);
+  if(fd == -1)
+  {
+    printf("Can't open /dev/cpu/mtrr, errno=%d (%s)\n",
+           errno, strerror(errno));
+    exit(1);
+  }
+
+  ret = ioctl(fd, MTTR_DRV_COMMAND, &amp;command,
+              sizeof(command));
+  if(ret == B_OK)
+  {
+    printf("Success!\n");
+  }
+  else
+  {
+    printf("Error: ioctl returned 0x%x, errno=%d (%s)\n",
+           ret, errno, strerror(errno));
+    exit(1);
+  }
+
+  return 0;
+}
+</pre><p>
+Good parameters for the fastvid app:
+</p><p>
+fastvid set (enable write-combining for the frame buffer) fastvid clear
+(disable write-combining for the frame buffer) fastvid set 0 RAM_size 0
+(disable caching for the whole RAM)
+</p><p>
+The results: On my dual Pentium II 300 MHz 440FX system with PCI Matrox
+Millenium 1, Life demo without write-combining gets 23 megacells/second,
+with write-combining 44 megacells/second. Life is a good app to
+demonstrate the effects of this driver, because it is both
+CPU and PCI
+bandwidth-limited. The results for your favorite app may vary.
+</p><hr><h2 id="Support3-21">Why Are There User Docs?</h2><p class="by">By Linda Ackerman</p><p>
+I'm glad you asked. Since informal surveys indicate that *maybe* only one
+out of four or five people ever looks at a user guide, and most of them
+do it for the satisfaction of finding typos, why have user docs?
+</p><p>
+In the case of the BeOS, there are user docs in anticipation of the day
+when there will be non-geek users. Geeks are assumed to know all there is
+to know about a user interface, and not to care anyway since anyone who
+doesn't work from the command line probably shares a place in the food
+chain next to krill.
+</p><p>
+Non-geeks, on the other hand, may welcome step-by-step explanations of
+how to configure network preferences—never a particularly intuitive
+process. Or how to make a prehistoric one-button mouse behave like a
+three-button mouse, and why you'd want to do that. And what is this thing
+called Tracker, and how does it work?
+</p><p>
+If you're coming to the BeOS from Mac or Windows, some operations,
+features, and settings will be familiar, but others will not. The Desktop
+has a certain quaint inevitability about it, which is either comforting
+or boring, depending on your point of view. The undeniable advantage,
+though, is that you don't need a map and compass (or even a user guide)
+to figure it out. You can jump right in, start opening windows, moving
+them around, and doing things in them.
+</p><p>
+But—what if you want to learn about some of the refinements—like
+how to navigate between windows from the window itself? What you need to
+know is in the BeOS User's Guide, in "Navigating in Tracker Windows
+http://www.be.com/documentation/user_docs/01_beos_basics.html
+</p><p>
+This section explains the hierarchical organization of folders and how to
+move between them, opening or closing parent or child folders as you go.
+I also like this feature because it shows me at a glance where a folder
+lives, without the extra MacStep of doing a Find.
+</p><p>
+Another feature the BeOS User's Guide can tell you a thing or two about
+is the Workspaces app. Here's what Scott Patterson, BeOS Demo God, says
+about Workspaces: "I can organize my work into different workspaces, with
+productivity applications in one (e-mail, telnet, web browser),
+specialized apps in another (video/audio editing, page layout), and
+alternative environments in a third (the awesome SheepShaver Macintosh
+environment, for example). I can also preview graphics more easily than
+on any other platform in the world. I can edit a graphic image in
+millions of colors and just by dragging it across to an 8-bit workspace,
+I know what it's going to look like across the Internet on a machine that
+only supports 256 colors."
+</p><p>
+Want to know more about setting up Workspaces? RTFM:
+</p><p>
+http://www.be.com/documentation/user_docs/05_beos_customize.html
+</p><p>
+and
+</p><p>
+http://www.be.com/documentation/user_docs/05_beos_customize.html
+</p><p>
+And then there are Replicants—a nifty concept in search of a raison
+d'etre. The BeOS User's Guide tells you what Replicants are and how to
+create them
+</p><p>
+http://www.be.com/documentation/user_docs/01_beos_basics.html
+</p><p>
+Even more important, once you have a clock or NetPositive Replicant
+sitting on your desktop, how do you get rid of it? The same section that
+tells you how to create a Replicant tells you how to delete it.
+</p><p>
+User guides are often frustrating because they don't tell you what you
+need to know. (Software is often frustrating because it doesn't let you
+do what you want, or makes you go around the block three times first --
+but that's another story.) We don't want to add to the global computer
+user frustration quotient by overlooking information you need to run the
+BeOS at a gallop, or by including it but in a form that's too opaque to
+understand.
+</p><p>
+If you read the BeOS User's Guide, and it lets you down, share your pain.
+We can always try to make it better the next time around:
+mailto:linda@be.com.
+</p><hr><h2 id="DevWorkshop3-21">Developers' Workshop: Welcome to the Cow...Debugging Device Drivers</h2><p class="by">By Victor Tsou</p><p>
+On my way home last night, a figure stepped out of the shadows and
+rhythmically rapped into my ear:
+</p><p>
+Question: Why is it that every time my device driver runs, my system
+hangs? Fuuuunnnk daaaat!
+</p><p>
+Development behind the 2 GB iron curtain is often difficult, so the
+kernel provides several functions to help you track down bugs in your
+device driver or kernel add-on. You can follow along at home in the
+"Exported Kernel Functions" section of the "Device Drivers" chapter in
+the online Be Book.
+</p><p>
+The most primitive debugging function is <code>dprintf()</code>, which squirts
+formatted text through the serial port, much like the <code>SERIAL_PRINT()</code>
+macro of Support Kit fame. Unlike <code>SERIAL_PRINT()</code>,
+<code>dprintf()</code> is accessible
+from kernel space. As always, serial communication occurs through
+<code>/dev/serial1</code> on x86,
+<code>/dev/serial4</code> on the BeBox, and
+<code>/dev/modem</code> on the Mac
+with data parameters <code>19200 N81</code>.
+</p><p>
+No doubt you've been meaning to dust off your VT52 anyway.
+</p><p>
+If nothing comes out of the serial port, serial output is probably
+disabled. There are a few ways of turning it on, including:
+</p><ul><li><p>
+Holding down the delete key on Macs or the F1 key on x86 or BeBox
+machines during bootup.
+</p></li><li><p>
+Calling <code>set_dprintf_enabled(true)</code>, as detailed in the Be Book.
+</p></li></ul><p>
+Once you've established a serial debugging connection, you may find
+yourself a frequent guest of the kernel debugger. The kernel debugger is
+typically triggered by an exception in kernel space. You can also
+programmatically enter it with <code>kernel_debugger()</code>.
+</p><p>
+The kernel debugger, for the most part, presents a read-only snapshot of
+the universe. This tool possesses limited poking abilities, but there is
+currently no way of modifying register values and breakpoints short of
+wading through stack frames and writing over code. Typing "help" will
+give you a list of the debugger's capabilities. Don't bother to
+RTFM;
+that's all the M that's available for now (this will be rectified in the
+future).
+</p><p>
+The debugger understands symbols found in <code>xMAP</code> files, which is helpful in
+deciphering stack traces. Every aspiring kernel driver writer should copy
+the kernel's <code>xMAP</code> from the installation CD to
+<code>/system</code>. The kernel can be
+instructed to load your driver's symbols with <code>load_driver_symbols()</code>. This
+function searches for a specific <code>xMAP</code> in the
+<code>drivers</code>,
+<code>file_systems</code>,
+<code>pnp</code>,
+and <code>cam</code> subdirectories of the kernel add-ons directories.
+</p><p>
+In large functions, it's often difficult to identify the precise source
+line triggering the exception. Fortunately, the  -g 
+and   -machinecodelist 
+<code>mwcc</code> options working in tandem can provide you with an enlightening
+interleaved assembly and source view of your code. Its contents will let
+you locate the crash in no time at all.
+</p><p>
+Look for kernel debugger improvements in R4, including breakpoints,
+tracing, and improved register shadowing (how many times have you wanted
+to do 'dis eip' or 'esp += 8'?). These commands and more will help ease
+the burden of locating bugs and can be used to avert impending crashes
+through judicious stack and pc manipulation.
+</p><p>
+In fine Hiroshi fashion, here are three insightful yet unrelated
+techniques for faster driver development:
+</p><ul><li><p>
+<code>ASSERT()</code>
+</p><p>
+Although there is no predefined <code>ASSERT()</code> macro for kernel drivers,
+there's nothing to prevent you from selfishly cobbling one together for
+your personal use:
+</p><p>
+<code>assert.h</code>:
+</p><pre class="c">
+#ifndef DEBUG
+#define ASSERT(c) 0
+#else
+int _assert_(char *,int,char *);
+#define ASSERT(c) (!(c) ? _assert_(__FILE__,__LINE__,#c) : 0)
+#endif
+</pre><p>
+<code>assert.c</code>:
+</p><pre class="c">
+#ifdef DEBUG
+
+int _assert_(char *a, int b, char *c)
+{
+    dprintf("tripped assertion in %s/%d (%s)\n", a, b, c);
+    kernel_debugger("tripped assertion");
+    return 0;
+}
+
+#endif
+</pre></li><li><p>
+<code>ioctl()</code>
+</p><p>
+If the driver/add-on protocol includes an <code>ioctl()</code> facility, use it as a
+runtime debugging aid. For example, ioctls may be defined to print out
+important data structures or verify data integrity. Here's a short
+program you can modify to issue human-readable <code>ioctl()</code> commands to your
+driver.
+</p><pre class="c">
+#include &lt;fcntl.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+
+struct cmds {
+    char *string;
+    int code;
+} commands[] = {
+  /* replace with your ioctls */
+    { "dumpinfo", 10000 },
+    { "verifyintegrity", 10001 },
+    { "simulateerror", 10002 },
+    { "reset", 10003 },
+    { NULL, 0 }
+};
+
+static void print_help()
+{
+    int i;
+    printf("usage: ioctl command files...\n");
+    printf("commands: %s", commands[0]);
+    for (i=1;commands[i].string != NULL;i++)
+        printf(", %s", commands[i]);
+    printf("\n");
+    exit(-1);
+}
+
+int main(int argc, char **argv)
+{
+    int fd, i, code;
+
+    if (argc &lt; 3) print_help();
+
+    for (i=0;commands[i].string;i++) {
+        if (!strcasecmp(commands[i].string, argv[1])) {
+            code = commands[i].code;
+            break;
+        }
+    }
+
+    if (commands[i].string == NULL) {
+        for (i=0;argv[1][i];i++)
+            if ((argv[1][i] &lt; '0') || (argv[1][i] &gt; '9'))
+                break;
+        if (argv[1][i])
+            print_help();
+        code = atoi(argv[1]);
+    }
+
+    for (i=2;i&lt;argc;i++) {
+        if ((fd = open(argv[i], O_RWMASK)) &lt; 0) {
+            printf("error opening %s (%s)\n", argv[i],
+                   strerror(fd));
+            continue;
+        }
+        ioctl(fd, code);
+        close(fd);
+    }
+
+    return 0;
+}
+</pre></li><li><p>
+<code>add_debugger_command()</code>
+</p><p>
+<code>ioctl()</code> is nice and all, but you'll soon lust for some of that
+post-mortem loving. Fortunately, the kernel debugger allows you to hook
+in new commands with <code>add_debugger_command()</code>. This function registers a
+callback with the kernel debugger that is called with <code>main()</code>-style
+argc/argv arguments.
+</p><p>
+When writing a kernel debugger command, remember that it may be called
+while the kernel is in an unpredictable state. This means <code>malloc()</code> and
+friends are off limits, as they may induce swapping. <code>dprintf()</code> is also
+a no-no; use the stripped down equivalent <code>kprintf()</code> instead.
+</p><p>
+Since added kernel debugger commands normally lie in the driver's
+memory space, the kernel debugger runs into problems involving
+accessing unallocated memory when the driver is unloaded. Drivers
+should therefore remove added commands with remove_debugger_command()
+(new for R3.1) when they are unloaded.
+</p><p>
+Want code?
+</p><pre class="c">
+int do_echo(int argc, char **argv)
+{
+  int i;
+  if (argc == 1) {
+    kprintf("echo &lt;args&gt; - prints arguments\n");
+    return 0;
+  }
+  for (i=1;i&lt;argc;i++)
+    kprintf("%s\n", argv[i]);
+  return 0;
+}
+
+status_t init_driver()
+{
+  add_debugger_command("echo", do_echo,
+    "echo &lt;args&gt; - prints arguments);
+  ...
+}
+
+status_t uninit_driver()
+{
+  remove_debugger_command("echo", do_echo);
+  ...
+}
+</pre></li></ul><hr><h2 id="Gassee3-21">I Have An Idea for a PC Expo Demo...</h2><p class="by">By Jean-Louis Gassée</p><p>
+It may not be as good an idea as showing off the most succulent
+applications BeOS developers are feverishly debugging, or writing, or
+thinking of. Or haven't thought of yet but will think of, write, debug,
+and demo by the time the show opens three weeks from now. But it's an
+idea nonetheless: an online guided tour of the Be community. If we get
+a good net connection, it might even be feasible. Let us pray to the
+gods of Unions and New York City Prices.
+</p><p>
+Why, you ask, should we take time away from A/V wizardry to click
+through a stack of Web pages? Especially since anybody can use a
+browser, but only a Demo God can demonstrate real- time WYSIWYG and
+multiple video capture windows. But a browser, commodity that it is,
+regulated or not, is uniquely capable of demonstrating the reality of a
+global Be community, bringing Be news to the masses as it happens.
+</p><p>
+For a preview of BeOS-ville as a PC Expo demo, you could start from any
+of several jumping off points. One is the Believe Finder, at
+http://www.napanet.net/~xredbear/finder.htm, a lively, personal, and
+fairly encyclopedic site, in the original meaning of encompassing all
+knowledge available. You'll find everything from FAQs on hardware
+requirements, to driver information, to humor, to Japan and Europe, to
+the whats and the whys of the BeOS.
+</p><p>
+I like the site's opinionated tone and I appreciate the tremendous
+effort involved in grouping and presenting so much information in such
+a useful way. But what does it have to do with PC Expo? For a start,
+Believe Finder treats visitors to a nice demo that shows off the best
+of BeOS audio and video. Only a minority of PC Expo visitors will have
+seen the BeOS before, or even heard about it. Believe Finder offers
+clear evidence that they might have been missing something.
+</p><p>
+But, after the glow of the demo wears off, questions arise: Who are
+these geeks, how real are they? That's why I think a tour of
+Be-dedicated Web sites at PC Expo might be a persuasive way to
+establish the existence of an active, diverse Be community worldwide.
+</p><p>
+And what about our own Web site? At
+http://www.be.com/usergroups/wwwlinks.html, you'll find a less
+encyclopedic but no less useful list of user group sites. Our tone is a
+bit more neutral, for obvious reasons, but you'll be vectored to a
+similarly lively hive of Be-related sites, often the same ones as in
+the Believe Finder. If you haven't done so already, take a quick tour
+of some of these sites. You'll see why I'd like PC Expo visitors to get
+at least a glimpse of our small world via the Web.
+</p>

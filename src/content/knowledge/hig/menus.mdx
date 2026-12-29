@@ -1,0 +1,96 @@
+import Note from '@components/knowledge/Note.astro';
+import Shot from '@components/knowledge/Shot.astro';
+
+Menus are everywhere, but common as they may be, far too many programs could use them better. Attention to small details in a program’s menus is one common difference between good programs and great ones. A developer can pack a lot of features into a small space and still not force the user to remember it all. Menus afford exploration of the interface in steps. This chapter will focus primarily on issues related to menus in general. Pop-up menus and menu fields are discussed in [Chapter 12](/knowledge/hig/controls/).
+
+## Naming and organization
+
+Choosing good names for menus and menu items is generally not difficult. A menu should have a name which is short and accurately describes the kinds of items it contains. For instance, a File menu should not have Copy and Paste items in it. The name for a menu item should both concisely and accurately describe the function it performs. Items are capitalized as described in [Chapter 6](/knowledge/hig/text/) and an ellipsis is used with any item which requires further action. If a menu item opens a window, the names of both the item and the window should be the same.
+
+Two ways to organize menus are the Noun-Verb method and the Verb-Noun method. Noun-Verb names menus after the kind of object that it operates on and items in the menu are actions which can be performed on the object. For example, the File menu contains items such as Open, Print, Save, and Close. Verb-Noun names menus with an action and the items are objects which the action can be performed on. Two example menus could be View and Go. Some “standardized” menus, such as the Edit menu, do not follow either method.
+
+Items should be organized and grouped by function and/or attribute. Use a separator item between each item group. An example of this would be an Edit menu which looks like this:
+
+<Shot of="menu-edit" title="Letter" alt="An Edit menu: Undo and Redo, then a separator, then Cut, Copy and Paste" />
+
+Undo and Redo perform related, though opposite, functions. Cut, Copy, and Paste are all clipboard functions, so the belong in a group separate from Undo and Redo. A font menu would group font styles together. When organizing the menus in a menu bar, try to have a logical progression from one menu to another. A financial program might have these menus: Program, File, Account, Transaction, and Help.
+
+Submenus are another possibility for grouping menu items, particularly for attributes. They should be avoided when other options exist because they slow the user down and also add complexity to the interface. Users may also have trouble navigating to submenus because of the fine motor skills required. If your submenu has 6 or more items in it, consider placing them in their own top-level menu.
+
+## Marking and toggling items
+
+Menus can also contain items which indicate the state of a feature, such as the visibility of a tool window. The preferred method is to place a checkmark beside the item indicating the positive state. This is less confusing than to dynamically change menu item labels and has the advantage that it can be used for choosing from more than two states at the expense of screen space. When there are more than two states, all possible states need to be listed in order to prevent confusion.
+
+<Shot of="menu-help" title="Letter" alt="A Help menu, with a checkmark beside Show tooltips" />
+
+<Shot of="menu-font" title="Letter" alt="A Font menu listing six styles, with a checkmark beside Normal" />
+
+## Common menus and their contents
+
+Below are descriptions for menus that are common to many programs. Because they are so common, there are some guidelines to their use so that there is some consistency from program to program. With the exception of the Program menu, each of these menus should be used only if they make sense for your program.
+
+### Program
+
+Items related to operating on the program itself.
+
+| Item | What it does |
+|---|---|
+| About \<app name here>… | Shows the About window. This is not a commonly-accessed item, so do not provide a keyboard shortcut for it. |
+| Settings… | Show the window which is used to customize settings for your program. This can be a submenu if your program only has a couple of settings. |
+| Quit (Command + Q) | This should be the bottom item in the menu and a separator should go above it. Clicking on this item should close all windows and quit the program. |
+
+### File
+
+This contains items related to documents handled by your program.
+
+| Item | What it does |
+|---|---|
+| New (Command + N) | Create a new document. This item should have an ellipsis if it shows a window asking for further information (for example, canvas size for a drawing program), but not if it doesn’t. |
+| Open… (Command + O) | Open a document from disk. |
+| Open recent | This is a submenu in the File menu to allow fast access to recent documents. It should not open a window of any kind except if your program uses a one-window-per-document architecture. The number of recent items should be limited to no more than 5 items. |
+| Close (Command + W) | The function of this item depends on the program architecture. In a program which has one document per window, this closes the window. If there is only one open window, this quits the program. Although it is not recommended, if a program allows for multiple documents to be shown in the same window, this item closes one document. |
+| Save (Command + S) | Save the current document. This should not show a window unless it is a new document that has not yet been saved. It does not normally show a window, so no ellipsis is necessary. |
+| Save as… (Command + Shift + S) | This performs the same basic kind of task as Save, but it always shows a window. |
+| Save all | This item executes a Save command for all documents in the program. The procedure for handling new documents which have not yet been saved is as follows: <ol><li>Remember the current document window</li><li>For each document needing a name, bring it to the front, open a Save window, save the document, and proceed to the next document needing a name.</li><li>When all documents have been processed, bring the window which was originally the active one back to the front.</li></ol> Note that the same procedure is to be applied when closing the program. |
+| Revert | Undoes all changes made to the document since the last save. |
+| Import from… | Import data from another file format into a new document. Like Open…, this always shows a window. |
+| Export to… | Convert the data in the current document to another format. Like Save as…, this always shows a window. This should be reserved for lossy conversions. If your program can save its data in multiple formats without any information loss, these should be available in the Save and Save as… menu items instead. |
+| Page setup… | Shows the page settings window for printer setup. |
+| Print… (Command + P) | This always shows the print window before printing the current document. This is not intended to be the same as when a toolbar button is pressed. |
+
+<Note>
+
+[Chapter 3](/knowledge/hig/conventions/) puts the recent files in a submenu of Open… and asks for the last 10.
+
+</Note>
+
+### Edit
+
+Items in this menu are used for different editing tasks
+
+| Item | What it does |
+|---|---|
+| Undo (Command + Z) | Undoes the most recently performed edit. When possible, this item should be dynamic and also include the name of the task that it would undo, such as ‘Undo Cut’ or ‘Undo Typing.’ User operations which do not change document data, such as changing zoom levels or the like, should not be included in Undo operations. |
+| Redo (Command + Shift + Z) | Undoes the most recent Undo operation. Like Undo, this menu item should also be dynamic when possible. |
+| Cut (Command + X) | Copies the currently-selected data in the current document to the clipboard and removes it from the document. |
+| Copy (Command + C) | Copies the currently-selected data in the current document to the clipboard. |
+| Paste (Command + V) | Inserts the data on the clipboard into the current document. If there is an existing selection in the current document, the paste operation replaces the selected data with the pasted data. Like undo and redo, this menu item should be dynamic according to the clipboard content (‘Paste Text’ or ‘Paste Image’) |
+| Select all (Command + A) | Selects all data in the current document. |
+
+### Search
+
+Tasks in this menu include finding and replacing data and other navigation commands.
+
+| Item | What it does |
+|---|---|
+| Find… (Command + F) | This always shows a Find window for the program. The Find window should then allow the user to choose whatever options he desires for the find and disappear when the actual find is executed. |
+| Find again (Command + G) | This repeats the most recent Find. If no find has been performed in the program yet, it should show the Find window. Because this command does not normally show a window, no ellipsis is needed. |
+
+### Help
+
+Different ways that the user can learn more about your program and get help when needed.
+
+| Item | What it does |
+|---|---|
+| Open manual… | Shows the manual for the program in a new window. The manual should never be shown in a BAlert, prefer opening an HTML or read-only text file (using the preferred application set by the user), or showing a non-editable text view from which the text can be copied. |
+| Go to (MyApp or MyCompany)'s website | Opens the default web browser at the website for the program or the program’s company, respectively. |

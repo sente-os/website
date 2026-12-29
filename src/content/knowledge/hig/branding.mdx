@@ -1,0 +1,47 @@
+import Note from '@components/knowledge/Note.astro';
+import Row from '@components/knowledge/Row.astro';
+
+With all this discussion, you may be beginning to think that having a well-designed program means that it is going to be boring to look at. You can definitely have it more interesting to look at than drying paint. There is plenty of freedom for creativity along with some suggestions to help get you started.
+
+## Program icons
+
+Your program’s icon is one easy way to set it apart from the rest of the pack. BeOS-style icons follow one of two perspectives - flat and isometric. Flat icons look like a head-on view. Isometric icons “look down” on the icon from a point above and to the right of the object with angled lines being about 30 degrees from horizontal. A good icon can give your program a favorable and professional impression to people who otherwise doesn’t know a thing about you or your program. Take some time to create or find a good-looking icon. Whatever you do, don’t just slap together a shabby-looking icon. It would be better not provide an icon at all and rely on the system to show the default application icon than to have one which reflects poorly on your program’s reputation. For more details on icon creation, consult the [Haiku Icon Guidelines](https://www.haiku-os.org/development/icon-guidelines).
+
+<Row
+  of={[
+    { of: "icon-earth", alt: "A globe, seen head-on", says: "Flat" },
+    { of: "icon-clock", alt: "A clock, seen from above and to the side", says: "Isometric" },
+    { of: "icon-mediaplayer", alt: "A television, seen from above and to the side", says: "Isometric" },
+    { of: "icon-harddisk", alt: "A hard disk, seen from above and to the side", says: "Isometric" },
+  ]}
+/>
+
+### Design tips
+
+1. Remember that this will be small – don’t use too much detail.
+2. Use color combinations pleasing to the eye.
+3. Tie it into the general color scheme of your program if it has one.
+
+## About windows… doorways to creative expression
+
+Give yourself some credit in your program: make an About window. They don’t need to be especially fancy, but they can be if you are so inclined. It should contain the title of your program, the version, you and any other authors or the name of your company, and copyright information. If nothing else, write a few lines of code to show a BAboutWindow with this information and you’ll have enough. If there is a lot of information to show, using a marquee effect to automatically scroll the information or at least a read-only text view with a scroll bar. Do not include information about the computer itself, such as the amount of RAM or processor speed; it doesn’t belong here. While you certainly may show something short about the licensing of your program like “Distributed under the terms of the GNU Public License,” the full text of the license belongs elsewhere. The window should not have a tab and should either have a button marked ‘Close’ or simply disappear when clicked. It should also respond to the Command + W keyboard shortcut.
+
+<Row
+  of={[
+    { of: "about", alt: "An About window with no tab: the program’s name, version, description and copyright, and an OK button" },
+  ]}
+/>
+
+<Note>
+
+This is what `BAboutWindow` shows. Its button says OK, not Close, and its header is now among Haiku’s private ones.
+
+</Note>
+
+## Graphics and other stuff
+
+Graphics need not be limited to just the About window and the program icon. You can also use background images in BViews, toolbars, buttons, and other places. There are few hard-and-fast rules here, but there are some tips you might find useful:
+
+1. Follow the Dos and Don’ts for toolbars mentioned in [Chapter 12](/knowledge/hig/controls/)
+2. Background images should not be too busy and should not reduce overall readability.
+3. If your program uses only a few small pictures, you may want to package them in a resource file to prevent them from somehow coming up missing in the installation on a user’s machine. Crazy things happen on people’s computers.

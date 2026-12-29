@@ -1,0 +1,50 @@
+---
+import { getCollection } from "astro:content";
+import { documents, type Document } from "@content/knowledge";
+import Hero from "@components/Hero.astro";
+import Points from "@components/Points.astro";
+import Base from "@layouts/Base.astro";
+
+export const getStaticPaths = () => documents.map((document) => ({ params: { document: document.id }, props: { document } }));
+
+interface Props {
+  document: Document;
+}
+
+const { document } = Astro.props;
+const written = new Set((await getCollection("knowledge")).map(({ id }) => id));
+const chapters = document.chapters.map(({ id, title, says }) => {
+  const there = written.has(`${document.id}/${id}`);
+  return { name: title, says, href: there ? `/knowledge/${document.id}/${id}/` : undefined, coming: !there };
+});
+const first = chapters.find(({ href }) => href);
+---
+
+<Base title={`${document.title} · Sente`} description={document.what}>
+  <Hero id="document" title={document.title} says={document.what}>
+    {first && <a class="button default" href={first.href}>Start reading</a>}
+  </Hero>
+
+  <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
+    <section class="split" aria-labelledby="chapters">
+      <h2 class="t-title" id="chapters">Chapters</h2>
+      <Points list={chapters} />
+    </section>
+
+    <section class="split" aria-labelledby="original">
+      <h2 class="t-title" id="original">The original</h2>
+      <div class="grid max-w-prose gap-4 text-body">
+        <p>{document.about}</p>
+        <p>
+          Written by {document.by}, and published <a class="link" href={document.source} target="_blank">on Haiku’s site</a>.
+          The wording here is the original’s, with typing errors corrected and some titles shortened. The pictures, and the
+          notes marked as Sente’s, are ours.
+        </p>
+        <details>
+          <summary class="link">{document.licence.name}</summary>
+          <p class="mt-4 text-sm whitespace-pre-line">{document.licence.text}</p>
+        </details>
+      </div>
+    </section>
+  </div>
+</Base>

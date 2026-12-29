@@ -1,0 +1,77 @@
+import Example from '@components/knowledge/Example.astro';
+
+When it comes to software, the proof is in the usage. If a piece of software requires significant time to learn, users will only invest the time in learning it if (a) they have no other choice but to use that particular software and (b) the importance of the need filled by the software is much greater than the importance of the user’s time. In short, users will learn only what they must in order to do their job and even then only when forced to do so.
+
+## Good software focuses on a user’s actual needs
+
+In [Chapter 1](/knowledge/hig/designing-software/), it was mentioned that your program should meet the needs of 80 percent of your target audience. It is impossible to meet the needs of all users in the same software and still retain some semblance of being easy to use. Sometimes users don’t even know that they need or don’t need a feature and it is up to the designer and developer to figure out what is needed. Most often, it is better to have a small collection of more specialized tools than one which does everything.
+
+## Good software uses everyday language
+
+Jobs in the Information Technology industry are almost always professional positions. One aspect which makes IT a profession is that it has its own body of knowledge and terminology to go with it. Most people have only a rudimentary ‘computerese’ vocabulary. The thing that they look at when they use a computer is called a monitor or just ‘the screen’; the little arrow on the screen is called the cursor, and the thing they type with is called a keyboard. Few users know (or care) what a ‘file format’ is and fewer still do know what an ‘invalid sector’ on a floppy disk might be.
+
+Good programs use language appropriate for the audience. The problem is that quite a lot of software intended for the general desktop user reads like Yiddish for Joe User. In such cases, regular, everyday language should be used as much as is possible. For file management software, ‘volumes’ are really disks – even though the term isn’t quite accurate, a normal person thinks a disk is a storage container and that volume is what you have up too high at really good parties. Images are ‘pictures’. A person doesn’t ‘kill’ a application that has ‘hung’ – they ‘force a frozen program to quit’. Details like this may seem minor, but many small improvements in a program’s usability can have a profound effect overall. Of course, if your target audience is IT professionals, these kinds of terms are perfectly acceptable. Be sure that you match the everyday language of your audience and when in doubt, err toward using less technical language.
+
+<Example
+  of="language"
+  title="Copy"
+  do={{ alt: "A message in everyday words: The disk “Photos” is full. Delete some files from it, and try again." }}
+  dont={{ alt: "The same message as the system words it: Write failed: no space left on volume /Photos (0x80006007)" }}
+/>
+
+## Good software does not expose its implementation
+
+Good software works a certain way because it is the best way to be done or close to it, not because the code was written in a certain way or because it was dictated by an underlying API. An example of this would be if a music composition program has an easily-reached maximum song size because the code monkey who wrote it used a 16-bit variable instead of a 32-bit one. While there are sometimes limitations that cannot be overcome, the actual code written and the architecture used when it was written should have as little effect as possible on what the user sees and works with when using your software.
+
+## Good software uses graphical controls properly
+
+GUI controls were meant to be used in certain ways, and when a program does not use them in that particular way, it is confusing to the user and possibly hazardous to the user’s data. Check boxes, for example, are commonly used in lists where a value can be turned on or off. Some programs, however, uses them for choosing one option in a list even though radio buttons are meant for this task. Text boxes should not be used for labelling other controls. This might seem to be common sense for most, but, rest assured, there are many programs which do not do something as simple as this. In short, use standard controls the way they were intended.
+
+## Good software has a natural layout to its controls
+
+Some tasks have a natural, logical workflow, and good programs are designed in a way that capitalizes on this workflow. When entering an address in the United States, the natural order is Name, Street and Number, City, State, and Zip Code. Following any other order would both frustrate the user and also lead to more mistakes in entering data. This also applies to the Tab navigation order of controls in a window. Generally speaking, this order should either be left-to-right, top-to-bottom or in a counter-clockwise circle, depending on how the controls themselves are placed and the expectations associated with the work to be done.
+
+<Example
+  of="layout"
+  title="New address"
+  do={{ alt: "An address form in the order it is written: name, street, city, state, zip code" }}
+  dont={{ alt: "The same fields out of order: zip code, state, name, city, street" }}
+/>
+
+## Good software gives plenty of feedback
+
+Imagine for a moment that you have just started converting a movie file to another format. You hit the button marked ‘Go’ and wait. Then you wait some more. You go to the restroom, brew a new pot of coffee, get the mail from the box, confirm that mullets are still out-of-style, and come back to wait some more. You’re sure you clicked the button, but nothing seems to be happening. Did something go wrong? Only after some snooping around with a file manager do you find out that everything is OK. You didn’t know what was happening because the program didn’t tell you what it was doing.
+
+Good software keep the lines of communication open. Good feedback just means making sure that the user knows what your program is doing at any given time, especially if the program is busy doing something which makes them wait. CD and DVD burning programs tell the user how much is left before they are finished making a CD or DVD. File management programs tell how many files are left to copy or move. Web browsers animate a little icon while they download a web page. Users have a natural tendency to think that if nothing seems to be happening, then the program is probably frozen. Making sure that the user knows your program is hard at work puts their mind at ease.
+
+<Example
+  of="feedback"
+  title="Convert"
+  do={{ alt: "A conversion under way, with a progress bar and 4 minutes left" }}
+  dont={{ alt: "A Go button, and no sign that anything is happening" }}
+/>
+
+## Good software makes errors hard
+
+It has been said that nothing can be made foolproof because fools are so ingenious. Even so, make it tough for the user to make a mistake. If, for example, the user needs to enter in some text and certain characters are not allowed, then disable those characters for the text box it needs to be entered in instead of nagging the user with a message box. If resizing a window horizontally should not be done for some reason, don’t let the user do it. Does your program require a selection from a list before the user clicks OK? Tell the user that – nicely, of course – and then disable the OK button until a selection is made. An even better solution would be to select a good default choice for the user and give them the option to change it. Build constraints into your application which prevent errors. This would be why 3.5" floppy disks have a notch in one side – it can be inserted into a drive only one way. Constraints are also good for lazy developers because then their software crashes less and they don’t need to write as much error-handling code.
+
+<Example
+  of="errors-hard"
+  title="Weather"
+  do={{ alt: "A list of cities, with OK disabled until one is chosen" }}
+  dont={{ alt: "An error message: you did not choose a city" }}
+/>
+
+## Good applications handle errors gracefully
+
+Even if you make it hard for a user to make a mistake, expect your program to have to deal with errors. It is possible for a program to handle errors in a way that doesn’t leave the user wondering what happened. When code is written, errors of all sorts need to be anticipated and handled, such as lack of memory, lack of disk space, permissions errors, corrupted files, and loss of network connectivity. As Murphy’s Law states, if something can go wrong in a given situation, it probably will. Hope for the best but prepare for the worst: without bordering on the completely ridiculous, handle every error that is likely to occur. Doing so greatly improves the perception of your software by the outside world. Crashes are unacceptable in all cases. Period. Error messages, for example, need to describe at the user’s level of expertise what happened and suggest what the user can do to remedy the situation. In the worst case, the program needs to provide an easy way for the user to send technical information about the problem back to you via e-mail or some other means. In all cases, the user’s data is to be preserved.
+
+One way that you can see how well your program handles errors is to deliberately try to break it in every way possible. Feed the entire text of your Aunt May’s quiche recipe into a text box all at once. Try to open files it has no business being given. Take a valid document, back it up, open it in DiskProbe, enter as much junk data into it as you like, and then try to open it. Break your Internet connection while it’s in the middle of an update. Try to use files with really wonky filenames. Be creative and ridiculous and, most of all, have fun breaking things!
+
+## Good software is forgiving
+
+Computers are excellent tools for people because they are good at many things that people are not. From a perspective which focuses on technology, humans are imprecise, illogical, disorganized, and make mistakes frequently. They are, however, excellent at forming habits and matching patterns, two things computers have a difficult time doing. Make commands undoable whenever possible and when it is not possible, be sure to inform the user that such is the case. Capitalize on a computer’s strengths to make up for a person’s inherent weaknesses.
+
+## Summary
+
+Good software takes real work to produce. It is not for the stereotypical ‘lazy programmer’ unless they know where it is acceptable to be lazy. In creating something of value to customers, good software creates a positive image for a company and loyal customers who will do your own advertising for you. The best advertising is done by your customers to their friends, family, and coworkers.

@@ -1,0 +1,50 @@
+---
+import { day, type Issue } from "@content/newsletters";
+import { coloured } from "@lib/code";
+import Hero from "@components/Hero.astro";
+import Base from "@layouts/Base.astro";
+
+interface Props {
+  /** The newsletter's name, as each issue has it. */
+  name: string;
+  says: string;
+  /** The page that lists it. */
+  list: { title: string; href: string };
+  /** Where the issues are, each at its id. */
+  at: string;
+  issue: Issue;
+  before?: Issue;
+  after?: Issue;
+  text: string;
+}
+
+const { name, says, list, at, issue, before, after, text } = Astro.props;
+const title = `${name}, ${day(issue.date)}`;
+---
+
+{/* An issue of a newsletter; in the slot, whose it is. */}
+<Base title={`${title} · Sente`} description={issue.articles.map(({ title }) => title).join(". ")}>
+  <Hero id="issue" title={title} says={says}>
+    <a class="link reach text-sm" href={list.href}>{list.title}</a>
+  </Hero>
+
+  <article aria-labelledby="issue" class="px-(--edge) py-(--part)">
+    <div class="split items-start">
+      <nav class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto" aria-label="In this issue">
+        <ol class="grid gap-2 text-sm wrap-anywhere">
+          {issue.articles.map(({ id, title }) => <li><a class="link-quiet" href={`#${id}`}>{title}</a></li>)}
+        </ol>
+      </nav>
+
+      <div>
+        <div class="prose-page newsletter" data-document={title} set:html={await coloured(text)} />
+
+        <nav class="mt-(--part) flex flex-wrap justify-between gap-4 border-t border-(--rule) pt-6" aria-label="Issues" data-pagefind-ignore>
+          {before && <a class="link" href={`${at}${before.id}/`} rel="prev">Previous: {day(before.date)}</a>}
+          {after && <a class="link ml-auto" href={`${at}${after.id}/`} rel="next">Next: {day(after.date)}</a>}
+        </nav>
+        <div class="mt-6" data-pagefind-ignore><slot /></div>
+      </div>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,79 @@
+import Note from '@components/knowledge/Note.astro';
+import Shot from '@components/knowledge/Shot.astro';
+
+## Drag and drop
+
+Not to be confused with falling reptiles, the ability of a user to click on an object, drag it to some target, and drop it to make the target do something with it is both familiar and empowering, just as are other direct manipulation methods. Nonetheless, the drag-and-drop paradigm should be used only where it makes sense to do so – rearranging items in a list, file management, opening a file dragged to your app from Tracker, etc.
+
+If you plan on supporting dragging within your program or to other programs – even just a little bit – you should support drops to the most probable targets in your program. This shouldn’t normally be all that difficult because drops to your program will come from either Tracker (in the form of an entry\_ref) or from within your own program. Drops from other programs are not required, but if they are especially convenient, they can be a nice bullet point in a marketing blurb for your program.
+
+When implementing dragging, be sure that your program provides feedback about what is being dragged. This is often best done by using an image which closely represents what is being dragged. If this is not possible, a rectangle which is the size of the dragged item’s selection should be used in place of the picture.
+
+A feature which is very helpful to a user is drop feedback. Any time the user is dragging something and the cursor passes over your program’s window, it can react in a way to show the user that your program will accept the dragged object. Drop feedback can take a variety of forms:
+
+- A list control draws a line in between two items to show where the dragged item would be placed if the user released the button.
+- BTextView controls show a line where dragged text would be placed if dropped.
+- If the user drags an entry over a folder, Tracker shades it slightly.
+- A color well could highlight its border
+
+There are other possible ways, but these should be enough for you to get the idea. As mentioned before, feedback is a Good Thing (TM). It allows the user to better understand how to use your program to get something done.
+
+## The clipboard
+
+Another way of getting data from one program into another is via the system clipboard. Unlike other forms of data exchange, using the clipboard requires very little effort or code because you have to do is plunk data into a particular BMessage. Some of the standard controls already do it for you. The BTextView class already implements copying, cutting, and pasting by way of keyboard accelerators. In cases like these, all that you will want to do is add some menu items for less advanced users.
+
+### Standardized clipboard/drag data formats
+
+#### Plain text
+
+It is easiest to describe the basics with this code snippet.
+
+```cpp
+clipboard->AddData("text/plain", B_MIME_TYPE, your_text_string_here);
+```
+
+#### Styled text
+
+Use the same format as for plain text but add a text run array field to the message also. You probably won’t need to worry about this unless you’re writing a word processor or something similar.
+
+```cpp
+clipboard->AddData("application/x-vnd.Be-text_run_array", B_MIME_TYPE,
+    run_array, run_array_size);
+```
+
+#### Generic file references
+
+If the amount of data you wish to pass to another program is too large to place on the clipboard without straining the system, dump the data to a temporary file and place an entry\_ref which points to it on the clipboard instead. Audio and video files commonly suffer from this problem. To do this, call AddRef() with the field name “refs” and add an entry\_ref pointing to the file you wish to pass this may. Multiple entry\_ref objects can be sent just by doing it more than once. If your program is going to handle these kinds of drops file references, it should look for multiple entries in the ‘refs’ field unless it would be inappropriate to do so.
+
+#### Image data
+
+If your program uses a different kind of data than what has already been standardized, there are some guidelines you can follow so that other programs can use it. First, make sure that the data that is put on the clipboard is in as generalized a form as possible.
+
+| Field Type | Name | Description |
+|---|---|---|
+| B\_STRING\_TYPE | class | “BBitmap” |
+| B\_RECT\_TYPE | \_frame | A BRect containing the bounds of the bitmap data in pixels |
+| B\_INT32\_TYPE | \_cspace | The color\_space constant for the image data, such as B\_RGBA32 |
+| B\_INT32\_TYPE | \_bmflags | The Flags() argument from BBitmap |
+| B\_INT32\_TYPE | \_rowbytes | The number of bytes per row, including padding |
+| B\_RAW\_TYPE | \_data | The raw image data |
+| B\_POINT\_TYPE | be:location | The location from which the image data was copied. May be ignored. |
+
+## Replicants
+
+Replicants take their cue from Dolly the sheep in allowing a BView to be cloned and allow you to do Really Neat Things(TM). As cool as replicant technology is, it is only an emerging technology in other operating systems and is unfamiliar to most users in general. As such, it is best left as an extra feature and not the primary mode of operation for a program. Here are some guidelines for using them, however.
+
+1. It is appropriate for a program to be a replicant if it is a lightweight program which provides information or a feature which the user will want to be able to access frequently.
+2. Allow for the size of the dragger handle when computing layout.
+3. Be sure it is big enough to not get lost when placed on a busy desktop background. At the same time, do not take over the user’s desktop unless they want this to happen. 32 pixels square is a good minimum size, for example.
+4. Provide a reliable way for the user to control your replicant. Do not rely on the menu provided by the dragger handle because the handle itself may have been hidden. Instead, provide another means which is immediately obvious or, at the very least, show a pop-up menu if the user clicks on it (with either button) and there are no other clickable controls.
+5. Place a frame around the replicant’s border so that it stands out from its surroundings.
+6. Do not make it too visually distracting. This mainly amounts to avoiding lots of bright colors for the controls and limiting the amount of animation and movement.
+
+<Shot of="replicants" title="ActivityMonitor" alt="ActivityMonitor’s two graphs, each with a small handle at its lower right corner" />
+
+<Note>
+
+The small hand at the corner of each graph is its dragger handle.
+
+</Note>

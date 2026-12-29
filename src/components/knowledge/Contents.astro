@@ -1,0 +1,47 @@
+---
+import type { MarkdownHeading } from "astro";
+import type { Document } from "@content/knowledge";
+
+interface Props {
+  document: Document;
+  written: Set<string>;
+  /** The chapter that is open, and its headings. */
+  open: string;
+  headings: MarkdownHeading[];
+}
+
+const { document, written, open, headings } = Astro.props;
+---
+
+<ol class="grid gap-2 text-sm">
+  {
+    document.chapters.map(({ id, title }) => (
+      <li>
+        {id === open ? (
+          <>
+            <a class="link-quiet font-bold" href={`/knowledge/${document.id}/${id}/`} aria-current="page">
+              {title}
+            </a>
+            <ol class="mt-2 grid gap-2 border-l border-(--rule) pl-4 text-body">
+              {headings
+                .filter(({ depth }) => depth === 2)
+                .map(({ slug, text }) => (
+                  <li>
+                    <a class="link-quiet" href={`#${slug}`}>
+                      {text}
+                    </a>
+                  </li>
+                ))}
+            </ol>
+          </>
+        ) : written.has(id) ? (
+          <a class="link-quiet" href={`/knowledge/${document.id}/${id}/`}>
+            {title}
+          </a>
+        ) : (
+          <span class="text-mute">{title}</span>
+        )}
+      </li>
+    ))
+  }
+</ol>

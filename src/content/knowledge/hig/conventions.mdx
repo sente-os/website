@@ -1,0 +1,81 @@
+import Note from '@components/knowledge/Note.astro';
+import Row from '@components/knowledge/Row.astro';
+import Shot from '@components/knowledge/Shot.astro';
+
+Just as a person generally doesn’t go barging into a stranger’s home and start redecorating and otherwise making himself at home merely because the owner does not own a shotgun, your program needs to have good manners in getting along with both the operating system and the other programs the user has installed on the system. Some of these are merely good coding practices meant to make your job easier and others are for ensuring that your program can be more easily maintained. None of them are difficult or much work, so there. Now you have no choice but to follow them. :D
+
+## Program settings: format and location
+
+While there are lots of ways to store program settings, the easiest and recommended method is placing them in a BMessage and flattening it to a BFile. By using BMessages as your container, you don’t have to concern yourself with writing and debugging other code. The exact location used to store them depends on the number of files you will need. If your software needs only one file and will only ever need one, then it is just simplest to place it in the user’s config/settings folder. However, should you need more than one file, please put them in their own folder to minimize the clutter. The folder should either follow the format home/config/settings/your\_app\_name\_here or home/config/settings/your\_company\_name\_here/your\_app\_name\_here.
+
+## Maintain responsiveness
+
+Probably the best-known quality about BeOS and Haiku as operating systems is speed. This largely comes from the extensive use of multithreading in applications. Being responsive does not necessarily mean that your program should never be busy. It should just respond to input and redraw requests even when it’s doing something. A common experience encountered by Linux and Windows users is the “blanking out” of a window or an entire program because it is busy doing something else. This comes from two things: the program has one thread of execution devoted to all its windows and that thread is busy doing some sort of time-consuming work. Instead of falling into this trap, which is unprofessional for you and confusing for the user, spawn another thread to do the actual processing and allow the message-handling thread to continue to do its job. This makes sure the user knows that your application is still running properly and has not frozen.
+
+## Avoid hardcoded file paths
+
+Whenever your program needs to specify a particular location on the system, use the find\_directory() function to generate it. If and when the day comes that Haiku supports multiple users, your application will make a smooth transition to the new architecture. This will also allow for backward compatibility with older versions of BeOS, such as the change in locations for B\_COMMON\_FONTS\_DIRECTORY being in a different place for Haiku than on R5. find\_directory() is supported in both C and C++ environments.
+
+<Note>
+
+In today’s Haiku the constant for the system’s fonts is `B_SYSTEM_FONTS_DIRECTORY`. `B_COMMON_FONTS_DIRECTORY` is no longer in its headers.
+
+</Note>
+
+## Easy access to recently used files
+
+The Deskbar provides the most recently used documents, folders and applications, but those lists are limited in slots (defaults to 10) and not permanent. Therefore, applications that deal with files should provide the user with a list of files they have opened or saved most recently.
+
+It’s recommended to show the last 10 opened or saved files in a submenu of the Open menu item in the File menu. If the user clicks the Open label, the regular file dialog appears, otherwise they can choose the file to open from its submenu. An example of this is the StyledEdit application.
+
+The Haiku API provides BRecentFilesList::NewFileListMenu() in the RecentItems.h header that creates the recent files menu and has the system do all its management.
+
+<Shot of="recent-files" title="Letter to Ana" alt="StyledEdit’s File menu, with the files opened last in a submenu of Open" />
+
+<Note>
+
+[Chapter 9](/knowledge/hig/menus/) says no more than 5 files. StyledEdit itself asks for 9.
+
+</Note>
+
+## Make your app’s look fit in with others
+
+Certain function calls have been provided in the API to aid in making sure that your software shares the same general look as other applications and allow the user to make customizations to the system at the same time. Unless there is a very good reason for it, get colors for your program with ui\_color() and the constants which go with it. Determine the size of your controls dynamically - use the ResizeToPreferred and GetPreferredSize for system controls and calculate the size of your own controls based on font sizes obtained from the system instead of hardcoded values. If you’re writing code specifically for Haiku and don’t care about compatibility with other BeOS flavors, use the new layout API. All of this will allow better ease-of-use for the user who prefers tiny fonts to increase use of desktop real estate and also for older users who need larger font sizes to accommodate weaker visual acuity. Graphics are an important part of a program’s look, but don’t reimplement the look of the buttons and other standard controls just to make your application stand out from the rest. By keeping visual consistency with the rest of the operating system, you avoid confusing the user with buttons that do not look like you can click on them, strange-acting menus, and so forth.
+
+## Live updates
+
+One way to make sure that your application communicates effectively with the user is to provide “live” updates to information in it. This mostly relates to files in the system. A good example is an address book program which automatically removes and adds entries when new People files are added to the People folder. The information doesn’t even have to be data that is outside your program. It could just be as simple as updating an entry in a list of items as the user types makes changes to it in a form in a different part of the GUI. Responsiveness like this in a program helps the user feel more in control of the work they are doing and prevents possible loss of data.
+
+## Translators
+
+Haiku comes with bits of technology that allows lazy programmers to be lazy and still have their programs be good ones. One of them is the Translation Kit. Merely including the library and making use of even something as simple as the BTranslationUtils class will help to ensure that at least this portion of your code is free of bugs. In general, you will probably find yourself making use of image translators most in order to load image resources that your program will use. Just remember that translators are system add-ons and that unless your program has installed a translator for a particular file format, depend only on the formats installed by default in the system. As an aside, some formats are undocumented or require licensing, which makes it difficult for users to access their own data. Use open and documented formats as much as possible.
+
+## Squeezing the most out of BFS: queries and attributes
+
+The filesystem that Be created was nothing short of amazing in the 1990s. Even with the gradual evolution of other operating systems having progressed since then, it is still one of the most powerful around. Attributes are a powerful tool which allow you to store data about a file without being part of the file. This kind of power is easily put to use with audio files, such as FLAC, Ogg Vorbis, and the ubiquitous MP3. By attaching attributes to audio files, you can search for them with a query. Queries also leverage the filesystem’s power. As long as the attribute you are querying for is indexed in the filesystem, there is no place a file with that attribute can hide. To top it all off, they are also a fast way of search for files meeting a certain criteria.
+
+<Shot of="attributes" title="Music" alt="A folder of music in Tracker, with each file’s album and artist, which are its attributes, in columns" />
+
+Although both attributes and queries are very powerful, use good sense. It takes quite a while to read a large number of attributes from a file, so you may wish to cache them if you are writing a program which will need to read more than just a few of them. Queries can only make use of attributes which are indexed, and their speed goes down as more and more attributes are indexed.
+
+## The system tray: it’s not just for dinner anymore
+
+Because it can very easily become cluttered, install icons in the Deskbar’s shelf only when it provides information that is updated often or if it provides functionality which will be frequently accessed by the user. Examples of these kinds of situations would be monitoring memory and processor load, checking mail, or quick access to features provided by a personal information management program. If it is unlikely that the user will need to access the information or functionality less than once per session, don’t use the Deskbar – accessing your program through the Be menu or an icon on the desktop should be sufficient.
+
+<Row
+  of={[
+    { of: "deskbar", alt: "Deskbar: the tray with its icons and the clock, and the running programs under it" },
+  ]}
+/>
+
+<Note>
+
+The Be menu is Deskbar’s own menu, at the top of it.
+
+</Note>
+
+## Tracker and its uses
+
+Tracker can be quite a useful tool for your program which requires little effort to provide some courtesies to the user which would otherwise be a lot of work. The Open and Save windows have already been done for you. Please use them. If just a certain type of entry is needed, such as a folder or specific type of file, make a filter that shows only those types of entries. By removing unneeded items from the file navigation window, you are reducing the number of choices the users must pick from and also preventing them from opening the wrong kinds of files. Keep in mind that there may be files that may not have had their MIME type identified, so do not exclude them either. You can also make Tracker show a window for a particular folder in order to show the user where a particular file has been stored and give them access to it directly.
+
+<Shot of="open-panel" title="StyledEdit: Open" alt="The Open window every program can use, showing a folder of letters with one selected" />

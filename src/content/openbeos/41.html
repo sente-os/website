@@ -1,0 +1,517 @@
+<h2 id="the-art-of-jamming-part-2">The Art of Jamming, Part 2</h2><p class="by">By Ryan Leavengood</p>
+<p>The <a href="/knowledge/openbeos/37/">last article</a>
+in this series introduced the Jam build tool from a high-level
+and described the Jamfile-engine that has been created to replace the Be
+makefile-engine. This second of three articles will show how the Jamfile-engine
+is implemented, and while doing so will provide more advanced information
+about Jam.</p>
+<p>At this point it should be mentioned that any readers who have not already downloaded the
+Jamfile-engine may want to before continuing:
+<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/Jamfile-engine.zip">Jamfile-engine.zip</a>.
+If you downloaded this previously, you may want to get the latest version, in
+which more comments have been added and some bug fixes made as well.</p>
+<p>If you open up the Jamfile-engine text file, you will notice it begins with a
+fairly standard comment section at the beginning:</p>
+<pre>##  OpenBeOS Generic Jamfile Engine v1.0.1
+##  Does all the hard work for the Generic Jamfile
+##  which simply defines the project parameters.
+##  Most of the real work is done in the Jambase
+##  embedded into the jam executable.
+##
+##  Inspired by the Be Makefile Engine
+##
+##  Supports Generic Jamfile v1.0
+##
+##  Copyright (c) 2002, 2003 Ryan Leavengood
+##  Released under the Terms of the MIT License, see
+##  http://www.opensource.org/licenses/mit-license.html</pre>
+<p>From this you will realize that comments in Jam begin with a hash symbol
+(<code>#</code>) and they continue until the end of the line. In this case two
+hashes are used to make this comment stand out more and to indicate that it
+describes the file as a whole and not just some implementation detail.</p>
+<p>After the initial comment the real code begins. In the first part of the
+Jamfile-engine, several utility rules are defined that can be used and re-used
+later in the file. The first few rules are simple:</p>
+<pre class="cpp"># AddResources &lt;Application Name&gt; : &lt;Resource Files&gt; ;
+#   Adds the given resources to the given application.
+
+rule AddResources
+{
+    Depends $(&lt;) : $(&gt;) ;
+}
+
+actions AddResources
+{
+    $(XRES) -o "$(&lt;)" $(&gt;)
+}
+
+# MimeSet &lt;Application Name&gt;;
+#   Sets the mime type of the given application to be an application.
+actions MimeSet
+{
+    $(MIMESET) -f "$(&lt;)"
+}</pre>
+<h4>Jam Rules: Procedure and Actions</h4>
+<p>After looking at the template above, many readers may be confused. Why is AddResources
+defined twice, once using the word rule and then with the word actions?
+The reason is that Jam rules are created in two parts:</p>
+<ol><li><em>The procedure</em> (defined using the keyword rule):<br>
+	A set of Jam language statements that are run when the rule is invoked and which
+	usually set up variables that will be used in the actions.</li><li><em>The actions</em>:<br>
+	Shell commands that get run when a target needs updating
+	(and make use of the variables configured in the procedure.)</li></ol>
+<p>In the above case of AddResources, the procedure sets up a dependency between
+the first parameter and the second parameter:</p>
+<p>$(&lt;)
+ depends on $(&gt;)</p>
+<p>meaning that when $(&gt;) changes, $(&lt;) must be updated.</p>
+<h4>Rule Parameters</h4>
+<p>The variables used here, $(&lt;) and $(&gt;)
+are aliases for $(1) and $(2), which are the first and second parameters passed
+to the rule, respectively. Up to 9 parameters, $(1) - $(9), may be passed to
+rules. While all can be used in the procedure, only the first two can be used in the actions.</p>
+<p>In the case of the actions for AddResources, the command
+xres is called using the variable $(XRES), with the output (-o) being the
+quoted value of $(&lt;) (the quotes allow for spaces in the application name),
+and with the input resource files being the value of $(&gt;).</p>
+<p>When defining updating rules, $(1) or $(&lt;) is generally considered
+to be the target (what will be created by the rule) and $(2) or $(&gt;)
+is the source(s) (what the target will be created from.)</p>
+<p>Though mentioned briefly, it should be evident
+that $(XRES) is just a reference to a global variable defined elsewhere in the
+Jamfile-engine (which just has the name of the xres command.) This shows that
+any variables within scope can be used in the actions for a rule.</p>
+<p>After AddResources, the MimeSet rule is created, but in this case there is no
+procedure because there are no variables needed or dependencies for this rule.
+In fact, this rule only has one parameter: the name of the application that the
+mimeset command should be run against.</p>
+<p>After the above rules a more complicated rule is defined:</p>
+<pre class="cpp"># ProcessLibs &lt;List of Library Names&gt; ;
+#   Prepends -l to any library names that aren't _APP_ or _KERNEL_ or
+#   that don't have .a or .so file extensions.  The result will be given
+#   to the linker so that it links to the right libraries.
+rule ProcessLibs
+{
+    local result ;
+    
+    for i in $(1)
+    {
+        if ( ( $(i) in _APP_ _KERNEL_ ) || ( $(i:S) in .so .a ) )
+        {
+            result += $(i) ;
+        }
+        else
+        {
+            result += -l$(i) ;
+        }
+    }
+    
+    return $(result) ;
+}</pre>
+<p>There is a lot going on in the rule, but the first thing that should be
+mentioned is that, in contrast to the MimeSet rule, this rule only has a
+procedure but no associated actions. In this case the rule is just a string
+processing rule that iterates over a list of library names and adds a -l prefix
+to those that aren't _APP_ or _KERNEL_ or that don't end in .so or
+.a. To implement this functionality, a lot of the built-in Jam language is used.</p>
+<h4>Basic Syntax</h4>
+<p>The first thing done in this rule is the declaration a local variable called
+result. The local keyword provides for dynamic scoping (as in C or
+C++): if another variable named result exists when this rule is called, that
+old value will be saved, the new value will have nothing to do with the old one,
+and then after the rule is finished, the new value is discarded and the old one restored.</p>
+<p>After the declaration of the local result variable, there is another new piece
+of syntax: the for loop. In this case the for keyword is used to
+iterate over the items in the list $(1) (the first and only parameter to this
+rule), setting the variable i to each item in turn.</p>
+<p>After the for loop statement is its associated block, which contains the statements
+that should be run on each loop iteration. This block contains a single
+if..else statement, which is very similar to the if..else construct in C.
+The condition that this if statement checks is fairly complex, but when broken
+down it is simple: in the first set of parenthesis, the in keyword
+is used to see if the current value of $(i) is in the list [_APP_ _KERNEL_].</p>
+<h4>List Handling</h4>
+<p>The in keyword, as can probably be guessed, returns true if the
+first parameter is a subset of the second. Note the use of the term subset:
+both "parameters" to the keyword in are lists, and the
+result is only true if every element in the first list is in the second list.
+(In this case only a single-element list is used for the first parameter.)</p>
+<p>Also note that literal lists in the Jam language
+(such as _APP__KERNEL_ in this case)
+do not need any delimiters (where C syntax would require curly brackets ({ and }),
+commas (,), and double quotes (") to create a list of strings.)
+This is one of the advantages of the syntax of Jam (and one of the reasons for all the whitespace.)
+This really begins to illustrate that at its heart Jam is just a list processing language
+(hello LISP fans!) In fact, changing the Jam syntax to be like LISP probably wouldn't be too hard,
+but that shall be left as an exercise for the reader.</p>
+<h4>Operators</h4>
+<p>After the first condition in the if is an or (||) disjunction,
+which works just like the C equivalent (the result is only false if both sides
+are false.) The second side of the or is a condition similar to the first: it
+checks to see if something is in a list. In this case, though, one of Jam's
+variable modifiers, :S, is used.</p>
+<p>What :S does is return the last filename suffix of the given variable --
+in other words -- the file name extension. If the file name extension is in the list
+".so.a", then this statement will be true.</p>
+<p>Whenever the if condition (which you will note has whitespace
+separating all tokens) returns true, the += expression is used to
+add the unmodified value of $(i) to the result list. The operator +=
+works the same as in C: the value of result is set to the old value of result
+plus the value of $(i).  But since Jam is a list-oriented language, this
+addition is not mathematical, but is a list addition: the new value is added as a
+new element to the end of the list. In fact, Jam does not have any syntax for
+doing math at all.</p>
+<p>In the case that the if condition is false, the block under the else clause
+will be run. This block adds the value of $(i) with the prefix -l
+to the result list.</p>
+<h4>Variable Expansion</h4>
+<p>Though it doesn't really come into play here, now is a good time to
+mention how Jam "variable expansion" works. When you concatenate
+several variables or a variable with one or more literals, the result is a list
+that is a <em>product</em> of the components of the variables being combined.</p>
+<p>For example, in the simple case of the -l$(i) statement above, the result will be
+the value of $(i) with -l prepended to it.
+Since the for loop insures that $(i)
+is a single element list, the result is simple, but if $(i) had more than one
+element (such as [be media midi]) the result would be:
+<br>
+[-lbe -lmedia -lmidi].</p>
+<p>Given <em>that</em> value of $(i), the result of $(i)$(i) would be:
+<br>
+[bebe bemedia bemidi mediabe mediamedia mediamidi midibe midimedia midimidi].
+<br>
+Try saying that three times fast.</p>
+<p>Two final notes regarding variable expansion: if a list contains the null
+string (""), the result of expansion is still a product, but only of
+non-null elements.  For example, if a variable $(x) was the list [A ""]
+and $(y) was ["" 1], the expansion of *$(x)$(y)* would
+be [*A* *A1* ** *1*]. The other note is that any expansion that uses an
+undefined variable results in an empty list.</p>
+<p>After ProcessLibs is a similar string-processing rule:</p>
+<pre class="cpp"># MkObjectDirs &lt;List of Source Files&gt; ;
+#   Makes the necessary sub-directories in the object target directory based
+#   on the sub-directories used for the source files.
+rule MkObjectDirs
+{
+    local dir ;
+    
+    for i in $(1)
+    {
+        dir = [ FDirName $(LOCATE_TARGET) $(i:D) ] ;
+        Depends $(i:S=$(SUFOBJ)) : $(dir) ;
+        MkDir $(dir) ;
+    }
+}</pre>
+<p>This rule is used to create sub-directories for the object files that mirror
+the directory structure of the project source files. Similar to ProcessLibs, a
+local variable is declared, and a for loop is used, which in this case iterates
+over source file names. In the loop body the variable dir is set to be the
+result of a call to the built-in FDirName rule, which takes the
+items in the list passed to it and concatenates them with directory separators
+in between each item.</p>
+<p>The parameter to FDirName is a list containing the target
+directory into which everything is built (defined later in the Jamfile-engine)
+and the directory of the source file (that is what the :D
+variable-modifier returns.) Then a dependency is set up between the object file for the
+source file and the created directory name.</p>
+<p>The :S= modifier used with $(i) replaces the file extension
+of the variable with the given suffix, in this case the variable $(SUFOBJ),
+which is .o on BeOS. By creating this dependency between the object file and
+the directory it is created in, we can ensure the directory is properly created
+before the object file.</p>
+<p>After the dependency is set up, the actual MkDir rule is called with the given directory.
+This rule creates the given directory if it doesn't already exist,
+including any needed parent directories, like the GNU mkdir command with the -p option.</p>
+<p>After the MkObjectDirs rule are a few more simple rules:</p>
+<pre class="cpp"># RmApp &lt;Pseudotarget Name&gt; : &lt;Application Name&gt; ;
+#   Removes the given application file
+#   when the given pseudotarget is specified.
+rule RmApp
+{
+    Depends $(&lt;) : $(&gt;) ;
+}
+
+actions RmApp
+{
+    rm -rf "$(&gt;)"
+}
+
+# RunApp &lt;Pseudotarget Name&gt; : &lt;Application Name&gt; ;
+#   Runs the given application in the background
+#   when the given pseudotarget is specified.
+rule RunApp
+{
+    Depends $(&lt;) : $(&gt;) ;
+}
+
+actions RunApp
+{
+    "$(&gt;)" &amp;
+}</pre>
+<h4>Pseudotargets</h4>
+<p>These rules look very similar to AddResources, and their function in the
+Jamfile-engine should be obvious. One thing that may not be obvious is what the
+parameters are, particularly the first, pseudotarget name.</p>
+<p>A pseudotarget is a
+name that defines a target which can be specified on the command-line to jam,
+but that is not really a file system target that can be created. This
+distinction is specified using certain Jam rules, which will be described
+later. Suffice it to say that when the pseudotargets passed into the above rules
+are specified on the jam command-line, the actions for those rules will be run.</p>
+<p>For example, if RunApp test : $(APP) ; was specified later in the Jamfile-
+engine (which it is), running "jam test" on the command-line would run the
+application in the background (after creating it if need be.)</p>
+<p>Now for the next set of rules:</p>
+<pre class="cpp"># InstallDriver1 &lt;Pseudotarget Name&gt; : &lt;Driver File&gt; ;
+#   Installs the given driver in the correct location
+#   when the given pseudotarget is specified.
+rule InstallDriver1
+{
+    Depends $(&lt;) : $(&gt;) ;
+    USER_BIN_PATH = /boot/home/config/add-ons/kernel/drivers/bin ;
+    USER_DEV_PATH = /boot/home/config/add-ons/kernel/drivers/dev ;
+}
+
+actions InstallDriver1
+{
+    copyattr --data "$(&gt;)" "$(USER_BIN_PATH)/$(&gt;:B)"
+    mkdir -p $(USER_DEV_PATH)/$(DRIVER_PATH)
+    ln -sf "$(USER_BIN_PATH)/$(&gt;:B)" "$(USER_DEV_PATH)/$(DRIVER_PATH)/$(&gt;:B)"
+}
+
+# InstallDriver &lt;Pseudotarget Name&gt; : &lt;Driver File&gt; ;
+#   Installs the given driver in the correct location
+#   when the given pseudotarget is specified
+#   (after making sure that this is actually a driver)
+rule InstallDriver
+{
+    if ( $(TYPE) = DRIVER )
+    {
+        InstallDriver1 $(&lt;) : $(&gt;) ;
+    }
+}</pre>
+<p>These rules, as the names imply, are used for installing drivers.
+The commands in the actions are taken almost verbatim from the Be
+makefile-engine (as they say: if it ain't broke, don't fix it.)</p>
+<p>The reason that there is an InstallDriver1 and InstallDriver rule is due to the
+need to check the $(TYPE) variable before actually performing the action.
+If this isn't actually a driver, it does not make sense to try to install it
+in the driver directories.  So the rule that should be called by users of this
+rule-set is InstallDriver, which will do the right thing based on the given
+type of BeOS project.  This style of naming (appending 1 to the rule name for
+the worker rule) is used in the Jambase file, which is why it is used in the
+Jamfile-engine as well.</p>
+<p>Finally, the last two rules defined are:</p>
+<pre class="cpp"># Link &lt;Application Name&gt; : &lt;List of Object Files&gt; ;
+#   Replaces the actions for the default Jam Link rule with one that
+#   handles spaces in application names.
+actions Link bind NEEDLIBS
+{
+    $(LINK) $(LINKFLAGS) -o "$(&lt;)" $(UNDEFS) $(&gt;) $(NEEDLIBS) $(LINKLIBS)
+}
+
+# BeMain &lt;Application Name&gt; : &lt;List of Source Files&gt; ;
+#   This is the main rule that builds the project.
+rule BeMain
+{
+    MkObjectDirs $(&gt;) ;
+    
+    if ( $(TYPE) = STATIC )
+    {
+        Library $(&lt;) : $(&gt;) ;
+    }
+    else
+    {
+        Main $(&lt;) : $(&gt;) ;
+    }
+    
+    if ( $(RSRCS) )
+    {
+        AddResources $(&lt;) : $(RSRCS) ;
+    }
+    
+    MimeSet $(&lt;) ;
+}</pre>
+<p>As the comment illustrates, the first "rule" is really just a
+re-definition of the actions for the built-in Link rule.  The actions from the
+Link rule in the Jambase have been changed by adding quotes around the
+application name $(&lt;).</p>
+<p>This shows that any of the built-in Jam rules can be
+modified freely in any Jamfiles you create.  In fact, the built-in Jambase can
+be completely replaced by specifying the -f option to Jam on the command-line
+(though this may not be too useful since most of Jam's usefulness comes
+from the rules defined in the built-in Jambase.)</p>
+<h4>The Main Rule</h4>
+<p>The final rule, BeMain, is the real work-horse in the Jamfile-engine: this is really what
+builds the project. Because of all the work done in the rest of the Jamfile-
+engine, however, this really is quite simple.</p>
+<p>First, the MkObjectDirs rule is called with the project source files,
+which will create the needed object directories as described above.
+Then an if statement is used to determine if the type of project is a static library.
+If it is, the built-in Jam rule Library is called, which compiles the given source files
+and then archives them into a static library of the given name.
+Otherwise the built-in Jam rule Main is called, which compiles the given source files
+and then links them as the given application name.</p>
+<p>At this point it should be mentioned that both Library and Main make use of the
+Objects rule, which uses the Object rule, which is smart in that it looks at the
+file extension of the given source file and then calls the appropriate rule to
+compile it. Files that end with .cpp or .cc or .C are compiled with the C++
+rule, while .c files are compiled with the Cc rule, and .l files are compiled
+with Lex, etc. Thus sources can be a mixed list of any Jam-supported files and
+they will all be compiled correctly and linked into one application or library.
+(There is also a fairly easy way to add support for compiling other types of
+files, such as Pascal or ASM files, for instance, which will be explained in the next article.)</p>
+<p>The rest of the Jamfile-engine is mostly definitions of various variables, and
+only a few parts of it use any Jam concepts that have not already been explained.
+Those are the only parts that will be explained here, starting with this:</p>
+<pre class="cpp"># Set the directory where object files and binaries will be created.
+# The pre-defined Jam variable OSPLAT will indicate what platform we
+# are on (X86 vs PPC, etc.)
+LOCATE_TARGET = obj.$(OSPLAT) ;</pre>
+<p>As described briefly in the explanation of the MkObjectDirs rule, this variable
+defines where targets should be located, i.e. where they are created.  In this
+case it is set to be "obj." with the platform appended.  The variable $(OSPLAT)
+is one of the few variables actually compiled into Jam (and therefore not set
+in Jambase), and it is an all capital description of the CPU type (such as X86,
+PPC or SPARC.)</p>
+<p>Jam runs on many platforms, and a properly written Jamfile
+should be able to work on many of them, unmodified.  For example, the
+Jamfile-engine should theoretically run on both x86 and PowerPC versions of BeOS
+as it is today (the term theoretically is used here since no one has tested
+the Jamfile-engine on a PowerPC machine yet.)</p>
+<p>Also, though it is used in MkObjectsDir, LOCATE_TARGET is actually a variable from
+the Jambase that is used extensively in all the built-in Jam rules.  Of course
+one thing that a helpful Jamfile-engine user discovered is that despite the
+setting of this variable, source files that exist in subdirectories are
+created in similar subdirectories under LOCATE_TARGET, not directly in it.
+This is why the MkObjectDirs rule was created, because otherwise the compiler
+complains when it tries to put object files into non-existent directories.</p>
+<p>After the LOCATE_TARGET definition comes a few more definitions:</p>
+<pre class="cpp"># Set some defaults
+if ( ! $(NAME) )
+{
+    ECHO "No NAME defined!" ;
+    NAME = NameThisApp ;
+}
+if ( ! $(TYPE) )
+{
+    ECHO "No TYPE defined...defaulting to APP" ;
+    TYPE = APP ;
+}
+if ( ! $(SRCS) )
+{
+    ECHO "NO SRCS defined...defaulting to *.cpp in current directory" ;
+    SRCS = [ GLOB . : *.cpp ] ;
+}
+if ( ! $(DRIVER_PATH) )
+{
+    DRIVER_PATH = misc ;
+}</pre>
+<p>These are all probably pretty obvious.  The few interesting points are:</p>
+<ul><li>( ! $(SOME_VAR) ) will be true for an undefined or empty variable.</li><li>The GLOB rule returns any files that match the given criteria in the given
+	directory. The pattern rules will be explained more fully in the next article.</li><li>The syntax of the square brackets ([]) around a rule invocation expands the
+	results of that rule into a list which can then be assigned to a variable.</li></ul>
+<p>Following the definitions above is a large section that defines variables based on
+the CPU type. Again, most of this is based on the Be makefile-engine, with a few
+tweaks because of Jam's more capable syntax. One of those tweaks is the use of
+the Jam switch statement instead of a series of if statements.
+Since that is the only new piece of Jam syntax, that is all that will be described
+from this section of the Jamfile-engine:</p>
+<pre class="cpp">switch $(OPTIMIZE)
+{
+    case FULL : OPTIMIZER = -O3 ;
+    case SOME : OPTIMIZER = -O1 ;
+    case NONE : OPTIMIZER = -O0 ;
+    
+    # Default to FULL
+    case * : OPTIMIZER = -O3 ;
+}</pre>
+<p>The Jam switch statement probably looks familiar to C or C++ programmers.
+Overall it works the same, but has a few nicer features. For instance, it does
+not do matching based on simple numeric equivalence, but on string matching.</p>
+<p>In the above case, if $(OPTIMIZE) is set to any of the explicitly listed cases, the
+matching statement gets run. There is no need for a break statement as in C,
+only the matching statement gets run. There also is no default branch, though
+the same functionality can be had by using * as the matching criteria, as done
+above. In fact, the GLOB statement described above actually uses the matching
+syntax from the switch statement (switch was implemented before GLOB), and again
+the matching syntax will be more fully described in the next article.</p>
+<p>There is one more new Jam rule that is part of this processor-dependent section of
+the Jamfile-engine, right at the end:</p>
+<pre class="cpp">else
+{
+    EXIT "Your platform is unsupported" ;
+}</pre>
+<p>The EXIT rule prints out the given statement and then halts the execution of Jam.
+This is best used in cases of serious error, as done above when the
+$(OSPLAT) is not X86 or PPC.</p>
+<p>The next series of statements in the Jamfile-engine are platform-independent
+settings. The only thing really new here is the definition of the various
+pseudotargets used by the Jamfile-engine:</p>
+<pre class="cpp"># Set up the driverinstall target...this makes it easy to install drivers
+# for testing
+Always driverinstall ;
+NotFile driverinstall ;
+InstallDriver driverinstall : $(NAME) ;
+
+# Set up the rmapp target...this removes only the application
+Always rmapp ;
+NotFile rmapp ;
+RmApp rmapp : $(NAME) ;
+
+# Set up the test target...this runs the application in the background
+#Always test ;
+NotFile test ;
+RunApp test : $(NAME) ;</pre>
+<p>As mentioned above when describing the RmApp, RunApp, and InstallDriver rules, a
+pseudotarget is defined and then passed to each rule to act as the target that
+can be passed to Jam on the command-line to perform the given action. In the
+case of RunApp, "test" is used, which is set up as a pseudotarget by
+the calls to the built-in Jam rules Always and NotFile.</p>
+<p>The Always rule marks a target so that it is always updated, even if it exists.
+This rule can be used with real file-based targets as well as pseudotargets,
+though in general it is most useful with pseudotargets. If this rule is not used,
+the pseudotarget will only work the first time (generally when the target it
+depends on is first created.)</p>
+<p>The NotFile rule is the rule that actually makes a target a pseudotarget,
+by informing Jam that it isn't really a file, so it cannot be built.
+When combined with Always, this allows convenient targets to be specified when
+calling Jam, so that for instance "jam rmapp" will remove an application created
+by the Jamfile-engine, "jam test" will run that application, and "jam driverinstall"
+will install a driver in the correct place.</p>
+<p>Finally, the last statement in the Jamfile-engine is a call to the
+previously-described BeMain rule:</p>
+<pre class="cpp">##-------------------------------------------------------------------
+## OK, let's build
+##-------------------------------------------------------------------
+BeMain $(NAME) : $(SRCS) ;</pre>
+<p>So by now you should understand quite a bit more about Jam and also how the
+mysterious Jamfile-engine works. As you can see, the Jamfile-engine really
+isn't that complicated, and overall is quite a bit simpler than the Be
+makefile-engine (though with all my comments they are about the same length.)
+Also it should be evident that though Jam is probably more complicated than
+make, the extra functionality is very useful, and the platform-independence of
+most Jamfiles alleviates the need for complicated configure scripts.</p>
+<p>The next article in this series will be a Jam cookbook that will describe
+how various build problems and challenges can be solved with Jam. The author already has
+a few ideas for some "recipes", but I would ask that anyone reading this who has
+other challenges, please e-mail them to me. Especially things that you think
+"cannot be done with Jam." You may be right, but I'll try my best to show how it can be done.</p>
+<p>I'll end with a small anecdote: I frequently see people working on OpenBeOS
+complain that "I would write a Jamfile, but I don't know how." My hope is that
+by the end of this series of articles, no one has to say that again.</p>
+<hr>
+<h2 id="family-fun">Family Fun</h2><p class="by">By Michael Phipps</p>
+<p>A few weeks ago, we had a major ice storm in upstate NY. We lost power for a weekend, had trees falling down all over and many roads were closed. During the time without power, many families rediscovered the concept that, well, talking to each other isn't so bad. In fact, it is a Good Thing.</p>
+<p>I was talking this over with a friend who is a guitarist. His eyes lit up as he related a quote from an interview that he had read sometime back--that musicians only "go solo" when they can't find anyone who wants to do what they are doing. That the fun of it is sharing it with others.</p>
+<p>All of which led me to think about family life in the USA in 2003. Parents often-times talk about kids and parenting and so on, and I am not an exception to this. One of the complaints that I hear from other parents is that their kids spend too much time in solo activities. TV, most video games, chess, and reading are the most popular. Reality and human interaction are not as interesting and stimulating as these things, I think. People are drawn in by the depth of the experience and held there by the ability to be excited and entertained with a minimal effort.</p>
+<p>I started to think, more positively, about why parents and kids don't share as many activities as they used to. One hundred or more years ago, parents and kids used to work together on everything. Partially because they needed to survive and pass on the accumulated skills, but partially because they had no other source of entertainment. Families 
+<strong>together</strong> instead of just inhabiting the same building like roommates. One of the conclusions that I came to is that many of the activities that people used to share are not common practice anymore. Quilting, for example. Some people still do it. But it used to be that *everyone* did it. You couldn't buy blankets, at least not everyone and not everywhere. While the women were quilting, the men were carving or sharpening tools, etc. The kids learned to do what their parents did. There was constant interaction. The parents and the children shared activities and interests.</p>
+<p>Obviously today this doesn't happen as much. Most people don't go home and practice their work. If they need something, they go buy it at a store instead of making it. Adults have more leisure time than ever before in history. This is a good thing, in many ways. The separation of children from parents is a bad thing, though. Parents and children share far fewer common interests and activities. Sure, Dad might play baseball or football with the kids. And Mom might play dolls or bake cookies or whatever (not trying to be sexist, but a realist). But that is not the majority of the interaction between parent and child.</p>
+<p>So the solution is activities that both parents and children enjoy. There is a limit to the number of games of CandyLand and Chutes and Ladders that you can play (parents, you know what I am talking about). But what sorts of things can you do with a 4 year old who can't read? What game can you both play, enjoy, and have an equal chance of winning? I will tell you--there is nothing that a kid can see through faster than when an adult is deceiving them. Even when they want to believe it, they know in their hearts that it is not true.</p>
+<p>Which led me to think of an interview that I had read about M.U.L.E.--a game that I have heard tons of good things about, but never actually played. Apparently, the players compete against each other, yet have to work together, as well. That is the focal point of the idea which I am writing--fair and friendly competition where working together is good for everyone. I have noticed this concept working really well in multi-player real time strategy games (RTS) like, say, Starcraft. The team members work together but at the same time try to get the highest individual score. In some RTS's, some team work aspects are directly encouraged--one example is Age Of Empires, where giving a team mate resources gets you points.</p>
+<p>So I thought about a few game ideas that would be fun for the whole family. The first idea is a trading game, where everyone's product is a raw material or a component for someone else's. The computer would "know" a player's skill level and help them more or less--sort of like the advisors in Sim City, but actually helpful. An example--a child may decide to run a lemonade stand. Mom might grow lemons. Dad might have a paper cup factory. The sibling may decide to supply water or sugar.</p>
+<p>Some other ideas include building bridges, rescuing people stranded on a flooding island, and playing team sports. Traditional board games, trivia, word puzzles, mysteries, role playing games, and maybe even musical composition could be pulled off. Complex enough to hold a parent's interest, simple enough for a child.</p>
+<p>OK, so what? These are just quasi-educational games. Nothing really new. The key, here is that the PC/game console form factor is not conducive to these sorts of games. One screen isn't really comfortable for multi-player. The designer has two choices - either some players are not "represented" on screen at one time or the screen is very divided and cluttered. Each player should have their own display device. The same sort of issues exist for controllers - small enough for Junior's hands is cramped for Dad, not to mention that only N people can have a controller in hand at one time. Every player should also have a control mechanism of some sort.</p>
+<p>The solution is ultra-lightweight LCD panels with touchscreens. Think high-res, color Palm-like devices with bluetooth built-in. They communicate with the home's PC (which runs as a server). The games really run on the server, but the display runs on the hand held devices (HHDs). Maybe a "master" display, showing scores or some sort of global display runs on the server's video. The HHDs are the players' interface to the game. This also allows "private" information. Think, say, of the tiles in Scrabble. Players can talk and work together while still competing. The common display shows the commonly known facts.</p>
+<p>All of this is just a crazy idea--I certainly don't have the time to put something like this together. But if I did, I think that something like OpenBeOS would be the OS to do it. It is small and lightweight enough to run on a very low power tablet device. I would be willing to bet that the kernel, app server, and the media kit could fit into a meg of memory, with proper tuning. 8 megs of memory on a small handheld device, with a low end processor (maybe Transmeta or maybe the Via processors). It would be diskless and boot from the server, taking at most a few seconds to stream the kernel and such to the device. I would think that a couple of AA batteries would last a very long time under those circumstances. One could even use a Palm Pilot with wireless capability as a prototype...</p>

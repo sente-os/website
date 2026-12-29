@@ -1,0 +1,584 @@
+<h2 id="Engineering3-22">Be Engineering Insights: Writing A Sound Card Driver</h2><p class="by">By Marc Ferguson</p><p>
+A number of people have expressed interest in writing sound card drivers
+for BeOS. This article describes the interface used by the current audio
+server to communicate with sound card drivers. Note that this interface
+is for the current audio server, and that the current audio server will
+be replaced with something better in a future release. But if you want to
+write a sound card driver and test it with the current audio server, this
+is what you will have to support.
+</p><p>
+These are the ioctl codes used by the audio server:
+</p><pre class="c">
+#include &lt;Drivers.h&gt;
+
+enum {
+  SOUND_GET_PARAMS = B_DEVICE_OP_CODES_END,
+  SOUND_SET_PARAMS,
+  SOUND_SET_PLAYBACK_COMPLETION_SEM,
+  SOUND_SET_CAPTURE_COMPLETION_SEM,
+  SOUND_RESERVED_1,   /* unused */
+  SOUND_RESERVED_2,   /* unused */
+  SOUND_DEBUG_ON,     /* unused */
+  SOUND_DEBUG_OFF,    /* unused */
+  SOUND_WRITE_BUFFER,
+  SOUND_READ_BUFFER,
+  SOUND_LOCK_FOR_DMA
+};
+</pre><p>
+The <code>SOUND_SET_PLAYBACK_COMPLETION_SEM</code> ioctl
+takes a (<code>sem_id*</code>) argument
+which points to a semaphore that must be released once for each buffer
+written. The semaphore should be released when the data in the buffer is
+no longer needed.
+</p><p>
+The <code>SOUND_SET_CAPTURE_COMPLETION_SEM</code> ioctl
+takes a (<code>sem_id*</code>) argument
+which points to a semaphore that must be released once for each buffer
+read. The semaphore should be released when the data in the buffer is
+valid.
+</p><p>
+The <code>SOUND_WRITE_BUFFER</code> ioctl takes
+an (<code>audio_buffer_header*</code>) argument
+which is defined in <code>MediaDefs.h</code>:
+</p><pre class="c">
+typedef struct audio_buffer_header {
+  int32 buffer_number;
+  int32 subscriber_count;
+  bigtime_t time;
+  int32 reserved_1;
+  int32 reserved_2;
+  int32 reserved_3;
+  int32 reserved_4;
+} audio_buffer_header;
+</pre><p>
+The audio data immediately follows the audio_buffer_header in
+memory and is in stereo signed 16-bit linear native-endian format. The size
+in bytes of the audio data plus the audio_buffer_header is stored in the
+<code>reserved_1</code> slot of the audio_buffer_header
+(the audio server was written before the size argument to the ioctl call
+was implemented). The size and address of the audio data can be derived
+this way:
+</p><pre class="c">
+audio_buffer_header* header = (audio_buffer_header*) ioctl_arg;
+int32 bytes_of_data = header-&gt;reserved_1 - sizeof(*header);
+int16* addr_of_data = (int16*) (header + 1);
+</pre><p>
+The driver can ignore the <code>buffer_number</code>
+and <code>subscriber_count</code> slots of
+the buffer header and should store an estimate of the
+<code>system_time()</code>
+corresponding to the beginning of the buffer in the
+<code>time</code> slot of the
+buffer header.
+</p><p>
+The <code>SOUND_WRITE_BUFFER</code> call is allowed to return
+before the data in the buffer has been consumed but the playback completion
+semaphore must be released when the buffer can be recycled.
+</p><p>
+The <code>SOUND_READ_BUFFER</code> ioctl takes an
+(audio_buffer_header*) argument. The size and address of the
+data can be computed as above. The <code>time</code> slot should be
+written with the estimate of the <code>system_time()</code>
+corresponding to the beginning of the buffer. The call is allowed to return
+before the buffer is full but the capture completion semaphore must be
+released as soon as the buffer is full.
+</p><p>
+The <code>SOUND_GET_PARAMS</code> and
+<code>SOUND_SET_PARAMS</code> ioctls read and write a set of
+parameters which correspond to the settings in the sound preferences panel.
+The ioctl argument is a (sound_setup*) in the following
+format:
+</p><pre class="c">
+enum adc_source {
+  line = 0, cd, mic, loopback
+};
+
+enum sample_rate {
+  kHz_8_0 = 0, kHz_5_51, kHz_16_0, kHz_11_025, kHz_27_42,
+  kHz_18_9, kHz_32_0, kHz_22_05, kHz_37_8 = 9,
+  kHz_44_1 = 11, kHz_48_0, kHz_33_075, kHz_9_6, kHz_6_62
+};
+
+enum sample_format {};  /* obsolete */
+
+struct channel {
+  enum adc_source adc_source;
+       /* adc input source */
+  char adc_gain;
+       /* 0..15 adc gain, in 1.5 dB steps */
+  char mic_gain_enable;
+       /* non-zero enables 20 dB MIC input gain */
+  char cd_mix_gain;
+       /* 0..31 cd mix to output gain in -1.5dB steps */
+  char cd_mix_mute;
+       /* non-zero mutes cd mix */
+  char aux2_mix_gain;
+       /* unused */
+  char aux2_mix_mute;
+       /* unused */
+  char line_mix_gain;
+       /* 0..31 line mix to output gain in -1.5dB steps */
+  char line_mix_mute;
+       /* non-zero mutes line mix */
+  char dac_attn;
+       /* 0..61 dac attenuation, in -1.5 dB steps */
+  char dac_mute;
+       /* non-zero mutes dac output */
+};
+
+typedef struct sound_setup {
+  struct channel left;
+       /* left channel setup */
+  struct channel right;
+       /* right channel setup */
+  enum sample_rate sample_rate;
+       /* sample rate */
+  enum sample_format playback_format;
+       /* ignore (always 16bit-linear) */
+  enum sample_format capture_format;
+       /* ignore (always 16bit-linear) */
+  char dither_enable;
+       /* non-zero enables dither on 16 =&gt; 8 bit */
+  char mic_attn;
+       /* 0..64 mic input level */
+  char mic_enable;
+       /* non-zero enables mic input */
+  char output_boost;
+       /* ignore (always on) */
+  char highpass_enable;
+       /* ignore (always on) */
+  char mono_gain;
+       /* 0..64 mono speaker gain */
+  char mono_mute;
+       /* non-zero mutes speaker */
+} sound_setup;
+</pre><p>
+On PPC systems the <code>mic_attn</code> and <code>mic_enable</code> parameters are used to
+control the amount of adc to dac "loopback" instead of the microphone
+input level.
+</p><p>
+The <code>SOUND_LOCK_FOR_DMA</code> ioctl takes an
+(audio_buffer_header*) argument but
+can be ignored except on Macintosh. A Macintosh driver should call
+<code>lock_memory()</code> on the audio buffer with the
+<code>B_DMA_IO</code> flag.
+</p><p>
+The audio server opens the driver named
+<code>/dev/old/sound</code>. So when you
+have implemented these ioctl calls and you want to test your driver with
+the audio server, you can either name it
+<code>/dev/old/sound</code> or name it
+something like <code>/dev/old/mydriver</code>
+and create a symbolic link in your
+<code>UserBootscript</code> file:
+</p><pre>
+ln -s /dev/old/mydriver /dev/old/sound
+</pre><p>
+The "old" in this path name is to remind you that this is an interface
+which will be deprecated in the future.
+</p><hr><h2 id="DevWorkshop3-22">Developers' Workshop: DynaDraw, Part Two</h2><p class="by">By Michael Morrissey</p><p>
+In the previous article on DynaDraw, we built a no-frills app—a basic
+window and a view, and our drawing algorithm. In this article, we get to
+the fun part—adding lots of controls which modify how the calligraphy
+strokes are drawn.
+</p><p>
+Download the code from:
+</p><p>
+ftp://ftp.be.com/pub/samples/interface_kit/obsolete/dynadraw2.zip,
+</p><p>
+compile it, and see how the new features work before getting into the
+details of this article. I especially dig wireframe mode, which calls
+StrokePolygon instead of FillPolygon.
+</p><p>
+Let's start out the way we did last time, looking at what we'd like to
+do, and what we'll need to do it:
+</p><p>
+First, we'd like a menu bar across the top of the window. Under it, we'll
+put two menus: File and Controls.
+Under File, we'll have the items
+About, which brings up an About Box, and
+Quit, which, well, quits.
+Under Controls, we'll have three items:
+Tweakables, which brings up a
+panel for controlling the mass, drag, and other parameters;
+Color,
+which allows us to change the color of the pen; and
+Clear Screen, which
+clears our drawing.
+</p><p>
+The Tweakables panel and the Color panel will each have their own
+windows. R3 introduces a new window type, <code>B_FLOATING_WINDOW</code>, which is
+perfect for control windows. Floating windows have smaller borders and
+tabs than regular windows, and they are active whenever the application
+is active.
+</p><p>
+The next question is: which object should be responsible for managing
+these control windows? It's possible to add these duties to the <code>DDWindow</code>
+class, but if our application grows to include more windows, this
+approach will be cumbersome. A better solution is to subclass
+<code>BApplication</code> in an object which manages the creation and destruction of
+the control windows.
+</p><p>
+Here's our object list now:
+</p><ul><li><p>
+<code>FilterView</code>, from the first article,
+</p></li><li><p>
+<code>DDWindow</code>, from the first article,
+</p></li><li><p>
+<code>TweakWin</code>, which controls pen parameters,
+</p></li><li><p>
+<code>ColorWin</code>, which controls pen color, and
+</p></li><li><p>
+<code>DDApp</code>, which manages the application and windows.
+</p></li></ul><h3 id="id702539">Messaging</h3><p>
+Good object layout is half the battle, and the other half is good
+messaging. The heart of this entire application lies in the
+<code>MessageReceived()</code> functions in each of the classes listed above. Reading
+those functions will tell you what duties those objects perform, so let's
+go over them now.
+</p><p>
+Our application object handles <code>B_ABOUT_REQUESTED</code>, and
+<code>B_QUIT_REQUESTED</code>, which is standard. It also handles
+<code>TWEAK_REQ</code> and <code>COLOR_REQ</code>, which
+are requests to open the tweakables window and the color window. These
+messages (or more properly, commands, because they are messages which
+contain no data) come from <code>DDWindow</code>, which sends
+them in response to the user selecting the appropriate menu item. Our
+application object also handles <code>TWEAK_QUIT</code> and
+<code>COLOR_QUIT</code>, messages sent from the tweakables window
+and from the color window the user has closed them.
+</p><p>
+<code>ColorWin</code> has only one specific message to deal with:
+<code>COLOR_CHG</code>, which is a message we requested the
+<code>BColorControl</code> send us when the user has chosen a new
+color. (This is specified in the <code>BColorControl</code>
+constructor.) In this case, we want to alert the
+<code>DDWindow</code> of the new color selection, so we pack the
+RGB value of the user's selection into the message:
+</p><pre class="cpp">
+   case COLOR_CHG:
+    /* get the current color settings,  */
+    /* attach to the message            */
+    /* and pass it along to the handler */
+    rgb_color clr = cc-&gt;ValueAsColor();
+    swatch-&gt;SetViewColor(clr);
+    swatch-&gt;Invalidate();
+    msg-&gt;AddInt16("red", clr.red);
+    msg-&gt;AddInt16("green", clr.green);
+    msg-&gt;AddInt16("blue", clr.blue);
+    handler-&gt;PostMessage(msg);
+    break;
+</pre><p>
+So our message is really getting double-duty: it serves as a command from
+the <code>BColorControl</code> object to
+<code>ColorWin</code> indicating a color change, and it
+serves as a message (with the RGB value as data) from
+<code>ColorWin</code> to <code>DDWindow</code>.
+</p><p>
+<code>TweakWin</code>'s <code>MessageReceived()</code>
+is more of the same. It handles <code>MASS_CHG</code>,
+<code>DRAG_CHG</code>, <code>WIDTH_CHG</code>, and
+<code>SLEEPAGE_CHG</code>, which arrive from the <code>BSlider</code>s
+created in <code>TweakWin</code>'s constructor. Again, an
+int32 value is added to each
+of these messages, and the message is then sent to the <code>DDWindow</code> object.
+</p><p>
+<code>TweakWin</code> also generates <code>FILL_CHG</code>
+and <code>ANGLE_CHG</code> messages, &gt;from the Fill
+and Angle check boxes. We don't need to add any data to these messages,
+so we can send them directly on to the target, <code>DDWindow</code>, rather than
+having <code>TweakWin</code>::<code>MessageReceived()</code>
+pass the message along to <code>DDWindow</code>:
+</p><pre class="cpp">
+  fill = new BCheckBox(BRect(25,320,135,340), "fill",
+                      "Wireframe", new BMessage(FILL_CHG));
+  fill-&gt;SetTarget(handler);
+    /* send FILL_CHG directly to handler */
+</pre><p>
+<code>SetTarget()</code> is a function defined in
+<code>BInvoker</code>, which is a subclass of
+<code>BCheckBox</code>.
+</p><p>
+This technique is also used in the menus of <code>DDWindow</code>. Since we want
+<code>B_ABOUT_REQUESTED</code> and <code>B_QUIT_REQUESTED</code> to be sent along to the
+application object, we can use a shortcut function, <code>SetTargetForItems()</code>,
+which will send the messages of all menu items in the
+File menu to <code>be_app</code>:
+</p><pre class="cpp">
+  BMenu* menu = new BMenu("File");
+  menu-&gt;AddItem(new BMenuItem("About",
+                new BMessage(B_ABOUT_REQUESTED)));
+  menu-&gt;AddItem(new BMenuItem("Quit",
+                new BMessage(B_QUIT_REQUESTED)));
+
+  /* Both the About and Quit messages should be directed
+     to be_app */
+
+  menu-&gt;SetTargetForItems(be_app);
+  mb-&gt;AddItem(menu);
+</pre><p>
+In the Controls menu, although we want
+<code>TWEAK_REQ</code> and <code>COLOR_REQ</code> to go to
+<code>be_app</code>, we want <code>CLEAR_SCREEN</code> to
+post to <code>DDWindow</code>, so we specify the
+targets one at a time:
+</p><pre class="cpp">
+  menu = new BMenu("Controls");
+  BMenuItem* tmpItem = new BMenuItem("Tweakables",
+    new BMessage(TWEAK_REQ));
+  tmpItem-&gt;SetTarget(be_app);
+  menu-&gt;AddItem(tmpItem);
+
+  tmpItem = new BMenuItem("Color", new BMessage(COLOR_REQ));
+  tmpItem-&gt;SetTarget(be_app);
+  menu-&gt;AddItem(tmpItem);
+
+  menu-&gt;AddSeparatorItem();
+  menu-&gt;AddItem(new BMenuItem("Clear Screen",
+    new BMessage(CLEAR_SCREEN)));
+
+  /* Target not specified for Clear, so the target will
+     be DDWindow */
+
+  mb-&gt;AddItem(menu);
+  AddChild(mb);
+</pre><p>
+Notice that in <code>DDWindow</code>::<code>MessageReceived()</code>, we
+simply pass all of the messages from the tweakables window and the color
+window to the <code>FilterView</code>, which actually interprets
+them. Note how values are extracted from messages in
+<code>FilterView</code>'s
+<code>MessageReceived()</code>:
+</p><pre class="cpp">
+   case COLOR_CHG:
+     int16 red, green, blue;
+     msg-&gt;FindInt16("red", &amp;red);
+     msg-&gt;FindInt16("green", &amp;green);
+     msg-&gt;FindInt16("blue", &amp;blue);
+     SetHighColor(red,green,blue);
+     break;
+</pre><h3 id="id703305">BSliders</h3><p>
+R3 introduces the <code>BSlider</code> class, an incredibly useful control device.
+It's really flexible too, allowing you to customize the look of the
+thumb, the tick marks, the track, and more. Since <code>BSlider</code> only deals with
+integers, you may need to do some small tricks to get the value you want,
+such as setting up a slider with a range of values between 0 and 100, and
+using this as a percentage of your maximum value. This is what we're
+doing with Mass, Drag, and Width.
+</p><p>
+Also, <code>BSlider</code>s are set up to have the left hand side be the minimum
+value, and the right hand side as the maximum value. Sometimes this isn't
+what you want to do: in the case of "Sleepage", it seemed more natural to
+me to "sleep less" towards the right of the control, and "sleep more"
+towards the left.
+</p><p>
+In this case, just set the slider up to go from your minimum to your
+maximum, and when reading that value, subtract it &gt;from your maximum, and
+add that value to your minimum. In the sleep case, I set up the slider to
+go from 3000 microseconds to 30000 microseconds, and then (in
+<code>FilterView</code>::<code>MessageReceived()</code>)
+I subtract the slider value from 30000 (the
+maximum), and add the difference to 3000 (the minimum).
+</p><h3 id="id703361">Future Enhancements</h3><p>
+This program can be extended in a variety of ways, and I encourage you to
+do so. Some small projects might include letting the user control the
+background color of the <code>FilterView</code>, and dynamic updating of the color
+swatch. Larger projects include saving the drawing to disk, printing, and
+letting the user undo brush strokes. Experiment and enjoy!
+</p><hr><h2 id="Gassee3-22">You're Contradicting Yourself!</h2><p class="by">By Jean-Louis Gassée</p><p>
+We've "heard" this on e-mail and from newsgroups. We're likely to hear it
+again at PC Expo, so I thought I'd take a few minutes to clarify our
+position. The contradiction astute observers point out is this: On the
+one hand we present ourselves as a media OS, a specialized platform for
+audio and video applications. We sometimes use the "A/V Linux" sound byte
+-- and then proceed to show off "non-A/V" applications on our site and,
+soon, at our booth. Come on, they say, you're really trying to be a
+general purpose OS—you're competing with Microsoft, you just don't
+want to admit it!
+</p><p>
+Let's address the "non-A/V" applications first. We believe the "tractor
+apps" will come from the field of audio and video activities—editing,
+synthesizing, producing, and mangling digital media. However, this belief
+doesn't imply that the BeOS can't or shouldn't be put to other uses.
+</p><p>
+Imagine for a moment that you're a software developer and all you care
+about is word processing. Your mother said you shouldn't, but you do,
+either to aggravate her or just because it's in your soul. Let's further
+assume you want to make money at it, presumably to show dear old mom
+who's right. Are you going to try writing a Windows word processor? Of
+course not. Microsoft Office is the monarch and you'll never impress your
+mother.
+</p><p>
+On the BeOS though, the adventure might look risky, but not suicidal. And
+you can allay family scepticism by telling them about the advantages of
+Electronic Software Distribution (ESD) and how BeDepot.com is for
+software authors without knee pads.
+</p><p>
+"Non-A/V" applications for BeOS have another advantage: users will be
+happier with their BeOS system, even if their primary use is the
+"official" media driven one. They still want word processing and e-mail.
+</p><p>
+Further, imagine a page layout program on the BeOS. It's likely to be
+livelier, faster, more reactive, and more available to the user than its
+venerable elders are on the Mac or Windows now. The better feel of the
+program, its real-time WYSIWYG behavior comes from the programmer, of
+course. But it also makes a good case for what the BeOS platform has to
+offer: a good combination of multithreading and—on the right hardware
+-- multiprocessing, fast graphics, and good APIs.
+</p><p>
+But, keen observers will insist, this makes you a general-purpose OS,
+non? Therefore, you're competing with Microsoft and, therefore, you're
+dead—you just don't realize it yet.
+</p><p>
+Ah, but this is sophistry. Yes, computers are programmable, in fact they
+can all be simulated by a simple Turing machine. As a result, all
+hardware and all system software can do anything. All true enough, if we
+don't consider how much time, aggravation, or money is involved. So, in
+the general-purpose office productivity field, I don't believe anyone can
+beat Microsoft for the time being. Windows, with or without Internet
+Explorer, Office, Money... your everyday needs are well covered and OEM
+relationships are such that no new entrants can survive.
+</p><p>
+But, if Windows can "do" audio and video, it doesn't do it very well. And
+Windows 98 shows little sign of anything but marginal improvements on
+what Windows 95 offered. That's where we complement Windows, and the fact
+that Be developers offer a broader range of applications doesn't make us
+a competitor to Microsoft Office. In other words, just as Windows can
+"do" audio and video but doesn't shine there, we can "do" more than A/V,
+but that's not where we will win.
+</p><p>
+So, our priority continues to be the A/V domain, where we are most
+useful. And, when we like a page layout program or an e-mail client on
+the BeOS, that sentiment doesn't change the nature of our platform.
+</p><hr><h2 id="BeDevTalk3-22">BeDevTalk Summary</h2><p>
+BeDevTalk is an unmonitored discussion group in which technical
+information is shared by Be developers and interested parties. In this
+column, we summarize some of the active threads, listed by their subject
+lines as they appear, verbatim, in the mail.
+</p><p>
+To subscribe to BeDevTalk, visit the mailing list page on our web site:
+http://www.be.com/aboutbe/mailinglists.html.
+</p><h3 id="id703520">NEW</h3><h4 id="id703526">Subject:BLooper/multiple inheritance</h4><table class="questions"><tbody><tr><td>Q:</td><td><p>
+Is this a bug? AK
+</p></td></tr><tr><td>A:</td><td><p>
+<code>BLooper</code> and multiple inheritance??
+</p></td></tr></tbody></table><p>
+Multiple inheritance questions:
+</p><table class="questions"><tbody><tr><td>Q:</td><td><p>
+Given...
+</p><pre class="cpp">
+class C : public A, public B {...}
+</pre><p>
+...why does the <code>A</code> destructor not get
+called when a <code>C</code> object is deleted?
+</p></td></tr><tr><td>A:</td><td><p>
+Most likely because the <code>A</code> destructor probably isn't declared <code>virtual</code>.
+The same problem holds for single inheritance: If you use a base class
+pointer (<code>A</code>) to point to a derived instance (<code>C</code>)
+and then delete <code>A</code>, the <code>C</code>
+destructor will only be called if the <code>A</code> destructor is <code>virtual</code>. (And note
+that virtual destructor declaration is inherited; if <code>virtual ~A();</code> then
+the destructors of all classes that inherit from <code>A</code> will be virtual.)
+</p></td></tr><tr><td>Q:</td><td><p>
+What's the trick to getting the "diamond" problem (<code>D</code> derives from <code>B</code> and
+<code>C</code>; <code>B</code> and <code>C</code> both derive from <code>A</code>) to compile properly?
+</p></td></tr><tr><td>A:</td><td><p>
+<code>B</code> and <code>C</code> derivation (from <code>A</code>) must be virtual:
+</p><pre class="cpp">
+class B : virtual public A { ... }
+class C : virtual public A { ... }
+</pre><p>
+Otherwise, <code>D</code> will end up with two <code>A</code> instances.
+</p></td></tr></tbody></table><h4 id="id703735">Subject: BTextControl cannot be made uneditable</h4><p>
+Wendell Beckwith has noticed that you can't set a <code>BTextControl</code>'s text
+view object to be uneditable until after the control has been added to
+its window. In other words, this is no good:
+</p><pre class="cpp">
+control-&gt;TextView()-&gt;MakeEditable(false);
+window-&gt;AddChild(control);
+/* The text view is still edible. */
+</pre><p>
+Why should this be? Peter Potrebic suggests that instead of setting the
+text view's editable state, you should simply set the control to be
+disabled. But, responded Mr. Beckwith, disabling the control affects the
+control's label (it turns gray). Why should the two states (text
+editability and label appearance) be tied together?
+</p><h4 id="id703800">Subject:Shared libs on Intel</h4><p>
+From Sander Stoks, a question and a plea:
+</p><p>
+“I searched the FAQ, searched BeGeek.com, tried everything. How does one
+make (use of) a shared lib on R3/Intel? [And] _please_ don't tell me that
+I will have to add <code>__declspec()</code> stuff to all that code...”
+</p><p>
+Jon Watte responded to Mr. Stoks question, but couldn't satisfy the
+no-declspec request:
+</p><p>
+“The easiest fix is to have a file <code>Exports.h</code>
+which <code>__declspec()</code>-s all
+your classes, and include this file first in each and every one of your
+header files. You also need to <code>__declspec(dllimport)</code> the same entities
+that you previously exported when you get around to using the shared
+library.
+</p><p>
+Also, you need to include the <code>init_term_dyn.o</code>
+file among your libraries
+for static initialization to happen correctly.”
+</p><p>
+Chris Herborth seconded the spirit of Mr. Stoks' letter:
+</p><p>
+“Just fix the damn development tools. &gt;}:-( There should be NO DIFFERENCE
+when building an app/library/shared library for BeOS, whether you're on
+PowerPC or x86.”
+</p><p>
+There was a groundswell of support for the position, which is, in
+essence, that Be should concentrate more on the performance, robustness,
+and portability of the development tools. Fred Fish gave a reasoned
+response to the escalating criticism:
+</p><p>
+“Although I'm not thrilled about the current tools situation with all the
+'windows cruft', I've learned to hold my nose and just get on with
+work... I'm still hoping that someday we will have the opportunity to
+either hide this stuff better or dump it entirely. Whether that point is
+months from now or a few years down the road, I think it will eventually
+happen.”
+</p><p>
+So how should Be go about "transitioning" to new tools? Wendell Beckwith
+says drop the hammer:
+</p><p>
+“If Be ... should redraw the line for backwards compatibility and adopt a
+single object/executable file format that works across all of their
+architectures, then I believe the users/developers would rather bite the
+bullet now than wait until later when Be software is more numerous and
+doing something like this will be much harder to pull off.”
+</p><p>
+The thread concentrated, thereafter, on itchy symbol exportation/library
+inclusion details. For more info on the topic, see "Project Libraries"
+and "Building a Library" in
+http://www.be.com/documentation/rel_notes/R3DevLayout.html
+</p><h4 id="id703925">Subject:Wizards</h4><p>
+Does the BeOS have any "Wizard" API? (According to Mark B. Elrod, a
+Wizard is a “dialog which guides you through a process...It is most often
+used for installers and things that need to gather info.”)
+</p><p>
+You can, of course, build a Wizard-like UI yourself from windows,
+textviews, buttons and bows. But should there be a specialized panel
+class that knows how to draw and apply back/forward labels to successive
+"slides"? Factotum Jon Watte rushed out and wrote one, damn it:
+ftp://ftp.b500.com/pub/BeOS/wizard.zip
+</p><h4 id="id703952">Subject:What happened to the inherited keyword?</h4><p>
+It's dead. But, as Jon Watte pointed out:
+</p><p>
+“You can use templates for the same effect. Or just make the rule that
+every class...should have a private typedef of inherited:”
+</p><pre class="cpp">
+class MyClass : public BView
+{
+public:
+
+private:
+    typedef BView inherited;
+};
+</pre><p>
+“Making it private means it won't clash with further subclasses of
+MyClass.”
+</p>

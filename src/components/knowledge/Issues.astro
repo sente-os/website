@@ -1,0 +1,29 @@
+---
+import { day, type Issue } from "@content/newsletters";
+
+interface Props {
+  list: Issue[];
+  /** Where the issues are, each at its id. */
+  at: string;
+}
+
+const { list, at } = Astro.props;
+---
+
+<ol class="mx-auto grid max-w-page gap-8">
+  {
+    list.map(({ id, date, articles }) => (
+      <li class="split gap-y-2 border-t border-(--rule) pt-4">
+        <h2 class="font-medium"><a class="link-quiet" href={`${at}${id}/`}>{day(date)}</a></h2>
+        <ul class="grid gap-2">
+          {articles.map(({ id: article, title, by }) => (
+            <li class="wrap-anywhere">
+              <a class="link-quiet mr-2" href={`${at}${id}/#${article}`}>{title}</a>
+              {by && <span class="inline-block text-sm text-mute">{by}</span>}
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+</ol>

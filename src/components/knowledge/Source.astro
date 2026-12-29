@@ -1,0 +1,14 @@
+---
+import { newsletters } from "@content/newsletters";
+
+interface Props {
+  /** The issue's own page on Haiku's site. */
+  href?: string;
+}
+
+const { href = newsletters.source } = Astro.props;
+---
+
+<p class="text-xs text-mute">
+  © ACCESS Co., Ltd., <a class="link" href={href} target="_blank">from haiku-os.org</a>, under <a class="link" href={newsletters.licence} target="_blank">CC BY-NC-ND 3.0</a>. The words are unchanged, and some links in them no longer work.
+</p>

@@ -1,0 +1,761 @@
+<h2 id="Engineering3-8">Be Engineering Insights: Be Inc.'s "Swapping Bytes, Part III"</h2><p class="by">By Peter Potrebic</p><p>
+Seems as if every other week the Engineer Insight article discusses byte
+swapping. Must be that time because that's my topic today. Up until now
+we've always written about what one should do, in theory. Finishing up
+the first Intel release has given us all more practical experience and
+I'd like to share some of it with you.
+</p><p>
+There are several sections of the API, including the <code>BMessage</code> class and
+file attributes, where dealing with endian issues might effect your
+coding habits. I'll discuss the <code>BMessage</code> class in this article and leave
+the file attributes case for a later article.
+</p><p>
+The <code>BMessage</code> class does lots of work for you in terms of byte ordering.
+If you are just reading and writing standard data types to <code>BMessage</code>s then
+you needn't fret about byte ordering. By "standard" I mean all the data
+types (with three exceptions) defined in
+<code>support/TypeConstants.h</code>.
+</p><p>
+For example, if you have code like the following:
+</p><pre class="cpp">
+// code that writes your data into a message
+msg-&gt;AddString("label", text);
+msg-&gt;AddInt32("weight", weight);
+msg-&gt;AddMessenger("return_ref", some_messenger);
+
+// let's save this message to a file
+msg-&gt;Flatten(&amp;some_file);
+
+...
+// That file can now be moved to another platform. What
+// happens isn't under your program's control.
+...
+
+// let's read that message out of a file
+msg-&gt;Unflatten(&amp;some_file);
+
+// code that reads your data out of a message
+msg-&gt;FindString("label", &amp;text);
+msg-&gt;FindInt32("weight", &amp;weight);
+msg-&gt;FindMessenger("return_ref", &amp;some_messenger);
+</pre><p>
+In the above code you don't have to worry about byte ordering. If the
+file is moved across platforms the system (the
+<code>Flatten</code>/<code>Unflatten</code> calls
+themselves) will handle any byte ordering issues. The same is true if the
+message is flattened into any sort of buffer and then moved to another
+platform. An example of this would be if you flattened a message and
+saved it in an attribute of some file.
+</p><p>
+The three exceptions mentioned above are <code>B_ANY_TYPE</code>,
+<code>B_RAW_TYPE</code>, and
+<code>B_OBJECT_TYPE</code>. The first type, <code>B_ANY_TYPE</code>, isn't really a type. The
+latter two types have arbitrary and undefined formats. They can be
+anything, so there is no way that the system can properly swap bytes
+between Intel and PPC platforms.
+</p><p>
+Also, it is the developers responsibility to swap any custom data types
+that you add to a message. Here's an example:
+</p><pre class="cpp">
+struct my_info {
+    int32  weight;
+    char   bx[2];
+    float  percent_done;
+};
+
+...
+my_info  info;
+// info gets filled in with data
+
+// now you add data of this type to a message
+msg-&gt;AddData("data", 'myin', &amp;info, sizeof(my_info));
+</pre><p>
+Now if <code>msg</code> is flattened and moved to platform with differing endianness
+you'll have to deal with byte swapping:
+</p><pre class="cpp">
+my_info  info;
+void     *raw;
+ssize_t  size;
+
+msg-&gt;FindData("data", 'myin', &amp;raw, &amp;size);
+// raw points to raw/unswapped data, not necessarily a
+// valid my_info structure. If endianness of this platform
+// differs from source platform then work needs to be done.
+</pre><p>
+One option is to add a field to the my_info struct specifying the
+endianness of the data as written. The other option is to redo the data
+structure so that it is endian insensitive. For more details on dealing
+with vanilla C structures such as my_info see Brad Taylor's Engineering
+Insights articles in
+issue 2-#9 and
+issue 2-#45 of the Newsletter:
+</p><p>
+Another alternative that I'll discuss in detail is using the <code>BFlattenable</code>
+class. Using this class can make handling custom data structures somewhat
+easier. Let's redo the above example of a C structure (my_info) using the
+<code>BFlattenable</code> class:
+</p><pre class="cpp">
+struct TMyData : public BFlattenable {
+    // here's my data
+    int32  weight;
+    char   bx[2];
+    float  percent_done;
+
+virtual status_t Flatten(void *buffer, ssize_t size) const;
+virtual status_t Unflatten(type_code c, constvoid *buf,
+                           ssize_t size);
+
+// overrides for other functions are omitted to keep example small
+};
+</pre><p>
+The <code>BFlattenable</code> class gives you nice bottlenecks for moving data in and
+out of <code>BMessages</code>, files, or file attributes. These bottlenecks give you a
+framework for dealing with byte ordering. As always you have two options
+for dealing with this issue:
+</p><ul><li><p>
+Write out data in natural order and swap when needed on read.
+</p></li><li><p>
+Write out data in canonical format and swap when needed on read.
+</p></li></ul><h3 id="id665402">Write out data in natural order</h3><p>
+In this scenario the flatten code will save the flag indicating the
+endianness of the source platform. The unflatten code will compare that
+against the current platform's endianness and swap when necessary.
+</p><pre class="cpp">
+status_t TMyData::Flatten(void *buffer, ssize_t size) const
+{
+  char *p = (char *) buffer;
+  // need to save a flag indicating the current platform. So
+  // we remember if this platform is little endian. The
+  // FlattenSize function must account for this extra space.
+  *p++ = B_HOST_IS_LENDIAN;
+
+  // now save the rest of the data in natural format
+  *((int32 *)p) = weight;
+  p += sizeof(int32);
+
+  *p++ = bx[0];
+  *p++ = bx[1];
+
+  *((float *)p) = percent_done;
+
+  return B_OK;
+}
+
+status_t TMyData::Unflatten(type_code c, constvoid *buf,
+  ssize_t size)
+{
+  const char  *p = (const char *) buf;
+  uint8       endian;
+  bool        must_swap;
+
+  // read the endian flag saved by the Flatten call
+  endian = *((uint8 *) p++);
+
+  // compared the saved value with current value
+  must_swap = (endian == B_HOST_IS_LENDIAN);
+
+  // must_swap will only be true in the source and
+  // destination have different byte ordering
+
+  // now simply read out the data
+  weight = *((int32 *) p);
+  p += sizeof(int32);
+
+  bx[0] = *p++;
+  bx[1] = *p++;
+
+  percent_done = *((float *) p);
+
+  // now swap the data if needed
+  if (must_swap) {
+    weight = B_SWAP_INT32(weight);
+    percent_done = B_SWAP_FLOAT(percent_done);
+    // don't need to swap the bx chars.
+  }
+  return B_OK;
+}
+</pre><h3 id="id665751">Write out data in canonical format</h3><p>
+In this scenario the code always writes out the data in little endian
+format (choosing between big or little endian is up to the developer). In
+this case an extra <code>flag</code> field isn't needed.
+</p><pre class="cpp">
+status_t TMyData::Flatten(void *buffer, ssize_t size) const
+{
+  char *p = (char *) buffer;
+
+  // Decided to always write the data in little endian
+  // format. So we'll write data using the HOST_TO_LENDIAN
+  // macros.
+
+  *((int32 *)p) = B_HOST_TO_LENDIAN_INT32(weight);
+  p += sizeof(int32);
+
+  *p++ = bx[0];
+  *p++ = bx[1];
+
+  *((float *)p) = B_HOST_TO_LENDIAN_FLOAT(percent_done);
+
+  return B_OK;
+}
+
+status_t TMyData::Unflatten(type_code c, constvoid *buf,
+  ssize_t size)
+{
+  const char  *p = (const char *) buf;
+  uint8      endian;
+  bool        must_swap;
+
+  // We know that the data was saved in little endian
+  // format. So read in the data using the appropriate
+  // macros from support/ByteOrder.h
+
+  weight = B_LENDIAN_TO_HOST_INT32(*((int32 *) p));
+  p += sizeof(int32);
+
+  bx[0] = *p++;
+  bx[1] = *p++;
+
+  percent_done = B_LENDIAN_TO_HOST_INT32(*((float *) p));
+  return B_OK;
+}
+</pre><p>
+And there you have it. Hopefully this helps clarify how to use <code>BMessage</code>s
+in a multi-endian world. It's the PC thing to do.
+</p><hr><h2 id="DevWorkshop3-8">Developers' Workshop: Of Indexes And entry_refs</h2><p class="by">By Stephen Beaulieu</p><p>
+One of the great features of the BeOS is the ability to query information
+about files' attributes. This is both useful in programming and for the
+general user wanting to find files that meet certain criteria. The
+mechanism behind queries is a series of attribute indices that list the
+files that can be searched given a particular attribute and value.
+</p><p>
+Indices are volume-specific, meaning that different volumes connected to
+your machine can have different indexed attributes. Furthermore, an
+attribute index is only updated whenever a matching attribute is written.
+So any files on the volume before the index is created are not listed.
+The BeOS does not step through and examine all of the files on the volume
+every time an index is created (that could be a lengthy process on a
+large volume.)
+</p><p>
+This week's sample code allows you to selectively re-index files to make
+sure that all of their attributes are up-to-date in the attribute
+indices. Indexer is comprised of a <code>BApplication</code> class that examines
+entry_refs, various <code>InfoView</code> classes
+that process and display information
+about these refs, and some global indexing functions. There is an
+<code>InfoView</code> for each type of entry: File, SymLink, Directory and Volume.
+These classes combine to give you detailed information about each dropped
+ref in addition to re-indexing any referenced files that need it.
+</p><p>
+When a reference to a file, directory, symbolic link, or volume enters
+Indexer, more often than not it arrives in the form of an entry_ref. Full
+details about entry_refs can be found in
+<code>Entry.h</code>, but quickly an
+entry_ref specifies the location of a potential file on disk by
+specifying a device number, a directory number, and a name. Paths also
+specify location in a similar manner, and throughout Indexer you will see
+various translations between these two entry formats. One thing to note,
+however, is that entry_refs should not be stored on disk, as the device
+number can change between boots. entry_refs saved to disk, and then
+copied in a file to another disk will just not work when unpacked on the
+other side. Use paths if you need to save the location of an entry to
+disk.
+</p><p>
+When items are selected and dropped on Indexer's icon or one of its
+windows from the Tracker, the refs come bundled in either a
+<code>B_REFS_RECEIVED</code> or <code>B_SIMPLE_DATA</code> message. Both of these messages are
+similar: The real meat of the message is bundled into the "refs" members.
+Parsing the message to get the references is the first task.
+</p><pre class="cpp">
+void Indexer::RefsReceived(BMessage *msg)
+{
+  uint32     type;
+  int32      count;
+  entry_ref  ref;
+
+  msg-&gt;GetInfo("refs", &amp;type, &amp;count);
+  if (type != B_REF_TYPE)
+    return;
+  for (int32 i = --count; i &gt;= 0; i--) {
+    if (msg-&gt;FindRef("refs", i, &amp;ref) == B_OK) {
+      EvaluateRef(ref);
+    }
+  }
+}
+</pre><p>
+Each entry_ref pulled out of the message is passed
+along to <code>EvaluateRef()</code>
+to start our real work. Indexer also accepts arguments from the
+command-line which are processed in its <code>ArgvReceived()</code> function. Any
+paths present are translated into entry_refs with the
+<code>get_ref_for_path()</code>
+function, and the resulting refs are also passed to <code>EvaluateRef()</code>.
+</p><pre class="cpp">
+status_t Indexer::EvaluateRef(entry_ref &amp;ref)
+{
+  struct stat st;
+  BEntry entry;
+
+  if (entry.SetTo(&amp;ref, false) != B_OK)
+    return B_ERROR;
+  if (entry.GetStat(&amp;st) != B_OK)
+    return B_ERROR;
+  if (S_ISLNK(st.st_mode))
+    return HandleLink(ref, st);
+  else if (S_ISREG(st.st_mode))
+    return HandleFile(ref, st);
+  else if (S_ISDIR(st.st_mode)) {
+    BDirectory dir;
+    if (dir.SetTo(&amp;ref) != B_OK)
+      return B_ERROR;
+    if (dir.IsRootDirectory())
+      return HandleVolume(ref, st, dir);
+    else
+      return HandleDirectory(ref, st, dir);
+  }
+}
+</pre><p>
+The first thing we want to do is determine exactly what type of entry_ref
+we have gotten. To do this we need to get a stat structure. The stat
+structure provides a host of information about entries, including the
+flavor of the node, and creation and modification times. To get the stat
+we need an instance of the <code>BStatable</code> class, and
+<code>BEntry</code> is an easy one to
+get. As we want to be able to tell if we have a symbolic link, we inform
+<code>BEntry</code>::<code>SetTo()</code> to not traverse any links it finds.
+</p><p>
+We can then proceed to get the stat and discover what type of entry we
+have. If we discover a file or a symlink, we simple start to handle them.
+If we find a directory we need to do a little bit more examination to
+determine whether we have a normal directory or a volume. Volumes are
+represented as directories that live in the root of the file system. To
+determine which type we have we create a BDirectory and ask it if it is a
+root directory. If it is, we handle it as a volume, if not we handle it
+as a directory.
+</p><p>
+As Indexer is a fairly large bit of sample code, I won't go into all of
+the details of processing each entry type. Instead I'll simply point out
+some of the more interesting bits, and leave you to examine the rest of
+the sample code in more depth later.
+</p><h3 id="id666594">Volumes</h3><p>
+As I mentioned above, I determine that I have a volume when I receive a
+reference to a root directory. The next step is to discover exactly what
+volume I am supposed to examine.
+</p><p>
+This is trickier than you might think, as there is not a convenient
+<code>GetVolume()</code> function in the <code>BDirectory</code>
+class. My first thoughts were to
+use the device ID contained in the entry_ref. While this might seem to be
+a good idea, it doesn't actually work. The problem is that root is a
+virtual device, and the device ID listed corresponds to it, and not to
+the volume I want to explore. So I turned to the <code>BVolumeRoster</code> class so I
+could step through each mounted volume and see if I can find a root
+directory that matches mine. The code looks like this:
+</p><pre class="cpp">
+status_t Indexer::HandleVolume(entry_ref &amp;ref,
+  struct stat &amp;st, BDirectory &amp;dir)
+{
+  BVolumeRoster vol_roster;
+  BVolume       vol;
+  BDirectory    root_dir;
+  dev_t         device;
+
+  while (vol_roster.GetNextVolume(&amp;vol) == B_NO_ERROR) {
+    vol.GetRootDirectory(&amp;root_dir);
+    if (root_dir == dir)
+      break;
+  }
+    // build the info window and the like
+  ...
+}
+</pre><p>
+I then proceed to create my <code>InfoView</code>, with gathers up a ton of
+information about the volume (essentially every detail that the <code>BVolume</code>
+class can muster) and displays it the user. Among the information
+presented is a list of all of the indexed attributes on the volume. I
+collected this with a global function I defined called
+<code>get_attribute_indices()</code>.
+</p><pre class="c">
+extern status_t
+  get_attribute_indices(dev_t device, BList &amp;index_list)
+{
+  DIR           *index_dir;
+  struct dirent *index_ent;
+
+  index_dir = fs_open_index_dir(device);
+  if (!index_dir)
+    return B_ERROR;
+  while (index_ent = fs_read_index_dir(index_dir)) {
+    char *text = strdup(index_ent-&gt;d_name);
+    index_list.AddItem(text);
+  }
+  fs_close_index_dir(index_dir);
+  return B_OK;
+}
+</pre><p>
+This function opens the volume's index directory, gets the name of every
+attribute found there, adds them to the list, and then closes the
+directory. Note that it is very important to close the index directory,
+or you will be unable to unmount its volume.
+</p><p>
+You might also notice that I did not traverse the entire volume indexing
+every file. I could easily do this, but I figured that it made more sense
+to just display a list of all of the indexed attributes instead. The code
+could easily be modified to do so by borrowing the appropriate functions
+from <code>dInfoView</code>.
+</p><h3 id="id666896">Directories</h3><p>
+I do traverse directories and re-index all of the files found there, as
+well as collect a bunch of information about the contents of the
+directory. The two functions of most interest in the dInfoView class are
+the <code>TraverseDirectory()</code> and
+<code>EvaluateRef()</code> functions. <code>TraverseDirectory()</code>
+is a very standard way to step through all of the items in a directory.
+It gets an entry_ref for each item found in the directory and calls
+<code>EvaluateRef()</code> on it. I could also achieve the same result by iterating
+through the directory with <code>GetNextEntry()</code>
+(or <code>GetNextDirent()</code> for that
+matter), I simply chose to use entry_refs.
+</p><pre class="cpp">
+void dInfoView::TraverseDirectory(BDirectory &amp;dir)
+{
+  entry_ref ref;
+
+  while(dir.GetNextRef(&amp;ref) != B_ENTRY_NOT_FOUND) {
+    EvaluateRef(ref);
+  }
+}
+</pre><p>
+<code>EvaluateRef()</code> is called for every item found in the directory. The type
+of entry is discovered and processed accordingly: sub-directories are
+traversed, files are indexed, and symlinks are noted. Statistics are kept
+for each type of item, including a count of how successfully a file was
+re-indexed. I'll get to the <code>reindex_node()</code> call when I discuss files a
+little later.
+</p><pre class="cpp">
+void dInfoView::EvaluateRef(entry_ref &amp;ref)
+{
+  struct stat st;
+  BEntry entry;
+
+  if (entry.SetTo(&amp;ref, false) != B_OK)
+    return;
+  fEntryCount++;
+  entry.GetStat(&amp;st);
+  if (S_ISLNK(st.st_mode))
+    fLinkCount++;
+  else if (S_ISREG(st.st_mode)) {
+    if (ref.device != fRef.device) {
+      fInvalidCount++;
+      return;
+    }
+    fFileCount++;
+    BNode node;
+    if (node.SetTo(&amp;ref) != B_NO_ERROR) {
+      fInvalidCount++;
+      return;
+    }
+    status_t status = B_OK;
+    status = reindex_node(node, *fIndexList);
+    if (status == INDEXED)
+      fIndexed++;
+    else if (status == PARTIAL_INDEXED)
+      fPartialIndexed++;
+    else
+      fNotIndexed++;
+  }
+  else if (S_ISDIR(st.st_mode)) {
+    BDirectory dir;
+    if (dir.SetTo(&amp;ref) != B_OK) {
+      fInvalidCount++;
+      return;
+    }
+    if (dir.IsRootDirectory())
+      fInvalidCount++;
+    else {
+      fSubDirCount++;
+      TraverseDirectory(dir);
+    }
+  }
+}
+</pre><h3 id="id667275">Symbolic Links</h3><p>
+Symlinks are by far the easiest class to deal with. A <code>BSymLink</code> is created
+and information about it is displayed. The main bit of information is
+whether the link is relative or absolute, and the actual path to the
+linked to node. This information is retrieved with the <code>ReadLink()</code>
+function.
+</p><p>
+I'll also note that all of the <code>InfoView</code>s collect some generic information
+about the entries they receive, namely the creation and modification time
+of the entry, its path, and its name.
+</p><p>
+Finally I'll note some peculiarities about processing links. When the
+Tracker bundles up a <code>B_SIMPLE_DATA</code>
+message to drop on the window of an
+application, it simply gets the entry_ref of all of the items selected.
+</p><p>
+When dropping onto the icon of an application, however, the Tracker looks
+at a lot of information about the file, in an attempt to discover whether
+the application knows how to handle that type. In the process of doing
+this, the entry_ref for a link is traversed. This means that to get an
+<code>lInfoView</code> in Indexer
+you need to reference the link through the command
+line, or to drop the link onto a window. The current behavior is being
+looked at internally, and we hope to have some sort of resolution for
+Release 4.
+</p><h3 id="id667352">Files</h3><p>
+Finally we come to the heart of the original program design, the
+re-indexing of a file. To complete this action we need to get a list of
+the attributes that are indexed on the volume (the <code>get_volume_indices()</code>
+function described above). We then create a <code>BNode</code> from the ref in order
+to have access to the node's attributes, and pass it to the global
+<code>reindex_node()</code> function.
+</p><pre class="cpp">
+extern status_t reindex_node(BNode &amp;node, BList &amp;index_list)
+{
+  attr_info info;
+  status_t  status = B_OK;
+  int32     to_be_indexed = 0;
+  int32     indexed = 0;
+  int32     not_indexed = 0;
+  int32     size = 1024;
+  char      *value = (char *) malloc(size * sizeof(char));
+
+  //rewrite all of the appropriate attributes
+  for (int32 i = 0; i &lt; index_list.CountItems(); i++) {
+    char *attr = (char *) index_list.ItemAt(i);
+    if (node.GetAttrInfo(attr, &amp;info) == B_OK) {
+      to_be_indexed++;
+
+      // adjust the size of our static buffer if necessary
+      if (info.size &gt; size) {
+        value = (char *) realloc(value, info.size);
+        size = info.size;
+      }
+
+      if (node.ReadAttr(attr, info.type, 0,
+                        value, info.size) &gt; 0) {
+        if (node.WriteAttr(attr, info.type, 0,
+                           value, info.size) &gt; 0)
+          indexed++;
+        else not_indexed++;
+      }
+      else not_indexed++;
+    }
+  }
+
+  free(value);
+  value = NULL;
+
+  if (to_be_indexed &gt; 0) {
+    if (indexed &gt; 0) {
+      if (not_indexed &gt; 0)
+        return PARTIAL_INDEXED;
+      else
+        return INDEXED;
+    }
+    else return NOT_INDEXED;
+  }
+  else return NOT_INDEXED;
+}
+</pre><p>
+<code>reindex_node()</code> steps through the list of indexed attributes and calls
+<code>BNode</code>::<code>GetAttrInfo()</code> to see if the node has a matching attribute. If so,
+<code>ReadAttr()</code> is used to read the value into the buffer, and if successful,
+the same value is written back with <code>WriteAttr()</code>. Simply rewriting the
+attribute will cause it to be added to the index if not already present.
+</p><p>
+A running count of the matching attributes and whether they were
+successfully rewritten is kept, and the function returns a status
+detailing whether the file was indexed successfully, partially, or not at
+all.
+</p><p>
+The <code>fInfoView</code> also compiles a list of all of the file's attributes for
+display purposes. <code>GetAttributes()</code> steps through the file's attribute
+directory and adds the name of each attribute to a list.
+</p><pre class="cpp">
+void fInfoView::GetAttributes(BNode &amp;node, BList &amp;list)
+{
+  char attr_buf[B_ATTR_NAME_LENGTH];
+
+  node.RewindAttrs();
+  while (node.GetNextAttrName(attr_buf) == B_NO_ERROR) {
+    char *string = strdup(attr_buf);
+    list.AddItem(string);
+  }
+}
+</pre><p>
+As a last note on files, the <code>fInfoView</code> also discovers the MIME-type of
+the file through use of <code>BNodeInfo</code>::<code>GetMimeType()</code>.
+</p><p>
+Finally, some last notes, suggestions, caveats and plans. There are a
+series of volumes that cannot be accessed through the Tracker (such as
+<code>/dev</code> or
+<code>/pipe</code>) that information can be gotten about through the
+command-line. Take a look at a couple of them and see what can be seen
+(although not much will be seen in the virtual file systems in the way of
+files, the info windows usually fail.)
+</p><p>
+I also want to note that the code for displaying the information is
+probably not how the interface guys would want to see it done. Use the
+sample code to look at the Storage Kit classes, not as a pristine example
+of Interface Kit code.
+</p><p>
+I'll continue to update Indexer in the future, and I would love to hear
+of any improvements you make. Upcoming features might include code to
+remove and create indexes, as well as a look into whether passing <code>BEntry</code>s
+or entry_refs is more efficient.
+</p><p>
+In the meantime, Indexer can be found at:
+ftp://ftp.be.com/pub/samples/storage_kit/obsolete/Indexer.zip.
+</p><p>
+I'll be back next week with Victor Tsou from the Doc Team. We'll be
+filling you in on many of the things you'll want to know about the
+upcoming Release 3 release of the BeOS for Intel. Until then...
+</p><hr><h2 id="Gassee3-8">Driver Education</h2><p class="by">By Jean-Louis Gassée</p><p>
+This isn't about my college-bound son and the education of our auto
+insurance company. It's an attempt to put some thoughts on electronic
+paper concerning the sea of driver trouble ahead of us.
+</p><p>
+Once upon a time, we had totally proprietary hardware. This was at the
+very beginning of the company, when multiprocessor hardware was the
+province of high-end servers and workstations, not down to the
+$2000-$3000 level as it is today (see the Ming specials at
+http://www.be.com/support/guides/ming-specials.html).
+</p><p>
+In the beginning, we were in the position of having to design I/O cards
+and write the drivers. Now though, we are in the retroactively obvious
+situation where we can benefit from other people's investment in
+chipsets, motherboards, and I/O devices, and focus our efforts on the OS.
+</p><p>
+But the abundance of riches comes at a price: how can we get drivers to
+support this wonderful wacky world of PC add-ons? Put another way, some
+observers have attributed OS/2's failure to a paucity of drivers.
+Customers eager for an alternative to Windows were disappointed to find
+that their interface cards and peripherals weren't always supported by
+IBM or by the hardware add-on manufacturer. Are we going to disappoint
+hopeful BeOS users in the same way? Are we going to bleed to death
+attempting to write drivers or cajoling vendors for support?
+</p><p>
+The hidden pivot in the argument is the comparison to OS/2. If indeed, we
+come out of nowhere representing ourselves as a general-purpose OS ready
+for mainstream consumption, then we face an impossible challenge. Put
+another way, OS/2 positioned itself as an alternative to Windows and
+failed to deliver what turned out to be an impossible proposition, better
+DOS than DOS, better Windows than Windows.
+</p><p>
+The BeOS is not a general-purpose OS, it is a complement or a supplement
+to Windows. The BeOS coexists with the general-purpose Windows as a
+specialized OS, just as Linux does. Fine, but what does it mean for the
+sea of drivers issue?
+</p><p>
+First, it means we have to keep setting expectations, just as we did in
+earlier days with tongue-in-cheek but serious surgeon general warnings:
+this product is unfit for consumption by normal humans. It still is and,
+just like Linux, will be for a long time—if not for ever.
+</p><p>
+As an industry such as ours mature, it will diversify, segment and
+specialize, and the thought that any OS has to be or do "everything"
+doesn't have to apply. More specifically, as we represent ourselves as
+the media OS, best fit for real-time WYSIWYG, the reality-based
+positioning, a Be, Inc. exclusive, translates into a focus set of
+hardware targets. This, in turn, translates into a finite set of drivers.
+That's what we have to define, that's what we have to communicate.
+</p><hr><h2 id="BeDevTalk3-8">BeDevTalk Summary</h2><p>
+BeDevTalk is an unmonitored discussion group in which technical
+information is shared by Be developers and interested parties. In this
+column, we summarize some of the active threads, listed by their subject
+lines as they appear, verbatim, in the mail.
+</p><p>
+To subscribe to BeDevTalk, visit the mailing list page on our web site:
+http://www.be.com/aboutbe/mailinglists.html.
+</p><h3 id="id668065">NEW</h3><h4 id="id668072">Subject: 128 file descriptors</h4><p>
+The file descriptor limit (128) was less controversial than the "how many
+threads should I spawn?" subtopic. A statement by Dominic Giampaolo...
+</p><p>
+“Unless you know what you're doing, creating more threads than there are
+CPUs in the system is probably not wise.”
+</p><p>
+...was jumped on (and, despite Sander Stoks plea for caution) taken out
+of context. The specifics of an app (what it's doing, how fast it needs
+to do it) will temper Dominic's rule of thumb. For example (from Peter
+Mogensen)...
+</p><p>
+“The reason I have to use lots of threads is that I have a lot of
+identical objects and I *need* one 'concurrency context' per object.
+...and for now I do *not* care about performance.”
+</p><p>
+Client management (one thread per client) was also cited as a legitimate
+use of "too many" threads.
+</p><h4 id="id668118">Subject: Interface issues</h4><h5>AKA: /File menu</h5><p>
+More menu talk: Should all documents have a main menu bar, and should
+that bar have a reliable set of submenus? (And should those submenus have
+submenus? etc.) Should the user be able to choose the menu style as an
+emulation of some other OS (gimme Mac menus... gimme Windows menus...
+gimme Amiga menus)? Taken out of context, Tyler Riti supplied the quote
+of the week:
+</p><p>
+“People think that if they can't see something, then it isn't there.”
+</p><p>
+(Is this not so?)
+</p><p>
+The discussion teetered on the verge of the old Dionysian/Apollonian
+argument that pits GUI customizability against consistency. Despite the
+high noise level, a number of valid suggestions were made, some of them
+bordering on the interesting.
+</p><p>
+“The global be_app variable could return a pointer to a <code>BMenu</code> or
+<code>BMenuItem</code> allowing the programmer to add application menu items or
+submenus to it's Icon/Label in the DeskBar.” (Scott Ahten)
+</p><p>
+“Somebody should create a set of standard translations [OK, Cancel, Open,
+etc.] that everyone can put in their apps to provide at least _some_
+internationality.” (Sean Gies)
+</p><p>
+“A floating app-level menu is not a terrible idea...we could have
+application level menus that are only visible when the application is in
+the foreground.” (Claude I. Denton)
+</p><p>
+“Make every toolbar dockable. If it's floating, all of the app's windows
+use the floating toolbar; if it's docked to a part of the window, each
+window has its own copy.” (Andi Payn)
+</p><p>
+And so on.
+</p><h4 id="id668211">Subject: How can I add icons to resources?</h4><p>
+You make an icon-sized image in IconWorld and add the image file to your
+BeIDE project expecting to be able to access the data as a resource of
+the app. But you can't. What's wrong? Brian Stern offered the following
+IDE guidelines:
+</p><p>
+“You need the resource to be in a file whose target info indicates that
+it has resources. The default is for any file with an extension of .rsrc
+to have its resources copied into the executable during link. Just add
+the resource files to the project and make. You can add as many resource
+files as you like to a project.
+</p><p>
+If that didn't work then either the target info in the Target prefs panel
+doesn't indicate that that file kind has resources, or there are no
+resources in the files.”
+</p><p>
+But, as Wendell Beckwith pointed out, IconWorld saves images as
+attributes, not resources. Mr. Beckwith has created an Attribute
+Convertor app that converts attributes to resources for just such
+situations.
+</p><h4 id="id668249">Subject: FTP</h4><p>
+<code>SO_REUSEADDR</code>—is it necessary? What is it? Scott Andrew says...
+</p><p>
+“[<code>SO_REUSEADDR</code>]... is what allows many users to connect the same IP. It's
+not necessary for FTP... [but is for a server].”
+</p><p>
+The right spirit, but, according to Howard Berkey, the wrong letter:
+</p><p>
+“You can still have many clients <code>connect()</code> to the same IP address/port
+without using <code>SO_REUSEADDR</code> by using
+<code>accept()</code> and <code>listen()</code>.”
+</p><p>
+Agreement all around.
+</p><h4 id="id668310">Subject: Be Newsletter Volume 2, Issue 7—February 18, 1998</h4><p>
+Pixel/coordinate confusion. Remember: 0+1 == 2. A rectangle that has a
+top left at pixel (0,0) and a bottom right at (1,1) touches 2 pixels on
+each side—but, nonetheless, it's a 1x1 rectangle. We've seen this
+discussion before, but never without some objection to the status quo
+coordination. You're all getting soft.
+</p>

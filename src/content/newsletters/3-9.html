@@ -1,0 +1,587 @@
+<h2 id="Engineering3-9">Be Engineering Insights: Fun with Tabs and Sliders</h2><p class="by">By Robert Chinn</p><p>
+When you receive Release 3 of the BeOS, among other grander and more
+important advances, you'll find that the Interface Kit now contains two
+more classes, <code>BTabView</code> and
+<code>BSlider</code>. Since they're new I'd like to
+introduce them and discuss how to use them.
+</p><p>
+A tabview is a simple container object that allows you to separate and
+present information in a clean, easily accessed fashion. Instead of using
+a pop-up menu to toggle between pages of information, you can use a
+tabview to provide an interface that presents topics and focused
+information to the user.
+</p><p>
+<code>BTabView</code> is a simple and pretty much self-contained class that doesn't
+require a lot of maintenance once it has been constructed. In its most
+basic form there are only two things you need to do to use a <code>BTabView</code>:
+construct it and add views to it.
+</p><pre class="cpp">
+BTabView* tab_container = new BTabView( BRect(0,0,320,240),
+    "tab container",
+    B_WIDTH_AS_USUAL,
+    B_FOLLOW_LEFT | B_FOLLOW_RIGHT,
+    B_WILL_DRAW | B_NAVIGABLE);
+</pre><p>
+This constructs an empty tab container and shows no tabs. As with most
+other simple <code>BView</code> derivatives, you pass in the
+<code>frame</code>, <code>name</code>,
+<code>resizing_mode</code>, and view <code>flags</code>.
+The only other item in the constructor for a
+tabview is the <code>button_width</code> parameter, which configures the width of each
+tab that the tabview presents. This parameter has three options, which
+are identical to those used in a <code>BAlert</code>:
+</p><pre>
+B_WIDTH_AS_USUAL   —sets the tab width to the
+                       default of 100
+B_WIDTH_FROM_WIDEST—bases all tab widths on the
+                       longest tab name
+B_WIDTH_FROM_LABEL —bases each tab width on
+                       its related name
+</pre><p>
+To add a tab to the tabview you need to call the following:
+</p><pre class="cpp">
+tab_container-&gt;AddTab(tab_view_1, NULL);
+</pre><p>
+where <code>tab_view_1</code> is a <code>BView</code> that contains the rest of the objects you
+want to present in this "page." The name of the tab associated with the
+page is the name of the view that you add in the <code>AddTab()</code> call. Also, the
+location of the view to be added, if set to 0,0, will be the left edge of
+the tab, just below and inside the box drawn by the tabview.
+</p><p>
+The optional parameter to the <code>AddTab()</code>
+method, in this case <code>NULL</code>, is a <code>BTab</code>
+pointer. The <code>BTab</code> class is a simple non-view class that simply draws to a
+target view. Using this parameter you can override the default <code>BTab</code>
+object and perform custom drawing for each individual tab.
+</p><p>
+As you make successive calls to <code>AddTab()</code>,
+</p><pre class="cpp">
+tab_container-&gt;AddTab( tab_view_2 );
+tab_container-&gt;AddTab( tab_view_3 );
+tab_container-&gt;AddTab( tab_view_4 );
+</pre><p>
+more tabs are added to the tabview. When the user clicks on any of these
+tabs, the view it is associated with is added to the tabview via
+<code>AddChild()</code>, and made visible, while the previous visible view is hidden as
+a result of <code>RemoveChild()</code>. That's all it takes to make a tabview functional
+in an application.
+</p><p>
+The second class I'd like to introduce is <code>BSlider</code>.
+Like <code>BTabView</code>, this is
+also a simple class, based on <code>BControl</code>, that presents itself as a slider
+control. As with any other <code>BControl</code>-based objects the construction is
+quite simple:
+</p><pre class="cpp">
+BSlider* slider = new BSlider ( BRect (0,0,100,10),
+    "slider",
+    "Some value:",
+    new BMessage('slde'),
+    0, 255,
+    B_BLOCK_THUMB);
+</pre><p>
+The first four parameters are the standard <code>BControl</code> parameters:
+<code>frame</code>,
+<code>name</code>, <code>label</code>, and <code>message</code>.
+The message is sent when you move the slider
+and release it. The fifth and sixth parameters are the <code>minimum</code> and
+<code>maximum</code> values for the slider. The last parameter is the thumb style,
+which can be set to one of two built-in thumbs, a rectangle (as used in
+the Keyboard preferences) or a triangle (as used in the Fonts
+preferences).
+</p><p>
+If you take a look at the VirtualMemory preferences application you'll
+notice that the bar color to the left of the thumb is different from the
+color to the right. To accomplish this, simply do the following:
+</p><pre class="cpp">
+rgb_color color;
+color.red = color.green = 102;
+color.blue = 152;
+color.alpha = 255;
+slider-&gt;UseFillColor(true, &amp;color);
+</pre><p>
+The callback method <code>UpdateText()</code> provides live updating of information. In
+this method you can call <code>Value()</code> or
+<code>Position()</code> to obtain information relating
+to the slider and return a string of text to present to the user; in its
+default state it simply returns <code>NULL</code>.
+</p><pre class="cpp">
+char*
+DemoSlider::UpdateText()
+{
+  char msg[32];
+
+  sprintf(msg, "The current value is: %i.", Value());
+  return msg;
+}
+</pre><p>
+The slider can have as many as four different labels or none. The
+standard <code>BControl</code> label is drawn at the top
+left; set via <code>SetLimitLabels()</code>
+(the minimum and maximum labels) in the bottom left and right; and the
+string returned from <code>UpdateText()</code> in the top right. If any of these labels
+is set to <code>NULL</code>, it will not be drawn.
+</p><p>
+To recap, here is a bit of code that builds two sliders in a two-tab
+tabview. The second slider is a custom slider to demonstrate use of the
+<code>UpdateText()</code> callback.
+</p><pre class="cpp">
+class DemoSlider : public BSlider {
+public:
+    DemoSlider(BRect frame, char *label, BMessage *msg,
+      int32 min, int32 max, thumb_style t);
+    ~DemoSlider();
+
+    char* UpdateText() const;
+
+private:
+  char* fStatus;
+};
+
+DemoSlider::DemoSlider(BRect frame, char *label,
+  BMessage *msg, int32 min, int32 max, thumb_style t)
+  : BSlider(frame,"demo slider",label,msg, min, max, t)
+{
+  // allocate some space for the string to be returned in
+  // UpdateText. use malloc so that Pavel will yell at me
+  fStatus = (char*)malloc(64);
+}
+
+DemoSlider::~DemoSlider()
+{
+  if (fStatus)
+    free(fStatus);
+}
+
+//  When the slider's Draw method is called, this method
+//  will also be called. If its return value is non-NULL,
+//  then it will be drawn with the rest of the slider
+char*
+DemoSlider::UpdateText() const
+{
+  if (fStatus &amp;&amp; Window()-&gt;Lock()) {
+    sprintf(fStatus,"Current value is %i",Value());
+    Window()-&gt;Unlock();
+    return fStatus;
+  } else
+    return NULL;
+}
+
+static void
+DoMe()
+{
+  //   construct a simple window
+  BWindow* a_window = new BWindow(BRect(25, 25, 345, 165),
+    "New Control Demo",
+    B_TITLED_WINDOW,
+    B_NOT_ZOOMABLE | B_NOT_RESIZABLE);
+
+  //  construct a tabview
+  //  make the tab width based on the widest label
+  BTabView* tab_container = new BTabView(
+    BRect(0, 0, 320, 140), "tab container",
+    B_WIDTH_FROM_WIDEST);
+  a_window-&gt;AddChild(tab_container);
+
+  //  do a quick calculation to determine the height of the
+  //  content region of the tabview
+  float contents_height =
+    tab_container-&gt;Bounds().Height() -
+      tab_container-&gt;TabHeight();
+  BRect contents_rect(0, 0, tab_container-&gt;Bounds().Width(),
+    contents_height);
+  BRect slider_rect(contents_rect);
+  slider_rect.InsetBy(25,25);
+
+  //  construct a view to hold the first control
+  //  the name of the tab associated with this view
+  //  will be the name of this view
+  BView* bg_1 = new BView(contents_rect,
+    "Slider with Block Thumb", B_FOLLOW_NONE, B_WILL_DRAW);
+
+  //  set the view to this control so that is blends in
+  //  with the tabview
+  //  set the alpha component so Hiroshi won't yell at you
+  bg_1-&gt;SetViewColor(216,216,216,255);
+
+  //  construct a slider with a block thumb
+  //  the message that it will send will have a 'what' of 'blok'
+  //  the minimum setting will be 0, the maximum will be 300
+  BSlider* block_thumb_slider = new BSlider(slider_rect,
+    "block thumb", "Slider Label", new BMessage('blok'), 0,
+    300, B_BLOCK_THUMB);
+
+  //  if this slider has the focus (set by tabbing to it),
+  //  the left and right arrows will move it by 10
+  block_thumb_slider-&gt;SetKeyIncrementValue(10);
+
+  //  add some labels
+  block_thumb_slider-&gt;SetLimitLabels("minimum", "maximum");
+
+  //  add some hash marks
+  block_thumb_slider-&gt;SetHashMarkCount(5);
+  block_thumb_slider-&gt;SetHashMarks(B_HASH_MARKS_BOTH);
+  bg_1-&gt;AddChild(block_thumb_slider);
+
+  //   make this view (and control) a tab of the tabview
+  tab_container-&gt;AddTab(bg_1);
+
+  //  construct a second view
+  BView* bg_2 = new BView(contents_rect,
+    "Slider with Triangle Thumb", B_FOLLOW_NONE, B_WILL_DRAW);
+  bg_2-&gt;SetViewColor(216,216,216,255);
+
+  //  construct a custom slider with a triangle thumb
+  //  when this slider is drawn, the text returned
+  //  from UpdateText will be drawn in the
+  //  upper right corner of the slider
+  DemoSlider* triangle_thumb_slider =
+    new DemoSlider(slider_rect,"", new BMessage('tri '), 1, 7,
+    B_TRIANGLE_THUMB);
+  triangle_thumb_slider-&gt;SetKeyIncrementValue(1);
+  triangle_thumb_slider-&gt;SetLimitLabels("one", "seven");
+  triangle_thumb_slider-&gt;SetHashMarkCount(7);
+  triangle_thumb_slider-&gt;SetHashMarks(B_HASH_MARKS_BOTTOM);
+
+  //  set the fill for left of thumb color
+  rgb_color c;
+  c.green = 102;
+  c.red = 102;
+  c.blue = 152;
+  triangle_thumb_slider-&gt;UseFillColor(true,&amp;c);
+
+  bg_2-&gt;AddChild(triangle_thumb_slider);
+
+  tab_container-&gt;AddTab(bg_2);
+
+  //  the list of tabs is 0 based, make the first tab active
+  tab_container-&gt;Select(0);
+
+  //   make the window visible
+  a_window-&gt;Show();
+}
+</pre><p>
+Both <code>BSlider</code> and <code>BTabView</code> are fairly simple. The goal was to make them
+not difficult to use or overbearing and complex objects. I hope that both
+of these objects suffice and that programmers find them useful. An
+example of the use of <code>BTabView</code> can be found in the Fonts preferences
+application. Examples of <code>BSlider</code> can be found in Keyboard, Mouse, and
+many other preference applications.
+</p><hr><h2 id="Marketing3-9">Making Money</h2><p class="by">By Dave Johnson</p><p>
+Good news: The BeOS is beginning to be noticed in the PC press.
+</p><p>
+More good news: Most of the "media" companies I talk to tell me they
+realize that media applications will eventually HAVE TO be on the BeOS to
+be competitive, and sooner rather than later.
+</p><p>
+Every day it looks more and more like the BeOS will emerge as the OS of
+choice for media development. If you're writing a media application and
+you're reading this Newsletter, you are in the right place.
+</p><p>
+You're also in the right place to make money writing software that is not
+media-oriented. One good bet right now is developer tools: the BeOS for
+Intel offers you a fresh shot at the same developers you're trying to
+sell to right now. Another wide-open area to consider is utilities of all
+kinds.
+</p><p>
+Here are some tips on making money selling software for the BeOS:
+</p><p>
+Be offers BeOS software developers a unique opportunity to reach their
+potential market through our BeWare listings. The web orientation of our
+CDs and downloadable OS make it a safe bet that most BeOS users will
+visit the BeWare site. This immediate visibility to the user base of an
+OS is a new concept that gives BeOS software developers a terrific—and
+inexpensive—head start at reaching a market.
+</p><p>
+Need proof that this concept works? BeWare had 36,000 hits last week and
+18,791 files were downloaded. Keep in mind that's for the Power Mac BeOS
+only, with the Mac at 2.6% market share.
+</p><p>
+So get something up on BeWare! Make sure that your BeWare listings are up
+to date, informative, benefit-oriented, and that they SELL your products.
+If you're not up on BeWare yet, you're missing out.
+</p><p>
+There's another reason to get your product up on BeWare: publishers are
+entering the BeOS market and they're looking for products and
+programmers. What better way to reach them than via BeWare? Read my
+article "How to Finish a Product,"
+http://www.be.com/aboutbe/benewsletter/Issue98.html#Developer. Stop
+adding features and ship what you have to BeWare! (You can always put the
+rest in version 2.)
+</p><p>
+At your end of the sales process, do you have a web site ready? Your own
+web site is your primary BeOS sales tool after BeWare! The BeWare site
+will send many software-hungry customers your way, so you should have
+your web site ready to accommodate them. Is the entry page of your web
+site clear, informative, and sales oriented? Does your web site direct
+the customer to product information? Do you have clear, benefit-oriented
+descriptions of your products? Benefits, benefits, benefits—stress
+benefits. Repeat your message, repeatedly.
+</p><p>
+Do you have order forms? Do you accept credit cards? Do you quickly send
+the software to customers who order it? Do you sell through BeDepot? If
+you do, get the customers interested in your product and send them where
+they can place the order right now. Getting the order should be an
+immediate part of the process. The excitement you generate for your
+product will fade, so it's important to provide the ordering opportunity
+immediately.
+</p><p>
+If you're not sales-oriented, take heart. This isn't a huckster approach
+to ripping off the customer. Look at it as an opportunity to place your
+fine product in the hands of more and more people.
+</p><p>
+Acquiring a sales orientation is difficult for many of us. I came by mine
+the hard way in a past life running a software company. After years of
+struggling, we tried actually selling something to customers using direct
+mail, and learned that it works. It changed the culture of the company.
+Gosh, offering products to customers in a sales-oriented way actually
+works!
+</p><p>
+It's surprising how many smaller software companies don't understand
+that. I know how hard it was for me, coming from primarily an engineering
+background, to become sales-oriented. It seemed pushy, obnoxious, and
+aggressive but it turned out that it works. (Now I'm pushy, obnoxious,
+and aggressive, and I work...)
+</p><p>
+So before you get revolted at the thought of selling your product,
+remember that those sales types wouldn't be doing what they do if it
+didn't work. As much as you hate the thought, it might be a good idea to
+infect your offices with one of those sales types—checkered sport
+jacket, slick hair, suspenders, and all the rest—because if your
+background is engineering, the world of sales may be another planet to
+you, but it's very necessary to making money.
+</p><p>
+But wait, there's more! Accept this free gift as a token of my
+appreciation for reading this article! Check out the web sites of
+companies that are sales-oriented, and blatantly steal ideas from them.
+Two that come to mind are Intuit
+(<a href="http://www.intuit.com/">http://www.intuit.com/</a>) and Berkeley
+Systems (http://www.berksys.com/).
+</p><p>
+Here's a very important tip: Make the press aware of your products. My
+next article will discuss getting press for your products. The very best
+way to get people interested in your software is by getting press
+attention, so start thinking about it now and we'll compare notes.
+Getting press for your BeOS products helps us get the Be ball rolling,
+and that helps you, too.
+</p><hr><h2 id="DevWorkshop3-9">Developers' Workshop: Welcome to x86</h2><p class="by">By Doug Wright</p><p>
+This week we'd like to present a laundry list of issues you should be
+aware of when moving to the brave new world of x86 development.
+</p><h3 id="id670014">Endianness</h3><p>
+Incompatibilities between the x86 and PowerPC releases stem primarily
+from the opposing endianness of the processors. This topic has been
+covered exhaustively in previous Newsletter articles. For specifics,
+reread:
+</p><p>
+"Swapping Bytes, Part III"<br>
+By Peter Potrebic  - Issue 3-#8
+</p><p>
+"YABSA—Yet Another Byte-swapping Article"<br>
+By Bradley Taylor - Issue 2-#45
+</p><p>
+"Will Your DATA Look Like ATAD?"<br>
+By Bradley Taylor - Issue 2-#9
+</p><p>
+The new header <code>support/ByteOrder.h</code> contains a slew of handy-dandy
+functions and macros to help you sex, resex, and neuter your data.
+</p><h3 id="id670079">Filesystem and Resource File Incompatibility</h3><p>
+Although we successfully eliminated many of the endian problems
+encountered in porting the BeOS to x86, there are still a few that will
+linger at least through Release 3.
+</p><p>
+The internal BFS structures are endian opposite on the different
+platforms: big-endian on PowerPC and little-endian on x86. We currently
+do not have any tools that allow a BeOS machine to read a disk in the
+opposite endian format. This does not mean there is no way to transfer
+information across platforms; ftp still works as advertised, and, when
+combined with zip, will even correctly transfer the filesystem attributes.
+</p><p>
+The BFS endian issues have to do with BFS's internal structures for
+storing data, not the data itself. If your data is endian-independent, it
+will be usable on both platforms without changes. Otherwise, you may have
+problems if you don't check the endianness of the data before using it.
+</p><p>
+The majority of the persistent data formats in the BeOS are endian-
+independent; in particular, both filesystem attributes and flattened
+<code>BMessage</code>s are endian-agnostic. The resource file format is a notable
+exception to this rule. You cannot use PowerPC resource files while
+building a x86 application (and vice versa)—you need new x86 resources.
+</p><p>
+Release 3 ships with several tools to help translate resources, but their
+abilities are limited: They convert only a few resource types, and are
+unable to translate many of the data types found in a resource file.
+Custom resource formats, of course, need to be translated manually. In
+most cases, it's easier to create separate PowerPC and Intel resource
+files from scratch and use the appropriate one as needed.
+</p><p>
+We are working on solutions to both of these problems, but at this time
+we can't say exactly when they will be available.
+</p><h3 id="id670141">Compiling</h3><p>
+The biggest change to compiling is in the creation of shared libraries
+(and consequently add-ons). In the PowerPC world, symbols are exported
+from a shared library through the use of the <code>#pragma export on</code> and
+<code>#pragma export off</code> pair. Additionally, you don't have to do anything
+special to import symbols.
+</p><p>
+The x86 release understands different semantics for importing and
+exporting symbols. It is still necessary to explicitly export a symbol
+from a library, but you also must explicitly import the symbol into your
+applications. Importing symbols from add-ons doesn't change; the symbol
+is still resolved with <code>find_image_symbol()</code>. However, if you are linking
+against a shared library, you need to import the symbols.
+</p><p>
+The Intel release uses the traditional x86 methods for importing and
+exporting symbols:
+</p><pre class="c">
+__declspec(dllexport) type name for exporting
+__declspec(dllimport) type name for importing
+</pre><p>
+In both cases, type specifies what is being exported, and name specifies
+its name. The new header file
+<code>BeBuild.h</code> selectively exports or imports
+the system classes and global functions, depending on whether the
+libraries are being built or linked against.
+</p><p>
+We recommend following a similar pattern in your own header files, rather
+than having separate header files for importing and exporting. Please see
+the "Moving from PR2 to Release 3: Development Layout" section of the
+Release 3 Release Notes for a more detailed look at this issue.
+</p><p>
+A related note: The Metrowerks x86 compiler allows the use of <code>#pragma
+export</code> and <code>#pragma import</code> to export and import symbols on the x86.
+However, we strongly recommend use of the more traditional (if ugly)
+<code>__declspec()</code> system, as it is more likely to be supported by future
+compilers.
+</p><p>
+Finally, with the recent codification of the ANSI C++ spec, Metrowerks
+has removed the inherited keyword from their compilers. This is a good
+thing. If you use this keyword in your code, we strongly urge you to
+replace it with a specific call to the appropriate parent member.
+Meanwhile, you can use the compiler switch -pragma "def_inherited on" to
+accept the old method. This switch will not be supported indefinitely, so
+it's best to take the time and replace those calls to inherited.
+</p><h3 id="id670242">Linking</h3><p>
+Linking with shared libraries is a bit different on the x86. Instead of
+linking with the library itself, you now link with a special
+<code>.LIB</code> file (a
+"linkable library"). For example, you now link with the linkable library
+<code>libbe.so.LIB</code>, instead of the shared library
+<code>libbe.so</code>. The system-linkable
+libraries may be found in <code>/boot/develop/lib/x86</code>. On the PowerPC, nothing
+changes: You still link with the shared library itself.
+</p><p>
+On a similar note, if you are linking against either the kernel (for
+drivers) or the current application (for add-ons), you must link against
+either <code>_KERNEL_.LIB</code> or
+<code>_APP_.LIB</code>, as appropriate.
+<code>_KERNEL_.LIB</code> may be
+found in the same directory as the other system linkable libraries, while
+<code>_APP_.LIB</code> must be culled from the appropriate application. The compiler
+automatically generates a <code>.LIB</code> file for an x86 image—be it an
+application, a static library, or a dynamic library—if any symbols are
+exported (via <code>__declspec(export)</code>).
+</p><p>
+There are a few new objects in
+<code>/boot/develop/lib/x86</code>, notably
+<code>glue-noinit.a</code>, <code>init_term_dyn.o</code>,
+and <code>start_dyn.o</code>. All programs need these
+objects. Normally, you shouldn't notice them since they're pulled in
+automatically by the linker. However, if you run into problems with
+unresolved symbols, try explicitly linking these files into your object.
+The same drill applies to the PowerPC release as well.
+</p><h3 id="id670337">Stephen Makes Life Easier</h3><p>
+In an effort to make things easier for our developers, I've developed a
+fairly basic, but usable, cross-platform makefile. The current
+incarnation can be found at
+ftp://ftp.be.com/pub/samples/intro/obsolete/Makefile. This is a generic
+makefile that allows a developer to specify whether an application or
+static or shared library is being created; what files, libraries, and
+resources are needed to create it; and what its final name will be. This
+makefile will continue to be upgraded as time allows, and as needed.
+</p><p>
+If you are an experienced makefile builder, and you have suggestions on
+how to improve it, I'd like to hear from you. If you are unfamiliar with
+makefiles in general (as I was when I started this), take a look. They
+really aren't that terrible to deal with. Send all reports directly to
+Developer Support via the online form in the Registered Developer Area.
+</p><h3 id="id670358">The BeDC</h3><p>
+Finally, please realize that the Newsletter format doesn't permit an
+exhaustive look at all the issues arising from the x86 port of the BeOS.
+For a more thorough presentation, be sure to attend the BeDC, where two
+sessions will be devoted to the x86 port: Approaching a Cross Platform
+OS; and in the extended track, Working with Intel. Bring your comments,
+questions, and concerns to these sessions, and we'll try to get you the
+answers you need.
+</p><hr><h2 id="Gassee3-9">The Newton Experience</h2><p class="by">By Jean-Louis Gassée</p><p>
+The Newton is no more. This is a little sad for the few people at Be who
+once worked on that project in an earlier life, people such as Bob
+Herold, Peter Potrebic, Steve Sakoman and yours truly. But we live on and
+we are grateful for a few lessons which found their way into our work
+here at Be.
+</p><p>
+The Newton story started late Spring of 1987. After successfully
+directing the engineering efforts resulting in the Mac Plus, the Mac SE
+and the Mac II (the Open Mac), Steve Sakoman sat in my office in the De
+Anza III building in Cupertino and calmly told me he was going to leave
+Apple.
+</p><p>
+To do what? To start a company that would build a new portable computer.
+The size of a notebook, you'd write on the screen with a stylus and the
+computer would recognize your handwriting. I asked Steve if he would hire
+me as a CEO for his venture, he said yes, and we started looking for
+money.
+</p><p>
+I'll cut a convoluted story to the known next milestone, we stayed at
+Apple, Steve started what became known as the Newton project in a
+building on Bubb Road. We liked the Newton concept very much, we saw the
+Newton as "scalable": the idea of a computing device capable of
+recognizing handwriting could be implemented, in theory, on a product as
+small as a checkbook, or as large as a drafting table or even a networked
+whiteboard.
+</p><p>
+Furthermore, the Newton concept did not threaten to cannibalize desktop
+sales. As a result, we could develop a complete hardware and software
+architecture and, if the market graft "took"—that is, if we succeeded
+in attracting enough developers and customers—we could mutate a
+version of the new platform into a more classical desktop product.
+</p><p>
+The latter thought was directed at our concern over the limitations of
+the Macintosh architecture and the perceived need to, first, develop a
+replacement in case it would age prematurely and, second, to do so
+without wrecking the existing desktop business, without, in other words,
+"osborning" the Mac.
+</p><p>
+We liked the Newton so much that when John Sculley gave me the benevolent
+physical and financial kick to get in business on my own, I offered to
+lead an effort to "claris" the Newton into an independent subsidiary.
+Benevolently again, the offer was turned down. Still, for several years,
+as we kept our work at Be under wraps, many were convinced we were
+developing some PDA, as the term gained currency after the Go/Eo, Winpad,
+Zoomer and finally Newton were announced.
+</p><p>
+We started collecting the benefits of the Newton's lessons early. One of
+several reasons we didn't start a PDA company was we had grown
+disenchanted with handwriting recognition. We had started to suspect
+recognition would never reach "transparency." By this I mean the kind of
+performance that never stands between you and your goal, your task. Most
+of the time, error correction on a hard disk or a CD is transparent, it
+takes place but stays out of the way. At Be, we decided our project would
+only integrate known technologies, there were enough other kinds of risk
+in it already.
+</p><p>
+The other lesson we learned, we hope, was setting expectations. The
+Newton was announced with the greatest of fanfares, with proclamations of
+trillion dollar turn-of-the-century markets. Imagine for a moment a
+different kind of announcement: This is from our advance technology
+division, this is only for the hardiest of explorers, this is not yet a
+product for the mainstream.
+</p><p>
+Instead of becoming the butt of Doonesbury cartoons, not necessarily bad
+publicity, the Newton could have iterated towards a nice PDA with the
+support of the early adopter community. In other words, the Surgeon
+General warnings and pocket protectors we associated with our product
+come from our concern to represent our product as we think it is, good
+genes, but not an adult yet, not ready for the mainstream.
+</p><p>
+We hope you'll join us at our Developer Conference in two weeks to check
+on the young OS's progress.
+</p>

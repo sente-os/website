@@ -1,0 +1,5975 @@
+[
+ {
+  "id": "1-1",
+  "title": "Issue 1-1, December 6, 1995",
+  "date": "1995-12-06",
+  "articles": [
+   {
+    "id": "Gassee1-1",
+    "title": "Giving Thanks",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "Engineering1-1",
+    "title": "Be Engineering Insights",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "Support1-1",
+    "title": "Developer Relations Corner",
+    "by": ""
+   },
+   {
+    "id": "DevProfile1-1",
+    "title": "Be Developer Profile",
+    "by": "C.K. Haun"
+   }
+  ]
+ },
+ {
+  "id": "1-2",
+  "title": "Issue 1-2, December 13, 1995",
+  "date": "1995-12-13",
+  "articles": [
+   {
+    "id": "Engineering1-2",
+    "title": "Be Engineering Insights: Programming Should Be Fun",
+    "by": "Benoit Schillings"
+   },
+   {
+    "id": "DevProfile1-2",
+    "title": "Be Developer Profile: Illusions Gaming Co.",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-2",
+    "title": "Killer Apps",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "id464072",
+    "title": "Be OS Contest",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-3",
+  "title": "Issue 1-3, December 20, 1995",
+  "date": "1995-12-20",
+  "articles": [
+   {
+    "id": "Engineering1-3",
+    "title": "Be Engineering Insights: \"Our\" Toy Story",
+    "by": "Steve Horowitz"
+   },
+   {
+    "id": "DevProfile1-3",
+    "title": "Be Developer Profile: BoxTop Software",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-3",
+    "title": "For Geeks Only",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "id464212",
+    "title": "Be in Europe",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-4",
+  "title": "Issue 1-4, January 3, 1996",
+  "date": "1996-01-03",
+  "articles": [
+   {
+    "id": "Engineering1-4",
+    "title": "Be Engineering Insights: Summer Vacations and Semaphores",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "DevProfile1-4",
+    "title": "Be Developer Profile: Dynamic Predictions, Inc.",
+    "by": ""
+   },
+   {
+    "id": "id470808",
+    "title": "Be Newsgroup",
+    "by": ""
+   },
+   {
+    "id": "id470828",
+    "title": "Be OS Contest",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-4",
+    "title": "Heterogeneous Processing",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-5",
+  "title": "Issue 1-5, January 10, 1996",
+  "date": "1996-01-10",
+  "articles": [
+   {
+    "id": "Engineering1-5",
+    "title": "Be Engineering Insights: From Power Up to the Browser: How the Be OS Starts Up",
+    "by": "Bob Herold"
+   },
+   {
+    "id": "Gassee1-5",
+    "title": "MacWorld? What Are We Thinking?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "Marketing1-5",
+    "title": "Be Marketing Questions and Answers",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-6",
+  "title": "Issue 1-6, January 17, 1996",
+  "date": "1996-01-17",
+  "articles": [
+   {
+    "id": "Engineering1-6",
+    "title": "Be Engineering Insights: Customizing the Be OS Keymap",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "Gassee1-6",
+    "title": "User Interface",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "DevProfile1-6",
+    "title": "Be Developer Profile: Charles Turley",
+    "by": ""
+   },
+   {
+    "id": "Support1-6",
+    "title": "User Interface",
+    "by": ""
+   },
+   {
+    "id": "id472610",
+    "title": "A Crazy, Happy Week!",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-7",
+  "title": "Issue 1-7, January 24, 1996",
+  "date": "1996-01-24",
+  "articles": [
+   {
+    "id": "Engineering1-7",
+    "title": "Be Engineering Insights: Everything You Wanted to Know About Be Networking, And More!",
+    "by": "Bradley Taylor"
+   },
+   {
+    "id": "Gassee1-7",
+    "title": "Strategy",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "DevProfile1-7",
+    "title": "Be Developer Profile: Adobe Systems Incorporated",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-8",
+  "title": "Issue 1-8, January 31, 1996",
+  "date": "1996-01-31",
+  "articles": [
+   {
+    "id": "Engineering1-8",
+    "title": "Be Engineering Insights: The Be OS from a UNIX Perspective!",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "Marketing1-8",
+    "title": "Market Outlook: Who the Heck Wants a New Platform?",
+    "by": "Mark Gonzales"
+   },
+   {
+    "id": "DevProfile1-8",
+    "title": "Be Developer Profile: Acorde Corporation",
+    "by": ""
+   },
+   {
+    "id": "id473805",
+    "title": "The Electronic Newsletter",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-9",
+  "title": "Issue 1-9, February 7, 1996",
+  "date": "1996-02-07",
+  "articles": [
+   {
+    "id": "Engineering1-9",
+    "title": "Be Engineering Insights: Do It Yourself BeBox",
+    "by": "Joseph Palmer"
+   },
+   {
+    "id": "DevProfile1-9",
+    "title": "Be Developer Profile: Broadhead, Tomich and Associates",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-9",
+    "title": "Bungling Bundling",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-10",
+  "title": "Issue 1-10, February 14, 1996",
+  "date": "1996-02-14",
+  "articles": [
+   {
+    "id": "id474235",
+    "title": "Be OS Contest",
+    "by": ""
+   },
+   {
+    "id": "Engineering1-10",
+    "title": "Be Engineering Insights: What's Wrong with this GIF Image?",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "DevProfile1-10",
+    "title": "Be Developer Profile: Abiogenesis Software",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-10",
+    "title": "Black Cyberspace",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "id474632",
+    "title": "BE Europe: \"En Direct de Paris\"",
+    "by": "Jean Calmon"
+   },
+   {
+    "id": "id474738",
+    "title": "First Firebug User's Group Meeting in the Seattle Area",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-11",
+  "title": "Issue 1-11, February 21, 1996",
+  "date": "1996-02-21",
+  "articles": [
+   {
+    "id": "Engineering1-11",
+    "title": "Be Engineering Insights: Be Careful",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "DevProfile1-11",
+    "title": "Be Developer Profile: The Mipsys GeekPlayer",
+    "by": "Michel Safars"
+   },
+   {
+    "id": "Gassee1-11",
+    "title": "Java",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-12",
+  "title": "Issue 1-12, February 28, 1996",
+  "date": "1996-02-28",
+  "articles": [
+   {
+    "id": "Engineering1-12",
+    "title": "Be Engineering Insights: Speeding with the BeBox",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "DevProfile1-12",
+    "title": "Be Developer Profile: Brookline Software",
+    "by": "Dan Schwarz"
+   },
+   {
+    "id": "Marketing1-12",
+    "title": "Where Will You Purchase Be Products?",
+    "by": "Mark Gonzales"
+   }
+  ]
+ },
+ {
+  "id": "1-13",
+  "title": "Issue 1-13, March 6, 1996",
+  "date": "1996-03-06",
+  "articles": [
+   {
+    "id": "Engineering1-13",
+    "title": "Be Engineering Insights: Moving Data Around the BeBox",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "DevProfile1-13",
+    "title": "Be Developer Profile: Cronus",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-13",
+    "title": "500, The Magic Number",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-14",
+  "title": "Issue 1-14, March 13, 1996",
+  "date": "1996-03-13",
+  "articles": [
+   {
+    "id": "Engineering1-14",
+    "title": "Be Engineering Insights: Device Drivers",
+    "by": "Robert Herold"
+   },
+   {
+    "id": "DevProfile1-14",
+    "title": "Be Developer Profile: Shelby Group, Ltd.",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-14",
+    "title": "Skunk Works?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "id477020",
+    "title": "BE EUROPE: Developers Must Meet Developers",
+    "by": "Christophe Droulers"
+   }
+  ]
+ },
+ {
+  "id": "1-15",
+  "title": "Issue 1-15, March 20, 1996",
+  "date": "1996-03-20",
+  "articles": [
+   {
+    "id": "Engineering1-15",
+    "title": "Be Engineering Insights: craw, shex, and script: Excuse Me?",
+    "by": "Steve Horowitz"
+   },
+   {
+    "id": "DevProfile1-15",
+    "title": "Be Developer Profile: Jim Menard",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-15",
+    "title": "PPCP, MLD/LERD, and Other Permutations",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-16",
+  "title": "Issue 1-16, March 27, 1996",
+  "date": "1996-03-27",
+  "articles": [
+   {
+    "id": "Engineering1-16",
+    "title": "Be Engineering Insights: A Recipe for Smooth Animation",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "id478521",
+    "title": "Be Developer Profile: Stairways Software Pty. Ltd.",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-16",
+    "title": "Forward Motion",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-17",
+  "title": "Issue 1-17, April 3, 1996",
+  "date": "1996-04-03",
+  "articles": [
+   {
+    "id": "Engineering1-17",
+    "title": "Be Engineering Insights: Of Base Classes and Flexibility",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "DevProfile1-17",
+    "title": "Be Developer Profile: AMP Productions, Inc",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-17",
+    "title": "Homage",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-18",
+  "title": "Issue 1-18, April 10, 1996",
+  "date": "1996-04-10",
+  "articles": [
+   {
+    "id": "Engineering1-18",
+    "title": "Be Engineering Insights: Graphic Drivers",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "DevProfile1-18",
+    "title": "Be Developer Profile: Leuca Software",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-18",
+    "title": "The Willie Sutton Argument",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-19",
+  "title": "Issue 1-19, April 17, 1996",
+  "date": "1996-04-17",
+  "articles": [
+   {
+    "id": "Engineering1-19",
+    "title": "Be Engineering Insights: Writing Network Applications for the BeBox",
+    "by": "Bradley Taylor"
+   },
+   {
+    "id": "DevProfile1-19",
+    "title": "Be Developer Profile: Dynamix, Inc",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-19",
+    "title": "Financing The Future",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-20",
+  "title": "Issue 1-20, April 24, 1996",
+  "date": "1996-04-24",
+  "articles": [
+   {
+    "id": "Engineering1-20",
+    "title": "Be Engineering Insights: Using Loadable Code to Enhance Your Application",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "id480700",
+    "title": "The App Modeler Application",
+    "by": "Marc Verstaen"
+   },
+   {
+    "id": "DevProfile1-20",
+    "title": "Be Developer Profile: Verified Logic",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-20",
+    "title": "What Business Are We In, Really?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-21",
+  "title": "Issue 1-21, May 1, 1996",
+  "date": "1996-05-01",
+  "articles": [
+   {
+    "id": "Engineering1-21",
+    "title": "Be Engineering Insights: Shaken, not Stirred",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "DevProfile1-21",
+    "title": "Be Developer Profile: Make It So Pty. Ltd.",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-21",
+    "title": "The Meaning of DR7",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-22",
+  "title": "Issue 1-22, May 8, 1996",
+  "date": "1996-05-08",
+  "articles": [
+   {
+    "id": "Engineering1-22",
+    "title": "Be Engineering Insights: Do It Yourself BeBox, Part 2",
+    "by": "Joe Palmer"
+   },
+   {
+    "id": "DevProfile1-22",
+    "title": "Be Developer Profile: Shooting Star Systems",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-22",
+    "title": "When, Where Can I Buy One?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "id481914",
+    "title": "Be World Tour: New York",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-23",
+  "title": "Issue 1-23, May 15, 1996",
+  "date": "1996-05-15",
+  "articles": [
+   {
+    "id": "Engineering1-23",
+    "title": "Be Engineering Insights: Getting Mounted",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "DevWorkshop1-23",
+    "title": "Developers' Workshop: MIDI Masterpieces",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "Gassee1-23",
+    "title": "Our New Developer Programs",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-24",
+  "title": "Issue 1-24, May 22, 1996",
+  "date": "1996-05-22",
+  "articles": [
+   {
+    "id": "Engineering1-24",
+    "title": "Be Engineering Insights: BeBox Demo—Take 1",
+    "by": "Steve Horowitz"
+   },
+   {
+    "id": "DevProfile1-24",
+    "title": "Be Developer Profile: Communic8, Inc.",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-24",
+    "title": "Another Good Week",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "id484803",
+    "title": "Be Demo Tour: Be in Europe",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-25",
+  "title": "Issue 1-25, May 29, 1996",
+  "date": "1996-05-29",
+  "articles": [
+   {
+    "id": "Engineering1-25",
+    "title": "Be Engineering Insights: We Deliver",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "DevProfile1-25",
+    "title": "Be Developer Profile: Infant Software",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-25",
+    "title": "Working at Be",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-26",
+  "title": "Issue 1-26, June 5, 1996",
+  "date": "1996-06-05",
+  "articles": [
+   {
+    "id": "Engineering1-26",
+    "title": "Be Engineering Insights: Benaphores",
+    "by": "Benoit Schillings"
+   },
+   {
+    "id": "DevProfile1-26",
+    "title": "Be Developer Profile: CodeGen, Inc.",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-26",
+    "title": "The Cryptography Dilemma",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-27",
+  "title": "Issue 1-27, June 12, 1996",
+  "date": "1996-06-12",
+  "articles": [
+   {
+    "id": "Engineering1-28",
+    "title": "Be Engineering Insights: OS Writer's Cookbook",
+    "by": "Bob Herold"
+   },
+   {
+    "id": "DevProfile1-28",
+    "title": "Be Developer Profile: Night Owl Software",
+    "by": ""
+   },
+   {
+    "id": "Gassee1-28",
+    "title": "Teething Pains",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-28",
+  "title": "Issue 1-28, June 19, 1996",
+  "date": "1996-06-19",
+  "articles": [
+   {
+    "id": "id487870",
+    "title": "IMPORTANT: Changes in the \"Be Newsletter\"",
+    "by": ""
+   },
+   {
+    "id": "Engineering1-28",
+    "title": "Be Engineering Insights: Investing in CDs",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "DevProfile1-28",
+    "title": "Be Developer Talk: Resolute Research Ltd.",
+    "by": "Steven Knudsen"
+   },
+   {
+    "id": "Marketing1-28",
+    "title": "Be Marketing Mutterings",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-28",
+    "title": "Evangelism",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-29",
+  "title": "Issue 1-29, June 26, 1996",
+  "date": "1996-06-26",
+  "articles": [
+   {
+    "id": "Engineering1-29",
+    "title": "Be Engineering Insights: PEF - The Patently Extraneous Format",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "DevProfile1-29",
+    "title": "Be Developer Talk: Green Dragon Creations, Inc.",
+    "by": "Howard Shere"
+   },
+   {
+    "id": "Gassee1-29",
+    "title": "Define Winning",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-29",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-30",
+  "title": "Issue 1-30, July 3, 1996",
+  "date": "1996-07-03",
+  "articles": [
+   {
+    "id": "Engineering1-30",
+    "title": "Be Engineering Insights: The Secrets of Be Sockets",
+    "by": "Bradley Taylor"
+   },
+   {
+    "id": "DevProfile1-30",
+    "title": "Be Developer Profile: Paul Popernack",
+    "by": "Paul Popernack"
+   },
+   {
+    "id": "Marketing1-30",
+    "title": "Be Marketing Mutterings",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-30",
+    "title": "US Uber Alles—The Opportunity",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-30",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-31",
+  "title": "Issue 1-31, July 10, 1996",
+  "date": "1996-07-10",
+  "articles": [
+   {
+    "id": "Engineering1-31",
+    "title": "Be Engineering Insights: DR8 Sneak Preview: Semaphore & Port Changes",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "DevProfile1-31",
+    "title": "Be Developer Talk: Technical Magic",
+    "by": "Gary JP Hewett"
+   },
+   {
+    "id": "Gassee1-31",
+    "title": "\"Are You Crazy?\"",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-31",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-32",
+  "title": "Issue 1-32, July 17, 1996",
+  "date": "1996-07-17",
+  "articles": [
+   {
+    "id": "Engineering1-32",
+    "title": "Be Engineering Insights: The Brain Explained",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "DevProfile1-32",
+    "title": "Be Developer Talk: Hugo Fiennes Of The Serial Port",
+    "by": "Hugo Fiennes"
+   },
+   {
+    "id": "Marketing1-32",
+    "title": "Be Marketing Mutterings",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-32",
+    "title": "The A behind the V",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-32",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-33",
+  "title": "Issue 1-33, July 24, 1996",
+  "date": "1996-07-24",
+  "articles": [
+   {
+    "id": "Engineering1-33",
+    "title": "Be Engineering Insights: Infrared",
+    "by": "Guillaume Desmarets"
+   },
+   {
+    "id": "DevProfile1-33",
+    "title": "Be Developer Talk: Robert Poole, Leonid Software",
+    "by": "Robert Poole"
+   },
+   {
+    "id": "Gassee1-33",
+    "title": "Fun and Games",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-33",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-34",
+  "title": "Issue 1-34, July 31, 1996",
+  "date": "1996-07-31",
+  "articles": [
+   {
+    "id": "Engineering1-34",
+    "title": "Be Engineering Insights: Bugs!",
+    "by": "Melissa Rogers"
+   },
+   {
+    "id": "DevProfile1-34",
+    "title": "Be Developer Talk: Piotr Pytlik of Double P Software",
+    "by": "Piotr Pytlik"
+   },
+   {
+    "id": "Marketing1-34",
+    "title": "Be Marketing Mutterings",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-34",
+    "title": "Built-In or Bundled?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-34",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-35",
+  "title": "Issue 1-35, August 7, 1996",
+  "date": "1996-08-07",
+  "articles": [
+   {
+    "id": "Engineering1-35",
+    "title": "Be Engineering Insights: The DR8 Graphics World",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "DevProfile1-35",
+    "title": "Be Developer Talk: David Jeske",
+    "by": "David Jeske"
+   },
+   {
+    "id": "Gassee1-35",
+    "title": "Strange Turns on the Way to the Port",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-35",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-36",
+  "title": "Issue 1-36, August 14, 1996",
+  "date": "1996-08-14",
+  "articles": [
+   {
+    "id": "Engineering1-36",
+    "title": "Be Engineering Insights: Nino: A Simple Audio Test Bed",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "DevProfile1-36",
+    "title": "Be Developer Talk: Robert Nasca, Sidney, Australia",
+    "by": "Robert Nasca"
+   },
+   {
+    "id": "Marketing1-36",
+    "title": "Be Marketing Mutterings",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-36",
+    "title": "Macworld Impressions",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-37",
+  "title": "Issue 1-37, August 21, 1996",
+  "date": "1996-08-21",
+  "articles": [
+   {
+    "id": "Engineering1-37",
+    "title": "Be Engineering Insights: The Kernel Scheduler and Real-Time Threads",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "DevProfile1-37",
+    "title": "Be Developer Talk: Chris Wilkinson, Michigan State University",
+    "by": "Chris Wilkinson"
+   },
+   {
+    "id": "Gassee1-37",
+    "title": "CHRP, Bad News, Good News",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-37",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-38",
+  "title": "Issue 1-38, August 28, 1996",
+  "date": "1996-08-28",
+  "articles": [
+   {
+    "id": "Engineering1-38",
+    "title": "Be Engineering Insights: Multiple Inheritance and the Be Application",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "DevProfile1-38",
+    "title": "Be Developer Talk: Laurent Domenech, Opalis",
+    "by": "Laurent Domenech"
+   },
+   {
+    "id": "Marketing1-38",
+    "title": "Be Marketing Mutterings",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-38",
+    "title": "The War Of Two Browsers...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-39",
+  "title": "Issue 1-39, September 4, 1996",
+  "date": "1996-09-04",
+  "articles": [
+   {
+    "id": "Engineering1-39",
+    "title": "Be Engineering Insights: Source Code Control on the BeBox",
+    "by": "Ming Low"
+   },
+   {
+    "id": "DevProfile1-39",
+    "title": "Be Developer Talk: Mark Smith, Halibut Computers",
+    "by": "Mark Smith"
+   },
+   {
+    "id": "Gassee1-39",
+    "title": "Browsing the Rumors",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-39",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-40",
+  "title": "Issue 1-40, September 11, 1996",
+  "date": "1996-09-11",
+  "articles": [
+   {
+    "id": "Engineering1-40",
+    "title": "Be Engineering Insights: The Devil in the Board",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "DevProfile1-40",
+    "title": "Be Developer Talk: StarCode, Hard at Work",
+    "by": ""
+   },
+   {
+    "id": "Marketing1-40",
+    "title": "Be Marketing Mutterings",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-40",
+    "title": "Samuel Adams, Again...",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-40",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-41",
+  "title": "Issue 1-41, September 18, 1996",
+  "date": "1996-09-18",
+  "articles": [
+   {
+    "id": "Engineering1-41",
+    "title": "Be Engineering Insights: Fast(), Faster(), Fasterest()",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "Engineering1-41-2",
+    "title": "Be Engineering Insights: \"Mr. Palmer... 8 of your 15 minutes are up\"",
+    "by": "Joseph Palmer"
+   },
+   {
+    "id": "DR8FAQ1-41",
+    "title": "DR8/BeIDE FAQ",
+    "by": "The Be Team at Metrowerks"
+   },
+   {
+    "id": "DevProfile1-41",
+    "title": "Be Developer Talk: John R. Ashmun of Aspen Technology",
+    "by": "John R. Ashmun"
+   },
+   {
+    "id": "Gassee1-41",
+    "title": "AMIGA96",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-41",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-42",
+  "title": "Issue 1-42, September 25, 1996",
+  "date": "1996-09-25",
+  "articles": [
+   {
+    "id": "Engineering1-42",
+    "title": "Be Engineering Insights: I Quit!",
+    "by": "Steve Horowitz"
+   },
+   {
+    "id": "DevProfile1-42",
+    "title": "Be Developer Talk: subAtomic Software",
+    "by": "Delbert Murphy"
+   },
+   {
+    "id": "Marketing1-42",
+    "title": "Be Marketing Mutterings: The Joys And Perils Of Growth",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-42",
+    "title": "The User's Perspective",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-42",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-43",
+  "title": "Issue 1-43, October 2, 1996",
+  "date": "1996-10-02",
+  "articles": [
+   {
+    "id": "Engineering1-43",
+    "title": "Be Engineering Insights: Fast Pixel Animation",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "Engineering1-43-2",
+    "title": "Be Engineering Insights: BeWare, All Ye Who Check the Web Site",
+    "by": "Ron Theis"
+   },
+   {
+    "id": "DevProfile1-43",
+    "title": "Be Developer Talk: Chris Herborth, QNX Software Systems Ltd.",
+    "by": "Chris Herborth"
+   },
+   {
+    "id": "Gassee1-43",
+    "title": "Who Should Develop on the BeOS?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-44",
+  "title": "Issue 1-44, October 9, 1996",
+  "date": "1996-10-09",
+  "articles": [
+   {
+    "id": "Engineering1-44",
+    "title": "Be Engineering Insights: Be on the Mac",
+    "by": "Bob Herold"
+   },
+   {
+    "id": "News1-44",
+    "title": "News From The Front: A Pleasurable Stick?",
+    "by": "William Adams"
+   },
+   {
+    "id": "DevProfile1-44",
+    "title": "Be Developer Talk: Frithjof Kuntze, Johns Hopkins University",
+    "by": "Frithjof Kuntze"
+   },
+   {
+    "id": "Marketing1-44",
+    "title": "Be Marketing Mutterings: Channeling",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-44",
+    "title": "Seymour Cray",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-44",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-45",
+  "title": "Issue 1-45, October 16, 1996",
+  "date": "1996-10-16",
+  "articles": [
+   {
+    "id": "Engineering1-45",
+    "title": "Be Engineering Insights: Junk Mail",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "News1-45",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "DevProfile1-45",
+    "title": "Be Developer Talk: Mike R. Manzano, BitBrothers Development Group",
+    "by": "Mike R. Manzano"
+   },
+   {
+    "id": "Gassee1-45",
+    "title": "Are PCs Killing Workstations?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-45",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-46",
+  "title": "Issue 1-46, October 23, 1996",
+  "date": "1996-10-23",
+  "articles": [
+   {
+    "id": "Engineering1-46",
+    "title": "Be Engineering Insights: Writing Netcard Drivers for the BeOS",
+    "by": "Bradley Taylor"
+   },
+   {
+    "id": "News1-46",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "DevProfile1-46",
+    "title": "Be Developer Talk: Masaaki Tani, Toyota Central Research & Developement Laboratories, Inc.",
+    "by": "Masaaki Tani"
+   },
+   {
+    "id": "Marketing1-46",
+    "title": "Be Marketing Mutterings: Recruiting",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-46",
+    "title": "Apple's Quick Rebound",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-47",
+  "title": "Issue 1-47, October 30, 1996",
+  "date": "1996-10-30",
+  "articles": [
+   {
+    "id": "Engineering1-47",
+    "title": "Be Engineering Insights: Filtering Out the Noise",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "News1-47",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "DevProfile1-47",
+    "title": "Be Developer Talk: AppSketcher Available Now for Free!",
+    "by": "Marc Verstaen"
+   },
+   {
+    "id": "Gassee1-47",
+    "title": "A Pretty Embrace",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "1-48",
+  "title": "Issue 1-48, November 6, 1996",
+  "date": "1996-11-06",
+  "articles": [
+   {
+    "id": "Engineering1-48",
+    "title": "Be Engineering Insights: The Evil Empire?",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "News1-48",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "DevProfile1-48",
+    "title": "Be Developer Talk: Richard Deken",
+    "by": "Richard Deken"
+   },
+   {
+    "id": "Marketing1-48",
+    "title": "Be Marketing Mutterings: Recruiting",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-48",
+    "title": "Apple Rumors",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-48",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-49",
+  "title": "Issue 1-49, November 13, 1996",
+  "date": "1996-11-13",
+  "articles": [
+   {
+    "id": "Engineering1-49",
+    "title": "Be Engineering Insights: The MIDI Sample Player",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "Engineering1-49-2",
+    "title": "Be Engineering Insights: Standard Template Library",
+    "by": "Mani Varadarajan"
+   },
+   {
+    "id": "News1-49",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee1-49",
+    "title": "Genre",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-49",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-50",
+  "title": "Issue 1-50, November 20, 1996",
+  "date": "1996-11-20",
+  "articles": [
+   {
+    "id": "Engineering1-50",
+    "title": "Be Engineering Insights: A Typical Multithreaded Game Architecture",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "News1-50",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Marketing1-50",
+    "title": "Be Marketing Mutterings: So, What'S Next?",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-50",
+    "title": "The Rebirth of the PDA",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-50",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-51",
+  "title": "Issue 1-51, November 27, 1996",
+  "date": "1996-11-27",
+  "articles": [
+   {
+    "id": "Engineering1-51",
+    "title": "Be Engineering Insights: So You Want to Write a File System? Architecture",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "Engineering1-51-2",
+    "title": "Be Engineering Insights: Be User Interface Basics",
+    "by": "Roy West"
+   },
+   {
+    "id": "News1-51",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee1-51",
+    "title": "Thanks to Power Computing",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-51",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-52",
+  "title": "Issue 1-52, December 4, 1996",
+  "date": "1996-12-04",
+  "articles": [
+   {
+    "id": "Engineering1-52",
+    "title": "Be Engineering Insights: The S in FS",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "News1-52",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Marketing1-52",
+    "title": "Be Marketing Mutterings: Comdex, Sore Feet But No Sore Heads",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee1-52",
+    "title": "CoffeeBean",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-52",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-53",
+  "title": "Issue 1-53, December 11, 1996",
+  "date": "1996-12-11",
+  "articles": [
+   {
+    "id": "Support1-53",
+    "title": "Newsletter First Anniversary",
+    "by": "Valérie Peyre"
+   },
+   {
+    "id": "Engineering1-53",
+    "title": "Be Engineering Insights: The Compute-Bound Be Application",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "Engineering1-53-2",
+    "title": "Be Engineering Insights: Hardware Repair Forum",
+    "by": "Mike Palmer"
+   },
+   {
+    "id": "DevProfile1-53",
+    "title": "Be Developer Talk: Jos Van Roosmalen",
+    "by": "Jos van Roosmalen"
+   },
+   {
+    "id": "News1-53",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee1-53",
+    "title": "One Year",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-53",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "1-54",
+  "title": "Issue 1-54, December 18, 1996",
+  "date": "1996-12-18",
+  "articles": [
+   {
+    "id": "id512913",
+    "title": "Editorial Note",
+    "by": ""
+   },
+   {
+    "id": "Engineering1-54",
+    "title": "Be Engineering Insights: FCC Wonderland",
+    "by": "Guillaume Desmarets"
+   },
+   {
+    "id": "DevProfile1-54",
+    "title": "Be Developer Talk: Good Be Citizens",
+    "by": ""
+   },
+   {
+    "id": "News1-54",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee1-54",
+    "title": "Clear-cutting",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk1-54",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-1",
+  "title": "Issue 2-1, January 8, 1997",
+  "date": "1997-01-08",
+  "articles": [
+   {
+    "id": "Engineering2-1",
+    "title": "Be Engineering Insights: In Case You Missed It",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "Engineering2-1-2",
+    "title": "Be Engineering Insights: BTW, Did We Mention That...",
+    "by": "Don Larkin"
+   },
+   {
+    "id": "DevProfile2-1",
+    "title": "Be Developer Talk: Steve Sprang",
+    "by": "Steve Sprang"
+   },
+   {
+    "id": "News2-1",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-1",
+    "title": "Enterprise vs. Multimedia",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-1",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-2",
+  "title": "Issue 2-2, January 15, 1997",
+  "date": "1997-01-15",
+  "articles": [
+   {
+    "id": "Engineering2-2",
+    "title": "Be Engineering Insights: OpenGL® Rides a Bike",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "DevProfile2-2",
+    "title": "Be Developer Talk: Keep Dreamin'",
+    "by": "Marc Verstaen"
+   },
+   {
+    "id": "News2-2",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Marketing2-2",
+    "title": "Be Marketing Mutterings: Deja Vu All Over Again",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee2-2",
+    "title": "An Interesting Week",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-2",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-3",
+  "title": "Issue 2-3, January 22, 1997",
+  "date": "1997-01-22",
+  "articles": [
+   {
+    "id": "Engineering2-3",
+    "title": "Be Engineering Insights: Browser No More",
+    "by": "Steve Horowitz"
+   },
+   {
+    "id": "Engineering2-3-2",
+    "title": "Be Engineering Insights: \"Je Par Lisale Le Code\"",
+    "by": "Baron Arnold"
+   },
+   {
+    "id": "News2-3",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-3",
+    "title": "Developers",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-3",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-4",
+  "title": "Issue 2-4, January 29, 1997",
+  "date": "1997-01-29",
+  "articles": [
+   {
+    "id": "Engineering2-4",
+    "title": "Be Engineering Insights: Fastmath and fastmem are in a boat. Libmoto falls into the water... Who's left?",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "News2-4",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Marketing2-4",
+    "title": "Be Marketing Mutterings: Goals, Goals, Goals",
+    "by": "Alex Osadzinski"
+   },
+   {
+    "id": "Gassee2-4",
+    "title": "Why Do We Pay Attention to Japan?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-4",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-5",
+  "title": "Issue 2-5, February 5, 1997",
+  "date": "1997-02-05",
+  "articles": [
+   {
+    "id": "Engineering2-5",
+    "title": "Be Engineering Insights: Dogcows and Goodbyes",
+    "by": "Joe Palmer"
+   },
+   {
+    "id": "Engineering2-5-2",
+    "title": "Be Engineering Insights: Graphics Drivers Are Hardware Devices Too",
+    "by": "Scott Bronson"
+   },
+   {
+    "id": "News2-5",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "id547484",
+    "title": "Mailing List Mumbo Jumbo",
+    "by": "Michael Alderete"
+   },
+   {
+    "id": "Gassee2-5",
+    "title": "Exiting the Hardware Business",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-5",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-6",
+  "title": "Issue 2-6, February 12, 1997",
+  "date": "1997-02-12",
+  "articles": [
+   {
+    "id": "Engineering2-6",
+    "title": "Be Engineering Insights: Porting the BeOS to your Toaster Oven",
+    "by": "Robert Herold"
+   },
+   {
+    "id": "News2-6",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-6",
+    "title": "Heidi Roizen",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-6",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-7",
+  "title": "Issue 2-7, February 19, 1997",
+  "date": "1997-02-19",
+  "articles": [
+   {
+    "id": "Engineering2-7",
+    "title": "Be Engineering Insights: Tools to Help with Extermination",
+    "by": "Mani Varadarajan"
+   },
+   {
+    "id": "Engineering2-7-2",
+    "title": "Be Engineering Insights: The Media Kit",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "News2-7",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-7",
+    "title": "Boardwatch",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-7",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-8",
+  "title": "Issue 2-8, February 26, 1997",
+  "date": "1997-02-26",
+  "articles": [
+   {
+    "id": "Engineering2-8",
+    "title": "Be Engineering Insights: Java Junkies",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "News2-8",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-8",
+    "title": "Back from Tokyo",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-8",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-9",
+  "title": "Issue 2-9, March 5, 1997",
+  "date": "1997-03-05",
+  "articles": [
+   {
+    "id": "Engineering2-9",
+    "title": "Be Engineering Insights: Will Your DATA Look Like ATAD?",
+    "by": "Bradley Taylor"
+   },
+   {
+    "id": "Engineering2-9-2",
+    "title": "Be Engineering Insights: Paper Or Plastic?",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "News2-9",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-9",
+    "title": "The Heat on the Clones",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-9",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-10",
+  "title": "Issue 2-10, March 12, 1997",
+  "date": "1997-03-12",
+  "articles": [
+   {
+    "id": "Engineering2-10",
+    "title": "Be Engineering Insights: By The Node Monitor",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "News2-10",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-10",
+    "title": "Who's Stupid?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-10",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-11",
+  "title": "Issue 2-11, March 19, 1997",
+  "date": "1997-03-19",
+  "articles": [
+   {
+    "id": "Engineering2-11",
+    "title": "Be Engineering Insights: Reliable Software",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "News2-11",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-11",
+    "title": "Why Do We Do What We Do?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-11",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-12",
+  "title": "Issue 2-12, March 26, 1997",
+  "date": "1997-03-26",
+  "articles": [
+   {
+    "id": "Engineering2-12",
+    "title": "Be Engineering Insights: The Sound of Music",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "News2-12",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-12",
+    "title": "Good Net News",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-12",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-13",
+  "title": "Issue 2-13, April 2, 1997",
+  "date": "1997-04-02",
+  "articles": [
+   {
+    "id": "Engineering2-13",
+    "title": "Be Engineering Insights: Fun with Semaphores",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "Engineering2-13-2",
+    "title": "Be Engineering Insights: \"Dear Webmaster...\"",
+    "by": "Ron Theis"
+   },
+   {
+    "id": "News2-13",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-13",
+    "title": "Temptations",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-13",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-14",
+  "title": "Issue 2-14, April 9, 1997",
+  "date": "1997-04-09",
+  "articles": [
+   {
+    "id": "Engineering2-14",
+    "title": "Be Engineering Insights: Synchronization in Device Drivers",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "Engineering2-14-2",
+    "title": "Be Engineering Insights: Be Evangelism: The Lost Boy",
+    "by": "Scott Paterson"
+   },
+   {
+    "id": "News2-14",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-14",
+    "title": "Quoting Bill Gates...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-15",
+  "title": "Issue 2-15, April 16, 1997",
+  "date": "1997-04-16",
+  "articles": [
+   {
+    "id": "Engineering2-15",
+    "title": "Be Engineering Insights: IDE on the BeOS",
+    "by": "Guillaume Desmarets"
+   },
+   {
+    "id": "Engineering2-15-2",
+    "title": "Be Engineering Insights: Text in the Interface",
+    "by": "Roy West"
+   },
+   {
+    "id": "News2-15",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-15",
+    "title": "The Dream of Push",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-15",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-16",
+  "title": "Issue 2-16, April 23, 1997",
+  "date": "1997-04-23",
+  "articles": [
+   {
+    "id": "Engineering2-16",
+    "title": "Be Engineering Insights: The Long and Short of It",
+    "by": "Ming Low"
+   },
+   {
+    "id": "Engineering2-16-2",
+    "title": "Be Engineering Insights: DR9 Uber Alles",
+    "by": "Melissa Rogers"
+   },
+   {
+    "id": "News2-16",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-16",
+    "title": "The Future of the Home PC",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-17",
+  "title": "Issue 2-17, April 30, 1997",
+  "date": "1997-04-30",
+  "articles": [
+   {
+    "id": "Engineering2-17",
+    "title": "Be Engineering Insights: Making Life Easier",
+    "by": "Robert Herold"
+   },
+   {
+    "id": "Engineering2-17-2",
+    "title": "Be Engineering Insights: Doctor Nine or Life in a Sokio Tubway",
+    "by": "Baron Arnold"
+   },
+   {
+    "id": "News2-17",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-17",
+    "title": "More UI",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-18",
+  "title": "Issue 2-18, May 7, 1997",
+  "date": "1997-05-07",
+  "articles": [
+   {
+    "id": "Engineering2-18",
+    "title": "Be Engineering Insights: An Obscure Pitfall of C++",
+    "by": "Mani Varadarajan"
+   },
+   {
+    "id": "Support2-18",
+    "title": "In Pursuit of Support",
+    "by": "Ed Romson"
+   },
+   {
+    "id": "News2-18",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-18",
+    "title": "Nerves",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-19",
+  "title": "Issue 2-19, May 14, 1997",
+  "date": "1997-05-14",
+  "articles": [
+   {
+    "id": "Engineering2-19",
+    "title": "Be Engineering Insights: Nino Redux: Porting Audio to the Preview Release",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "Engineering2-19-2",
+    "title": "Be Engineering Insights: Attributes, File And Human",
+    "by": "Geoff Woodcock"
+   },
+   {
+    "id": "News2-19",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-19",
+    "title": "And Now",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-20",
+  "title": "Issue 2-20, May 21, 1997",
+  "date": "1997-05-21",
+  "articles": [
+   {
+    "id": "Engineering2-20",
+    "title": "Be Engineering Insights: Customizing the \"Open\" and \"Save\" Panels",
+    "by": "Steve Horowitz"
+   },
+   {
+    "id": "News2-20",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-20",
+    "title": "Is the Law Impotent?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-20",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-21",
+  "title": "Issue 2-21, May 28, 1997",
+  "date": "1997-05-28",
+  "articles": [
+   {
+    "id": "Engineering2-21",
+    "title": "Be Engineering Insights: BScreens and Puppy Paws",
+    "by": "Scott Bronson"
+   },
+   {
+    "id": "Engineering2-21-2",
+    "title": "Be Engineering Insights: Unicode UTF-8",
+    "by": "Don Larkin"
+   },
+   {
+    "id": "News2-21",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-21",
+    "title": "Back From Europe",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-22",
+  "title": "Issue 2-22, June 4, 1997",
+  "date": "1997-06-04",
+  "articles": [
+   {
+    "id": "Engineering2-22",
+    "title": "Be Engineering Insights: The new font engine, PART 1: Drawing characters in the correct position",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "Support2-22",
+    "title": "Sailing to Support Nirvana, PART 1",
+    "by": "Ed Romson"
+   },
+   {
+    "id": "News2-22",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-",
+    "title": "Nice Product, But...",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-22",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-23",
+  "title": "Issue 2-23, June 11, 1997",
+  "date": "1997-06-11",
+  "articles": [
+   {
+    "id": "Engineering2-23",
+    "title": "Be Engineering Insights: The new font engine, PART 2: Porting font code from DR8 to the Preview Release",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "Support2-23",
+    "title": "Sailing to Support Nirvana, PART 2",
+    "by": "Ed Romson"
+   },
+   {
+    "id": "News2-23",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-23",
+    "title": "Modem Wars",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-24",
+  "title": "Issue 2-24, June 18, 1997",
+  "date": "1997-06-18",
+  "articles": [
+   {
+    "id": "Support2-24",
+    "title": "What I Did On My Summer Vacation",
+    "by": "Pierre Robert Chinn"
+   },
+   {
+    "id": "Support2-24-2",
+    "title": "Please State the Nature of the Emergency",
+    "by": "Michael Alderete"
+   },
+   {
+    "id": "News2-24",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-24",
+    "title": "Be Developer Funding",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-24",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-25",
+  "title": "Issue 2-25, June 25, 1997",
+  "date": "1997-06-25",
+  "articles": [
+   {
+    "id": "Engineering2-25",
+    "title": "Be Engineering Insights: What's the Fragile Base Class (FBC) Problem?",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "News2-25",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-25",
+    "title": "Persistent Ideas and Culture",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-26",
+  "title": "Issue 2-26, July 2, 1997",
+  "date": "1997-07-02",
+  "articles": [
+   {
+    "id": "Engineering2-26",
+    "title": "Be Engineering Insights: Using Function Objects In The Be Messaging Model",
+    "by": "Pavel Cisler"
+   },
+   {
+    "id": "Support2-26",
+    "title": "Stargazing in Supportland",
+    "by": "Brian Mikol"
+   },
+   {
+    "id": "News2-26",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-26",
+    "title": "Where are the UI guidelines?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-27",
+  "title": "Issue 2-27, July 9, 1997",
+  "date": "1997-07-09",
+  "articles": [
+   {
+    "id": "Engineering2-27",
+    "title": "Be Engineering Insights: Onward and Upward with DR9",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "Support2-27",
+    "title": "It's the Customer, Stupid!",
+    "by": "Bradley Taylor"
+   },
+   {
+    "id": "News2-27",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-27",
+    "title": "The Rebirth of the Set-Top Box",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-27",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-28",
+  "title": "Issue 2-28, July 16, 1997",
+  "date": "1997-07-16",
+  "articles": [
+   {
+    "id": "Engineering2-28",
+    "title": "Be Engineering Insights: Shared Librairies And Add-Ons",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "Engineering2-28-2",
+    "title": "Be Engineering Insights: UTF-8 For The BeOS",
+    "by": "Hiroshi Lockheimer"
+   },
+   {
+    "id": "News2-28",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-28",
+    "title": "I Like Apple So Much I Want Two of Them",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-28",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-29",
+  "title": "Issue 2-29, July 23, 1997",
+  "date": "1997-07-23",
+  "articles": [
+   {
+    "id": "Engineering2-29",
+    "title": "Be Engineering Insights: The Woes of Memory Allocation",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "News2-29",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-29",
+    "title": "Newsletter Article Revision",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-30",
+  "title": "Issue 2-30, July 30, 1997",
+  "date": "1997-07-30",
+  "articles": [
+   {
+    "id": "Engineering2-30",
+    "title": "Be Engineering Insights: Synchronization In Device Drivers, Revisited",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "Engineering2-30-2",
+    "title": "Be Engineering Insights: European Developer's Conference",
+    "by": "Geoff Woodcock"
+   },
+   {
+    "id": "News2-30",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-30",
+    "title": "Protecting Investors",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-30",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-31",
+  "title": "Issue 2-31, August 6, 1997",
+  "date": "1997-08-06",
+  "articles": [
+   {
+    "id": "Engineering2-31",
+    "title": "Be Engineering Insights: So You Wanna Play With a Frame Buffer",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "News2-31",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-31",
+    "title": "BeOS on Intel Hardware",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-32",
+  "title": "Issue 2-32, August 13, 1997",
+  "date": "1997-08-13",
+  "articles": [
+   {
+    "id": "Engineering2-32",
+    "title": "Be Engineering Insights: Spamming with BeMail",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "News2-32",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-32",
+    "title": "After MacWorld",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-32",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-33",
+  "title": "Issue 2-33, August 20, 1997",
+  "date": "1997-08-20",
+  "articles": [
+   {
+    "id": "Engineering2-33",
+    "title": "Be Engineering Insights: Mastering a BFS CD",
+    "by": "Ming Low"
+   },
+   {
+    "id": "Engineering2-33-2",
+    "title": "Be Engineering Insights: \"Thank you, thank you very much\"—Elvis Presley",
+    "by": "Scott Paterson"
+   },
+   {
+    "id": "News2-33",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-33",
+    "title": "Tickets and a Tin Cup",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-34",
+  "title": "Issue 2-34, August 27, 1997",
+  "date": "1997-08-27",
+  "articles": [
+   {
+    "id": "Engineering2-34",
+    "title": "Be Engineering Insights: NetPositive and URLs",
+    "by": "Ron Theis"
+   },
+   {
+    "id": "Engineering2-34-2",
+    "title": "Be Engineering Insights: Extensions Disabled",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "News2-34",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-34",
+    "title": "Complement, Supplement or Replace?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-34",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-35",
+  "title": "Issue 2-35, September 3, 1997",
+  "date": "1997-09-03",
+  "articles": [
+   {
+    "id": "Engineering2-35",
+    "title": "Be Engineering Insights: The Dirty Little Secret of lock_memory()",
+    "by": "Robert Herold"
+   },
+   {
+    "id": "HR2-35",
+    "title": "I Love to Build",
+    "by": "Melissa Rogers"
+   },
+   {
+    "id": "News2-35",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-35",
+    "title": "Scalability or Modularity?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-36",
+  "title": "Issue 2-36, September 10, 1997",
+  "date": "1997-09-10",
+  "articles": [
+   {
+    "id": "Engineering2-36",
+    "title": "Be Engineering Insights: Time Zone Support in the BeOS, or Stealing Code to Solve a Problem",
+    "by": "Mani Varadarajan"
+   },
+   {
+    "id": "Engineering2-36-2",
+    "title": "Tips on Writing Efficient Interfaces",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "News2-36",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-36",
+    "title": "Is There An Opportunity for Us In the Confusion?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-36",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-37",
+  "title": "Issue 2-37, September 17, 1997",
+  "date": "1997-09-17",
+  "articles": [
+   {
+    "id": "Engineering2-37",
+    "title": "Be Engineering Insights: Introducing the BSynth Class",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "Engineering2-37-2",
+    "title": "A Problem with Extensions",
+    "by": "Baron Arnold"
+   },
+   {
+    "id": "News2-37",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-37",
+    "title": "The Photoshop Machine",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-38",
+  "title": "Issue 2-38, September 24, 1997",
+  "date": "1997-09-24",
+  "articles": [
+   {
+    "id": "Engineering2-38",
+    "title": "Be Engineering Insights: Getting Your Applications Ready For Preview Release 2 and Other Topics",
+    "by": "Pavel Cisler"
+   },
+   {
+    "id": "News2-38",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-38",
+    "title": "More (Or Less) on Modularity",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-38",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-39",
+  "title": "Issue 3-39, October 1, 1997",
+  "date": "1997-10-01",
+  "articles": [
+   {
+    "id": "Engineering2-39",
+    "title": "Be Engineering Insights: Video Basics",
+    "by": "Steve Sakoman"
+   },
+   {
+    "id": "Engineering2-39-2",
+    "title": "Be Engineering Insights: Chelsea 'n' Me",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "News2-39",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-39",
+    "title": "Software On/Off the Web",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-40",
+  "title": "Issue 2-40, October 8, 1997",
+  "date": "1997-10-08",
+  "articles": [
+   {
+    "id": "Engineering2-40",
+    "title": "Be Engineering Insights: Help! I Think I Might Have Bought an NC",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "News2-40",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-40",
+    "title": "Major or Minor?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-40",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-41",
+  "title": "Issue 2-41, October 15, 1997",
+  "date": "1997-10-15",
+  "articles": [
+   {
+    "id": "Engineering2-41",
+    "title": "Be Engineering Insights: Fun with FilePanels",
+    "by": "Robert Chinn"
+   },
+   {
+    "id": "Engineering2-41-2",
+    "title": "Be Engineering Insights: A Few of My Favorite Things",
+    "by": "Michael Alderete"
+   },
+   {
+    "id": "News2-41",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-41",
+    "title": "Java Wars",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-42",
+  "title": "Issue 2-42, October 22, 1997",
+  "date": "1997-10-22",
+  "articles": [
+   {
+    "id": "Engineering2-42",
+    "title": "Be Engineering Insights: Scripting Anyone?",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "News2-42",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Gassee2-42",
+    "title": "One Step Behind...",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-42",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-43",
+  "title": "Issue 2-43, October 29, 1997",
+  "date": "1997-10-29",
+  "articles": [
+   {
+    "id": "Engineering2-43",
+    "title": "Be Engineering Insights: 3d Kit Tips And Hints",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "News2-43",
+    "title": "News From The Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "DevWorkshop2-43",
+    "title": "Developers' Workshop: Fork(), Spawn_thread(), And The Beos",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee2-43",
+    "title": "The Substance of the DOJ Complaint Against Microsoft",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-44",
+  "title": "Issue 2-44, November 5, 1997",
+  "date": "1997-11-05",
+  "articles": [
+   {
+    "id": "Engineering2-44",
+    "title": "Be Engineering Insights: News from a NewBe",
+    "by": "Tim Black"
+   },
+   {
+    "id": "Engineering2-44-2",
+    "title": "Be Engineering Insights: How to Finish a Product",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "DevWorkshop2-44",
+    "title": "Developers' Workshop: Updates from DTS",
+    "by": "Brian Mikol"
+   },
+   {
+    "id": "Gassee2-44",
+    "title": "Shipping News",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-45",
+  "title": "Issue 2-45, November 12, 1997",
+  "date": "1997-11-12",
+  "articles": [
+   {
+    "id": "Engineering2-45",
+    "title": "Be Engineering Insights: YABSA—Yet Another Byte-swapping Article",
+    "by": "Bradley Taylor"
+   },
+   {
+    "id": "Marketing2-45",
+    "title": "How to Make a Million Dollars Developing for the BeOS (No Kidding)",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "DevWorkshop2-45",
+    "title": "Developers' Workshop: Sounds That Go Bump In the Night",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee2-45",
+    "title": "BeOS on the Web",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-45",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-46",
+  "title": "Issue 2-46, November 19, 1997",
+  "date": "1997-11-19",
+  "articles": [
+   {
+    "id": "id602357",
+    "title": "A Few Interesting Facts...",
+    "by": "Valérie Peyre"
+   },
+   {
+    "id": "id602513",
+    "title": "Future or Now?",
+    "by": "Scot Hacker"
+   },
+   {
+    "id": "id602592",
+    "title": "Ain't Life Strange...",
+    "by": "Heidi Roizen"
+   },
+   {
+    "id": "id602689",
+    "title": "From MacOS to BeOS",
+    "by": "Leland Raymond"
+   },
+   {
+    "id": "id602740",
+    "title": "Awake with the BeOS",
+    "by": "Fumihiko Shibata"
+   },
+   {
+    "id": "id602843",
+    "title": "The BeForever Adventure",
+    "by": "Jody Sweeton"
+   },
+   {
+    "id": "id602949",
+    "title": "Be Leading Edge",
+    "by": "Thijs Stalenhoef"
+   },
+   {
+    "id": "Gassee2-46",
+    "title": "One Hundred Newsletters...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-47",
+  "title": "Issue 2-47, November 26, 1997",
+  "date": "1997-11-26",
+  "articles": [
+   {
+    "id": "Engineering2-47",
+    "title": "Be Engineering Insights: Buried Treasures...",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "Engineering2-47-2",
+    "title": "A Remembrance of Things Past: Writing Mass Storage Device Drivers",
+    "by": "Dmitriy Budko"
+   },
+   {
+    "id": "DevWorkshop2-47",
+    "title": "Developers' Workshop: BYOB!",
+    "by": "Doug Wright"
+   },
+   {
+    "id": "Gassee2-47",
+    "title": "A Nice Comdex",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk2-47",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "2-48",
+  "title": "Issue 2-48, December 3, 1997",
+  "date": "1997-12-03",
+  "articles": [
+   {
+    "id": "Engineering2-48",
+    "title": "Be Engineering Insights: Writing Add-ons in C++",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "Engineering2-48-2",
+    "title": "A Remembrance of Things Past: Processor-Independent Device Drivers",
+    "by": "Arve Hjønnevåg"
+   },
+   {
+    "id": "DevWorkshop2-48",
+    "title": "Developers' Workshop: Axe",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee2-48",
+    "title": "UI and the Integrated Browser",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-49",
+  "title": "Issue 2-49, December 10, 1997",
+  "date": "1997-12-10",
+  "articles": [
+   {
+    "id": "Engineering2-49",
+    "title": "Be Engineering Insights: Terminal Issues",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "DevWorkshop2-49",
+    "title": "Developers' Workshop: Loading Add-ons from your Application's Directory",
+    "by": "Doug Wright"
+   },
+   {
+    "id": "Gassee2-49",
+    "title": "The Trouble With Choice",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-50",
+  "title": "Issue 2-50, December 17, 1997",
+  "date": "1997-12-17",
+  "articles": [
+   {
+    "id": "Engineering2-50",
+    "title": "Be Engineering Insights: Three Unrelated Tips",
+    "by": "Hiroshi Lockheimer"
+   },
+   {
+    "id": "Engineering2-50-2",
+    "title": "Be Engineering Insights: MIDI Synthesis From Scratch",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "DevWorkshop2-50",
+    "title": "Developers' Workshop: The Postman Always Beeps Twice (At Least When You Have Mail)",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Marketing2-50",
+    "title": "Some Thoughts for the New Year",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "Gassee2-50",
+    "title": "Tectonic Plates",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "2-51",
+  "title": "Issue 2-51, December 24, 1997",
+  "date": "1997-12-24",
+  "articles": [
+   {
+    "id": "id612869",
+    "title": "Editorial Note",
+    "by": ""
+   },
+   {
+    "id": "Engineering2-51",
+    "title": "Be Engineering Insights: Loading An Image, One Photon At a Time...",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "Engineering2-51-2",
+    "title": "Be Engineering Insights: Bugger Off",
+    "by": "Melissa Rogers"
+   },
+   {
+    "id": "DevWorkshop2-51",
+    "title": "Developers' Workshop: The Information Revolution",
+    "by": "Doug Wright"
+   },
+   {
+    "id": "Gassee2-51",
+    "title": "Best Wishes...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-1",
+  "title": "Issue 3-1, January 7, 1998",
+  "date": "1998-01-07",
+  "articles": [
+   {
+    "id": "Engineering3-1",
+    "title": "Be Engineering Insights: What Is Taking So Long?",
+    "by": "Bob Herold"
+   },
+   {
+    "id": "Engineering3-1-2",
+    "title": "Be Engineering Insights: Printing: A Post-Christmas Wish List (Or how NOT to make a New Year's Resolution)",
+    "by": "Mark Van Alstine"
+   },
+   {
+    "id": "DevWorkshop3-1",
+    "title": "Developers' Workshop: Release 3",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-1",
+    "title": "San Francisco MacWorld",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-2",
+  "title": "Issue 3-2, January 14, 1998",
+  "date": "1998-01-14",
+  "articles": [
+   {
+    "id": "Engineering3-2",
+    "title": "Be Engineering Insights: Workspace Workout",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "DevWorkshop3-2",
+    "title": "Developers' Workshop: Proper Attribution",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-2",
+    "title": "CES Snapshot",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-2",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-3",
+  "title": "Issue 3-3, January 21, 1998",
+  "date": "1998-01-21",
+  "articles": [
+   {
+    "id": "Engineering3-3",
+    "title": "Be Engineering Insights: Sniffing the Wires",
+    "by": "Igor Eydelnant"
+   },
+   {
+    "id": "Engineering3-3-2",
+    "title": "Be Engineering Insights: Newsletter Article Version 4.1.2b6",
+    "by": "Ron Theis"
+   },
+   {
+    "id": "DevWorkshop3-3",
+    "title": "Developers' Workshop: Daddy, Where Does Sound Come From?",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-3",
+    "title": "The March 19-20 Be Developer Conference",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-4",
+  "title": "Issue 3-4, January 28, 1998",
+  "date": "1998-01-28",
+  "articles": [
+   {
+    "id": "Engineering3-4",
+    "title": "Be Engineering Insights: On Horses' Bones, or the Need for Glue",
+    "by": "Mani Varadarajan"
+   },
+   {
+    "id": "DevWorkshop3-4",
+    "title": "Developers' Workshop: Time Lapse",
+    "by": "Doug Wright"
+   },
+   {
+    "id": "Marketing3-4",
+    "title": "The Dawning of the Age of BeOS for Intel",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "Gassee3-4",
+    "title": "Returning to the Source",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-4",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-5",
+  "title": "Issue 3-5, February 4, 1998",
+  "date": "1998-02-04",
+  "articles": [
+   {
+    "id": "Engineering3-5",
+    "title": "Be Engineering Insights: Video Basics 2",
+    "by": "Steve Sakoman"
+   },
+   {
+    "id": "Engineering3-5-2",
+    "title": "Be Engineering Insights: Using the BeIDE with RCS",
+    "by": "Ming Low"
+   },
+   {
+    "id": "DevWorkshop3-5",
+    "title": "Developers' Workshop: Fiddling With Tracker Add-ons",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "Gassee3-5",
+    "title": "Appliances at Demo 98",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-6",
+  "title": "Issue 3-6, February 11, 1998",
+  "date": "1998-02-11",
+  "articles": [
+   {
+    "id": "Engineering3-6",
+    "title": "Be Engineering Insights: Subversive Features or, On The Run From The Secret Service, The CIA, and My Project Manager",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "DevWorkshop3-6",
+    "title": "Developers' Workshop: Relapse",
+    "by": "Doug Wright"
+   },
+   {
+    "id": "Gassee3-6",
+    "title": "Paving the Runway",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-6",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-7",
+  "title": "Issue 3-7, February 18, 1998",
+  "date": "1998-02-18",
+  "articles": [
+   {
+    "id": "Engineering3-7",
+    "title": "Be Engineering Insights: Repositioning Yourself!",
+    "by": "Erich Ringewald"
+   },
+   {
+    "id": "Engineering3-7-2",
+    "title": "Be Engineering Insights: BeWare 101",
+    "by": "Melanie Walker"
+   },
+   {
+    "id": "DevWorkshop3-7",
+    "title": "Developers' Workshop: BeOS Programming Basics: Part 1",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-7",
+    "title": "BeDC, Be Dope, and Be Europe",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-8",
+  "title": "Issue 3-8, February 25, 1998",
+  "date": "1998-02-25",
+  "articles": [
+   {
+    "id": "Engineering3-8",
+    "title": "Be Engineering Insights: Be Inc.'s \"Swapping Bytes, Part III\"",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "DevWorkshop3-8",
+    "title": "Developers' Workshop: Of Indexes And entry_refs",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-8",
+    "title": "Driver Education",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-8",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-9",
+  "title": "Issue 3-9, March 4, 1998",
+  "date": "1998-03-04",
+  "articles": [
+   {
+    "id": "Engineering3-9",
+    "title": "Be Engineering Insights: Fun with Tabs and Sliders",
+    "by": "Robert Chinn"
+   },
+   {
+    "id": "Marketing3-9",
+    "title": "Making Money",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "DevWorkshop3-9",
+    "title": "Developers' Workshop: Welcome to x86",
+    "by": "Doug Wright"
+   },
+   {
+    "id": "Gassee3-9",
+    "title": "The Newton Experience",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-10",
+  "title": "Issue 3-10, March 11, 1998",
+  "date": "1998-03-11",
+  "articles": [
+   {
+    "id": "Engineering3-10",
+    "title": "Be Engineering Insights: File Types, the Tracker, and You (Plus Some Unrelated Tracker Rants)",
+    "by": "Pavel Cisler"
+   },
+   {
+    "id": "id671148",
+    "title": "Slap Up my beOs",
+    "by": "Baron Arnold"
+   },
+   {
+    "id": "DevWorkshop3-10",
+    "title": "Developers' Workshop: Welcome to x86",
+    "by": "Doug Wright"
+   },
+   {
+    "id": "Gassee3-10",
+    "title": "Murphy Works at Be",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-10",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-11",
+  "title": "Issue 3-11, March 18, 1998",
+  "date": "1998-03-18",
+  "articles": [
+   {
+    "id": "Engineering3-11",
+    "title": "Be Engineering Insights: New Windows of Opportunity (Part I: The New Window Manager)",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "Engineering3-11-2",
+    "title": "Be Engineering Insights: More of My Favorite Things",
+    "by": "Michael Alderete"
+   },
+   {
+    "id": "DevWorkshop3-11",
+    "title": "Developers' Workshop: How To Get Tracker to See Your Attributes",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-11",
+    "title": "More News from Murphy",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-12",
+  "title": "Issue 3-12, March 25, 1998",
+  "date": "1998-03-25",
+  "articles": [
+   {
+    "id": "Engineering3-12",
+    "title": "Be Engineering Insights: New Windows of Opportunity (Part II: BDirectWindow)",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "DevWorkshop3-12",
+    "title": "Developers' Workshop: Release 3 and You",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-12",
+    "title": "Erich Ringewald",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-12",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-13",
+  "title": "Issue 3-13, April 1, 1998",
+  "date": "1998-04-01",
+  "articles": [
+   {
+    "id": "Engineering3-13",
+    "title": "Be Engineering Insights: News From the Front",
+    "by": "William Adams"
+   },
+   {
+    "id": "Marketing3-13",
+    "title": "Getting Press",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "DevWorkshop3-13",
+    "title": "Developers' Workshop: BeOS Programming Basics, Part 2",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-13",
+    "title": "Early Impressions",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-14",
+  "title": "Issue 3-14, April 8, 1998",
+  "date": "1998-04-08",
+  "articles": [
+   {
+    "id": "Engineering3-14",
+    "title": "Be Engineering Insights: How To Be Lazy....",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "DevWorkshop3-14",
+    "title": "Developers' Workshop: Scripting Power and Wisdom",
+    "by": "Douglas Wright"
+   },
+   {
+    "id": "Gassee3-14",
+    "title": "Where is it?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-15",
+  "title": "Issue 3-15, April 15, 1998",
+  "date": "1998-04-15",
+  "articles": [
+   {
+    "id": "Engineering3-15",
+    "title": "Be Engineering Insights: Booting Variations For PC And LILO",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "Engineering3-15-2",
+    "title": "Be Engineering Insights: Bugs and You",
+    "by": "Steven Black"
+   },
+   {
+    "id": "DevWorkshop3-15",
+    "title": "Developers' Workshop: Square Peg, Round Hole",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "Gassee3-15",
+    "title": "The Logic of Linux",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-16",
+  "title": "Issue 3-16, April 22, 1998",
+  "date": "1998-04-22",
+  "articles": [
+   {
+    "id": "Engineering3-16",
+    "title": "Be Engineering Insights: A BView In An Add-on",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "Engineering3-16-2",
+    "title": "Be Engineering Insights: Multiculturalism, Be, and You",
+    "by": "Andrew Kimpton"
+   },
+   {
+    "id": "DevWorkshop3-16",
+    "title": "Developers' Workshop: Script the Vote!",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-16",
+    "title": "What Do We Do, What Do We Say About Windows 98?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-16",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-17",
+  "title": "Issue 3-17, April 28, 1998",
+  "date": "1998-04-28",
+  "articles": [
+   {
+    "id": "Engineering3-17",
+    "title": "Be Engineering Insights: Three More Tips",
+    "by": "Hiroshi Lockheimer"
+   },
+   {
+    "id": "Marketing3-17",
+    "title": "You Give Me Trade Show Fever",
+    "by": "Scott Paterson"
+   },
+   {
+    "id": "Marketing3-17-2",
+    "title": "Guest Columnist: Seed Financing for Your BeOS Project",
+    "by": "Keith Bates"
+   },
+   {
+    "id": "DevWorkshop3-17",
+    "title": "Developers' Workshop: addattr, catattr, listattr, rmattr....",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-17",
+    "title": "Just For Fun",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-18",
+  "title": "Issue 3-18, May 6, 1998",
+  "date": "1998-05-06",
+  "articles": [
+   {
+    "id": "Engineering3-18",
+    "title": "Be Engineering Insights: Proper Printing",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "Marketing3-18",
+    "title": "Spreading The Word II",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "DevWorkshop3-18",
+    "title": "Developers' Workshop: Forget-Me-Nots",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-18",
+    "title": "Just For Fun",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-18",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-19",
+  "title": "Issue 3-19, May 13, 1998",
+  "date": "1998-05-13",
+  "articles": [
+   {
+    "id": "Engineering3-19",
+    "title": "Be Engineering Insights: The Tracker Is Your Friend",
+    "by": "Scott Barta"
+   },
+   {
+    "id": "id690741",
+    "title": "Be Acquires StarCode",
+    "by": ""
+   },
+   {
+    "id": "DevWorkshop3-19",
+    "title": "Developers' Workshop: BeOS Programming Basics: Part 3",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-19",
+    "title": "StarCode",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-20",
+  "title": "Issue 3-20, May 20, 1998",
+  "date": "1998-05-20",
+  "articles": [
+   {
+    "id": "Engineering3-20",
+    "title": "Be Engineering Insights: Splitting Device Drivers and Bus Managers",
+    "by": "Arve Hjønnevåg"
+   },
+   {
+    "id": "DevWorkshop3-20",
+    "title": "Developers' Workshop: DynaDraw, Part One",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "Gassee3-20",
+    "title": "How Do I Explain This To My Mother?",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-20",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-21",
+  "title": "Issue 3-21, May 27, 1998",
+  "date": "1998-05-27",
+  "articles": [
+   {
+    "id": "Engineering3-21",
+    "title": "Be Engineering Insights: Windows 95 Experience on BeOS—Or How to Hack on BeOS",
+    "by": "Dmitriy Budko"
+   },
+   {
+    "id": "Support3-21",
+    "title": "Why Are There User Docs?",
+    "by": "Linda Ackerman"
+   },
+   {
+    "id": "DevWorkshop3-21",
+    "title": "Developers' Workshop: Welcome to the Cow...Debugging Device Drivers",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "Gassee3-21",
+    "title": "I Have An Idea for a PC Expo Demo...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-22",
+  "title": "Issue 3-22, June 3, 1998",
+  "date": "1998-06-03",
+  "articles": [
+   {
+    "id": "Engineering3-22",
+    "title": "Be Engineering Insights: Writing A Sound Card Driver",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "DevWorkshop3-22",
+    "title": "Developers' Workshop: DynaDraw, Part Two",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "Gassee3-22",
+    "title": "You're Contradicting Yourself!",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-22",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-23",
+  "title": "Issue 3-23, June 10, 1998",
+  "date": "1998-06-10",
+  "articles": [
+   {
+    "id": "Engineering3-23",
+    "title": "Be Engineering Insights: Getting Mounted",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "DevWorkshop3-23",
+    "title": "Developers' Workshop: MIDI Masterpieces",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-23",
+    "title": "Our New Developer Programs",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-24",
+  "title": "Issue 3-24, June 17, 1998",
+  "date": "1998-06-17",
+  "articles": [
+   {
+    "id": "Engineering3-24",
+    "title": "Be Engineering Insights: Tools to Compare Releases",
+    "by": "Robert Herold"
+   },
+   {
+    "id": "DevWorkshop3-24",
+    "title": "Developers' Workshop: You'll Be Cool If You Do...",
+    "by": "Douglas Wright"
+   },
+   {
+    "id": "Gassee3-24",
+    "title": "You're Contradicting Yourself!",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-24",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-25",
+  "title": "Issue 3-25, June 24, 1998",
+  "date": "1998-06-24",
+  "articles": [
+   {
+    "id": "Engineering3-25",
+    "title": "Be Engineering Insights: My Address? In What Space?",
+    "by": "Igor Eydelnant"
+   },
+   {
+    "id": "DevWorkshop3-25",
+    "title": "Developers' Workshop: BeOS Programming Basics: Part 4",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-25",
+    "title": "After PC Expo",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-26",
+  "title": "Issue 3-26, July 1, 1998",
+  "date": "1998-07-01",
+  "articles": [
+   {
+    "id": "Engineering3-26",
+    "title": "Be Engineering Insights: Getting Your Translator Add-ons to Use the Translation Kit",
+    "by": "Jon Watte"
+   },
+   {
+    "id": "Engineering3-26-2",
+    "title": "Be Engineering Insights: How to Avoid Engineering Pitfalls That Defeat Global Sales",
+    "by": "Lynn Fredricks"
+   },
+   {
+    "id": "DevWorkshop3-26",
+    "title": "Developers' Workshop: Putting Pen to Paper",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "Gassee3-26",
+    "title": "Pros and Cons",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-26",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-27",
+  "title": "Issue 3-27, July 8, 1998",
+  "date": "1998-07-08",
+  "articles": [
+   {
+    "id": "Engineering3-27",
+    "title": "Be Engineering Insights: Porting WinSock Applications to the BeOS",
+    "by": "Russ McMahon"
+   },
+   {
+    "id": "Engineering3-27-2",
+    "title": "Be Engineering Insights: Outsmarting the Scheduler",
+    "by": "Ficus Kirkpatrick"
+   },
+   {
+    "id": "DevWorkshop3-27",
+    "title": "Developers' Workshop: Slumming It, or Making the Most of a db Situation",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "Gassee3-27",
+    "title": "About This Space...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-28",
+  "title": "Issue 3-28, July 15, 1998",
+  "date": "1998-07-15",
+  "articles": [
+   {
+    "id": "Engineering3-28",
+    "title": "Be Engineering Insights: Cop-Out",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "DevWorkshop3-28",
+    "title": "Developers' Workshop: Let's See What We Can Find, Part 1: Static Queries",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-28",
+    "title": "Be, Inc. Is Hiring",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-28",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-29",
+  "title": "Issue 3-29, July 22, 1998",
+  "date": "1998-07-22",
+  "articles": [
+   {
+    "id": "Engineering3-29",
+    "title": "Be Engineering Insights: Sneak Peek At R4",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "Engineering3-29-2",
+    "title": "Be Engineering Insights: Pipes",
+    "by": "Mani Varadarajan"
+   },
+   {
+    "id": "DevWorkshop3-29",
+    "title": "Developers' Workshop: Let's See What We Can Find, Part 2: Live Queries",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-29",
+    "title": "Recruiting - What We Hope to Offer",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-30",
+  "title": "Issue 3-30, July 29, 1998",
+  "date": "1998-07-29",
+  "articles": [
+   {
+    "id": "Engineering3-30",
+    "title": "Be Engineering Insights: \"Threads Don't Like Playing Ping Pong,\" Part I",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "DevWorkshop3-30",
+    "title": "Developers' Workshop: Mucking With Menus",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "BeDevTalk3-30",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-31",
+  "title": "Issue 3-31, August 5, 1998",
+  "date": "1998-08-05",
+  "articles": [
+   {
+    "id": "Engineering3-31",
+    "title": "Be Engineering Insights: \"Threads Don't Like Playing Ping Pong,\" Part II",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "DevWorkshop3-31",
+    "title": "Developers' Workshop: BeOS Programming Basics, Part 5",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-31",
+    "title": "Relationships vs. Transactions",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-32",
+  "title": "Issue 3-32, August 12, 1998",
+  "date": "1998-08-12",
+  "articles": [
+   {
+    "id": "Engineering3-32",
+    "title": "Be Engineering Insights: Fun with Threads, Part 1",
+    "by": "Pavel Císler"
+   },
+   {
+    "id": "Engineering3-32-2",
+    "title": "Be Engineering Insights: BeOS and the Simple Life",
+    "by": "Robert Chinn"
+   },
+   {
+    "id": "DevWorkshop3-32",
+    "title": "Developers Workshop: Translation Kit, Again!",
+    "by": "Jon Watte"
+   },
+   {
+    "id": "Gassee3-32",
+    "title": "Are You Insane?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-33",
+  "title": "Issue 3-33, August 19, 1998",
+  "date": "1998-08-19",
+  "articles": [
+   {
+    "id": "Engineering3-33",
+    "title": "Be Engineering Insights: Fun with Threads, Part 2",
+    "by": "Pavel Císler"
+   },
+   {
+    "id": "Engineering3-33-2",
+    "title": "Be Engineering Insights: Pixel Packing Mama",
+    "by": "William Adams"
+   },
+   {
+    "id": "Marketing3-33",
+    "title": "The European Dream",
+    "by": "Hans Speijer"
+   },
+   {
+    "id": "DevWorkshop3-33",
+    "title": "Developers Workshop: The Slave of Duty",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-33",
+    "title": "Amiga Rumors...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-34",
+  "title": "Issue 3-34, August 26, 1998",
+  "date": "1998-08-26",
+  "articles": [
+   {
+    "id": "Engineering3-34",
+    "title": "Be Engineering Insights: Class Struggle",
+    "by": "Mikol Ryon"
+   },
+   {
+    "id": "Engineering3-34-2",
+    "title": "Be Engineering Insights: Pixel Packing Mama Errata",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "DevWorkshop3-34",
+    "title": "Developers Workshop: Life in Three Dimensions",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "Gassee3-34",
+    "title": "OPH and OPOS",
+    "by": "Jean-Louis Gassée"
+   },
+   {
+    "id": "BeDevTalk3-34",
+    "title": "BeDevTalk Summary",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "3-35",
+  "title": "Issue 3-35, September 2, 1998",
+  "date": "1998-09-02",
+  "articles": [
+   {
+    "id": "Engineering3-35",
+    "title": "Be Engineering Insights: An Introduction to the Input Server",
+    "by": "Hiroshi Lockheimer"
+   },
+   {
+    "id": "Engineering3-35-2",
+    "title": "Be Engineering Insights: Kernel Driver Tips and Traps",
+    "by": "Trey Boudreau"
+   },
+   {
+    "id": "DevWorkshop3-35",
+    "title": "Developers Workshop: BeOS Programming Basics, Part 6",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-35",
+    "title": "The Future of the PC Architecture",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-36",
+  "title": "Issue 3-36, September 9, 1998",
+  "date": "1998-09-09",
+  "articles": [
+   {
+    "id": "Engineering3-36",
+    "title": "Be Engineering Insights: Changes in the BeOS Driver API",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "Engineering3-36-2",
+    "title": "Be Engineering Insights: Higher-Performance Display",
+    "by": "Jean-Baptiste Quéru"
+   },
+   {
+    "id": "DevWorkshop3-36",
+    "title": "Developers Workshop: Yet Another Locking Article",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-36",
+    "title": "Is the A/V Space a Niche Market?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-37",
+  "title": "Issue 3-37, September 16, 1998",
+  "date": "1998-09-16",
+  "articles": [
+   {
+    "id": "Engineering3-37",
+    "title": "Be Engineering Insights: Doing More Work Than You Should",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "Engineering3-37-2",
+    "title": "Be Engineering Insights: Code Maintenance for the Millennium and a DBUG Update",
+    "by": "Fred Fish"
+   },
+   {
+    "id": "DevWorkshop3-37",
+    "title": "Developers Workshop: Called Himself a King",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-37",
+    "title": "The Internet Coming of Age?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-38",
+  "title": "Issue 3-38, September 23, 1998",
+  "date": "1998-09-23",
+  "articles": [
+   {
+    "id": "Engineering3-38",
+    "title": "Be Engineering Insights: While You're Waiting For R4...",
+    "by": "Steve Sakoman"
+   },
+   {
+    "id": "Marketing3-38",
+    "title": "Who Is Your Customer?",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "DevWorkshop3-38",
+    "title": "Developers Workshop: Scribble Scrabble",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee3-38",
+    "title": "Wintel Restructured?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-39",
+  "title": "Issue 3-39, September 30, 1998",
+  "date": "1998-09-30",
+  "articles": [
+   {
+    "id": "Engineering3-39",
+    "title": "Be Engineering Insights: Using the New MALLOC_DEBUG",
+    "by": "Scott Barta"
+   },
+   {
+    "id": "Engineering3-39-2",
+    "title": "Be Engineering Insights: Changes in the OpenGL® World",
+    "by": "Jason Sams"
+   },
+   {
+    "id": "DevWorkshop3-39",
+    "title": "Developers Workshop: Fal Parsi",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-39",
+    "title": "Beta Season",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-40",
+  "title": "Issue 3-40, October 7, 1998",
+  "date": "1998-10-07",
+  "articles": [
+   {
+    "id": "Engineering3-40",
+    "title": "Be Engineering Insights: Mining The Net... (Part 1 of N)",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "DevWorkshop3-40",
+    "title": "Developers Workshop: Modal Muddle",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee3-40",
+    "title": "When Is It Done?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-41",
+  "title": "Issue 3-41, October 14, 1998",
+  "date": "1998-10-14",
+  "articles": [
+   {
+    "id": "Engineering3-41",
+    "title": "Be Engineering Insights: Where Does the Time Go?",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "DevWorkshop3-41",
+    "title": "Developers Workshop: But You Can't Make Her Think",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-41",
+    "title": "A Red Herring",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-42",
+  "title": "Issue 3-42, October 21, 1998",
+  "date": "1998-10-21",
+  "articles": [
+   {
+    "id": "Engineering3-42",
+    "title": "Be Engineering Insights: Optimizing Your Applications for Cache and Memory Access",
+    "by": "Dmitriy Budko"
+   },
+   {
+    "id": "Engineering3-42-2",
+    "title": "Be Engineering Insights: Scrolling to Oblivion",
+    "by": "Steven Black"
+   },
+   {
+    "id": "DevWorkshop3-42",
+    "title": "Developers Workshop: Untangling Threads",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "Gassee3-42",
+    "title": "PC Shift",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-43",
+  "title": "Issue 3-43, October 27, 1998",
+  "date": "1998-10-27",
+  "articles": [
+   {
+    "id": "Engineering3-43",
+    "title": "Be Engineering Insights: Mastering Your Own BeOS Demo CD",
+    "by": "Ming Low"
+   },
+   {
+    "id": "Engineering3-43-2",
+    "title": "Be Engineering Insights: SCSI From UserLand",
+    "by": "Brian Swetland"
+   },
+   {
+    "id": "DevWorkshop3-43",
+    "title": "Developers Workshop: Getting a Grip on BJoystick",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-43",
+    "title": "Notes From the Road",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-44",
+  "title": "Issue 3-44, November 4, 1998",
+  "date": "1998-11-04",
+  "articles": [
+   {
+    "id": "Engineering3-44",
+    "title": "Be Engineering Insights: Removable Media",
+    "by": "Arve Hjønnevåg"
+   },
+   {
+    "id": "Engineering3-44-2",
+    "title": "Be Engineering Insights: Watching Stuff",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Marketing3-44",
+    "title": "Testing and Tracking",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "Gassee3-44",
+    "title": "Standards",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-45",
+  "title": "Issue 3-45, November 11, 1998",
+  "date": "1998-11-11",
+  "articles": [
+   {
+    "id": "Engineering3-45",
+    "title": "Be Engineering Insights: That BeOS is one baaad mother-[Shut your mouth!] ...just talking 'bout BeOS",
+    "by": "George \"The Animal\" Hoffman"
+   },
+   {
+    "id": "Engineering3-45-2",
+    "title": "Be Engineering Insights: Are You Experienced?",
+    "by": "Matt Bogosian"
+   },
+   {
+    "id": "DevWorkshop3-45",
+    "title": "Developers' Workshop: Sounding Off With the New Media Kit",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-45",
+    "title": "More Notes From the Road: BeOS in Tokyo",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-46",
+  "title": "Issue 3-46, November 18, 1998",
+  "date": "1998-11-18",
+  "articles": [
+   {
+    "id": "Engineering3-46",
+    "title": "Be Engineering Insights: The Kitchen Sink",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "DevWorkshop3-46",
+    "title": "Developers' Workshop: The Bitchin' Async",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee3-46",
+    "title": "More Notes From the Road: Comdex",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-47",
+  "title": "Issue 3-47, November 25, 1998",
+  "date": "1998-11-25",
+  "articles": [
+   {
+    "id": "Engineering3-47",
+    "title": "Be Engineering Insights: Comdex Report",
+    "by": "Bob Herold"
+   },
+   {
+    "id": "Engineering3-47-2",
+    "title": "Be Engineering Insights: The Art of Prototyping",
+    "by": "Tim Martin"
+   },
+   {
+    "id": "DevWorkshop3-47",
+    "title": "Developers' Workshop: Sweet Mystery of Life",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee3-47",
+    "title": "Giving Thanks",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-48",
+  "title": "Issue 3-48, December 2, 1998",
+  "date": "1998-12-02",
+  "articles": [
+   {
+    "id": "Engineering3-48",
+    "title": "Be Engineering Insights: R4 Drag-and-Drop",
+    "by": "Jon Watte"
+   },
+   {
+    "id": "Engineering3-48-2",
+    "title": "Be Engineering Insights: The Configuration Manager, Part I",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "DevWorkshop3-48",
+    "title": "Developers' Workshop: Back to Basics",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee3-48",
+    "title": "Our Take on AOL's Acquisition of Netscape",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-49",
+  "title": "Issue 3-49, December 9, 1998",
+  "date": "1998-12-09",
+  "articles": [
+   {
+    "id": "Engineering3-49",
+    "title": "Be Engineering Insights: Creating an Internet Search Engine",
+    "by": "Russ McMahon"
+   },
+   {
+    "id": "Engineering3-49-2",
+    "title": "Be Engineering Insights: Something Fishy",
+    "by": "Adam Haberlach"
+   },
+   {
+    "id": "DevWorkshop3-49",
+    "title": "Developers' Workshop: The Refrigerator Question",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee3-49",
+    "title": "Developers Large and Small",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-50",
+  "title": "Issue 3-50, December 16, 1998",
+  "date": "1998-12-16",
+  "articles": [
+   {
+    "id": "Engineering3-50",
+    "title": "Be Engineering Insights: Inspector Detector: The Shelf Inspector",
+    "by": "Peter Potrebic"
+   },
+   {
+    "id": "DevWorkshop3-50",
+    "title": "Developers' Workshop: Memories of Tomorrow",
+    "by": "Mikol Ryon"
+   },
+   {
+    "id": "Gassee3-50",
+    "title": "The Next Steps",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "3-51",
+  "title": "Issue 3-51, December 23, 1998",
+  "date": "1998-12-23",
+  "articles": [
+   {
+    "id": "Engineering3-51",
+    "title": "Be Engineering Insights: QuickerPaint",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "Engineering3-51-2",
+    "title": "Be Engineering Insights: Kernel Engineer Breaches Software's Iron Curtain and Lives to Tell About It",
+    "by": "Ficus Kirkpatrick"
+   },
+   {
+    "id": "DevWorkshop3-51",
+    "title": "Developers' Workshop: The Cow Piano",
+    "by": "Mikol Ryon"
+   }
+  ]
+ },
+ {
+  "id": "4-1",
+  "title": "Issue 4-1, January 6, 1999",
+  "date": "1999-01-06",
+  "articles": [
+   {
+    "id": "Engineering4-1",
+    "title": "Be Engineering Insights: BFont Improvements in R4",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "DevWorkshop4-1",
+    "title": "Developers' Workshop: Getting into (B)Shape",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "Gassee4-1",
+    "title": "New Year Business Models",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-2",
+  "title": "Issue 4-2, January 13, 1999",
+  "date": "1999-01-13",
+  "articles": [
+   {
+    "id": "Engineering4-2",
+    "title": "Be Engineering Insights: An Amusing Diversion, or How to Make Magnify Suck Up even More CPU Cycles",
+    "by": "Robert Chin"
+   },
+   {
+    "id": "Engineering4-2-2",
+    "title": "Be Engineering Insights: Useful Applications of BeOS Scripting",
+    "by": "Jeff Bush"
+   },
+   {
+    "id": "DevWorkshop4-2",
+    "title": "Developers' Workshop: A Stitch in MIME",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee4-2",
+    "title": "The Next BeDC",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-3",
+  "title": "Issue 4-3, January 20, 1999",
+  "date": "1999-01-20",
+  "articles": [
+   {
+    "id": "BeDepot4-3",
+    "title": "BEDEPOT.COM: Shopping is a Feeling",
+    "by": "Melanie Walker"
+   },
+   {
+    "id": "Engineering4-3",
+    "title": "Be Engineering Insights: Writing a Modular Color Picker",
+    "by": ""
+   },
+   {
+    "id": "DevWorkshop4-3",
+    "title": "Developers' Workshop: Media Kit Basics: Consumers and Producers",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-3",
+    "title": "Organic Pace of Change",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-4",
+  "title": "Issue 4-4, January 27, 1999",
+  "date": "1999-01-27",
+  "articles": [
+   {
+    "id": "Engineering4-4",
+    "title": "Be Engineering Insights: Device Driver Idioms",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "Engineering4-4-2",
+    "title": "Be Engineering Insights: Worn Out Rhymes",
+    "by": "Baron Arnold"
+   },
+   {
+    "id": "DevWorkshop4-4",
+    "title": "Developers' Workshop: Media Kit Basics: A Time to Every Purpose Under Heaven",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-4",
+    "title": "It Feels Just Right.",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-5",
+  "title": "Issue 4-5, February 3, 1999",
+  "date": "1999-02-03",
+  "articles": [
+   {
+    "id": "Engineering4-5",
+    "title": "Be Engineering Insights: BScreen Improvements for R4",
+    "by": "Trey Boudreau"
+   },
+   {
+    "id": "Marketing4-5",
+    "title": "Get Ready for Resellers and OEMs",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "DevWorkshop4-5",
+    "title": "Developers' Workshop: Cults and Kool-Aid",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee4-5",
+    "title": "Another Bedtime Story",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-6",
+  "title": "Issue 4-6, February 10, 1999",
+  "date": "1999-02-10",
+  "articles": [
+   {
+    "id": "Engineering4-6",
+    "title": "Be Engineering Insights: Abusing Multithreading",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "Engineering4-6-2",
+    "title": "Be Engineering Insights: Using Archived Interface Objects",
+    "by": "Jean-Baptiste Queru"
+   },
+   {
+    "id": "DevWorkshop4-6",
+    "title": "Developers' Workshop: Getting Ahead of Ourselves - Playing Movies With the New Media Kit",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee4-6",
+    "title": "More Browser Integration Bedtime Stories",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-7",
+  "title": "Issue 4-7, February 17, 1999",
+  "date": "1999-02-17",
+  "articles": [
+   {
+    "id": "Engineering4-7",
+    "title": "Be Engineering Insights: An Introduction to Input Method Aware Views",
+    "by": "Hiroshi Lockheimer"
+   },
+   {
+    "id": "DevWorkshop4-7",
+    "title": "Developers' Workshop: Using and Writing Device Drivers on the BeOS",
+    "by": "Jon Watte"
+   },
+   {
+    "id": "Gassee4-7",
+    "title": "(No article this week)",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-8",
+  "title": "Issue 4-8, February 24, 1999",
+  "date": "1999-02-24",
+  "articles": [
+   {
+    "id": "Engineering4-8",
+    "title": "Be Engineering Insights: Adventures in Graphics Drivers",
+    "by": "Leo Schwab"
+   },
+   {
+    "id": "Engineering4-8-2",
+    "title": "Be Engineering Insights: The Configuration Manager, Part II (Back into the fold)",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "DevWorkshop4-8",
+    "title": "Developers' Workshop: Time isn't Relative, its Variable",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-8",
+    "title": "A Crack in the Wall",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-9",
+  "title": "Issue 4-9, March 3, 1999",
+  "date": "1999-03-03",
+  "articles": [
+   {
+    "id": "Engineering4-9",
+    "title": "Be Engineering Insights: NetPositive Q&A",
+    "by": "Scott Barta"
+   },
+   {
+    "id": "DevWorkshop4-9",
+    "title": "Developers' Workshop: ParameterWebs and Nodes and Controls, Oh My!",
+    "by": "Christopher Tate"
+   },
+   {
+    "id": "Gassee4-9",
+    "title": "Is the Customer King?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-10",
+  "title": "Issue 4-10, March 10, 1999",
+  "date": "1999-03-10",
+  "articles": [
+   {
+    "id": "Engineering4-10",
+    "title": "Be Engineering Insights: BeIDE Add-on API",
+    "by": "John Dance"
+   },
+   {
+    "id": "Engineering4-10-2",
+    "title": "Be Engineering Insights: Automating Myself into a New Line of Work",
+    "by": "Steven Black"
+   },
+   {
+    "id": "DevWorkshop4-10",
+    "title": "Developers' Workshop: Media Kit Basics: Build Your Own Mixer For Fun And Profit!",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-10",
+    "title": "The First Media Kit Conference",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-11",
+  "title": "Issue 4-11, March 17, 1999",
+  "date": "1999-03-17",
+  "articles": [
+   {
+    "id": "Engineering4-11",
+    "title": "Be Engineering Insights: Nicer Lines",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "DevWorkshop4-11",
+    "title": "Developers' Workshop: Simplifying Media Nodes",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-11",
+    "title": "Browser Integration: Methods and Motives",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-12",
+  "title": "Issue 4-12, March 24, 1999",
+  "date": "1999-03-24",
+  "articles": [
+   {
+    "id": "Engineering4-12",
+    "title": "Be Engineering Insights: Exact Change Only—Riding the Universal Serial Bus Through User-land",
+    "by": "Brian Swetland"
+   },
+   {
+    "id": "Engineering4-12-2",
+    "title": "Be Engineering Insights: Getting Connected",
+    "by": "Hank Sackett"
+   },
+   {
+    "id": "DevWorkshop4-12",
+    "title": "Developers' Workshop: Updating An Old Sound Card Driver",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "Gassee4-12",
+    "title": "Where Is Your Voice?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-13",
+  "title": "Issue 4-13, March 31, 1999",
+  "date": "1999-03-31",
+  "articles": [
+   {
+    "id": "Engineering4-13",
+    "title": "Be Engineering Insights: Doing File I/O From A Device Driver",
+    "by": "Dmitriy Budko"
+   },
+   {
+    "id": "DevWorkshop4-13",
+    "title": "Developers' Workshop: Floating Point and Shared Libraries - Life's Different Down Under",
+    "by": "Steven Olson"
+   },
+   {
+    "id": "Gassee4-13",
+    "title": "Is There Life After the PC?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-14",
+  "title": "Issue 4-14, April 7, 1999",
+  "date": "1999-04-07",
+  "articles": [
+   {
+    "id": "Engineering4-14",
+    "title": "Be Engineering Insights: And Now, Live From Be...",
+    "by": "Steve Sakoman"
+   },
+   {
+    "id": "Engineering4-14-2",
+    "title": "Be Engineering Insights: Tips and Tricks for Writing High Performance OpenGL Programs",
+    "by": "R. Jason Sams"
+   },
+   {
+    "id": "DevWorkshop4-14",
+    "title": "Developers' Workshop: The Quest for the Fountain of Audio",
+    "by": "Douglas Wright"
+   },
+   {
+    "id": "Gassee4-14",
+    "title": "The 10,000 Mark",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-15",
+  "title": "Issue 4-15, April 14, 1999",
+  "date": "1999-04-14",
+  "articles": [
+   {
+    "id": "Engineering4-15",
+    "title": "Be Engineering Insights: Driver Settings",
+    "by": "Arve Hjønnevåg"
+   },
+   {
+    "id": "DevWorkshop4-15",
+    "title": "Developers' Workshop: All Hail the Mother Node!",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Support4-15",
+    "title": "Technical Support and Your Bottom Line",
+    "by": "Dave Brown"
+   },
+   {
+    "id": "Gassee4-15",
+    "title": "After the BeDC",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-16",
+  "title": "Issue 4-16, April 21, 1999",
+  "date": "1999-04-21",
+  "articles": [
+   {
+    "id": "Marketing4-16",
+    "title": "Here Comes the First Big Marketing Wave",
+    "by": "Roy Graham"
+   },
+   {
+    "id": "Engineering4-16",
+    "title": "Be Engineering Insights: Son of Teletype Meets Multimedia",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "Engineering4-16-2",
+    "title": "Be Engineering Insights: Duty Now for the Future",
+    "by": "Howard Berkey"
+   },
+   {
+    "id": "DevWorkshop4-16",
+    "title": "Developers' Workshop: Media Kit Basics: Muxamania Part 1: The Media Control Panel Application",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-16",
+    "title": "More Better Formats...and a New Wing for the Great Roach Motel",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-17",
+  "title": "Issue 4-17, April 28, 1999",
+  "date": "1999-04-28",
+  "articles": [
+   {
+    "id": "Engineering4-17",
+    "title": "Be Engineering Insights: Cross Tools for x86 BeOS Development",
+    "by": "Fred Fish"
+   },
+   {
+    "id": "DevWorkshop4-17",
+    "title": "Developers' Workshop: Muxamania Part 2: Better Than Haggis (The Guts of SelectorNode)",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-17",
+    "title": "Pricing Power",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-18",
+  "title": "Issue 4-18, May 5, 1999",
+  "date": "1999-05-05",
+  "articles": [
+   {
+    "id": "Engineering4-18",
+    "title": "Be Engineering Insights: High-Resolution Timing, Revisited",
+    "by": "Jeff Bush"
+   },
+   {
+    "id": "Engineering4-18-2",
+    "title": "Be Engineering Insights: My Faithful Companion",
+    "by": "Baron Arnold"
+   },
+   {
+    "id": "DevWorkshop4-18",
+    "title": "Developers' Workshop: Media Nodes Made Easy (Well, Easier...)",
+    "by": "Christopher Tate"
+   },
+   {
+    "id": "Gassee4-18",
+    "title": "What Is a Web Appliance, Exactly?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-19",
+  "title": "Issue 4-19, May 12, 1999",
+  "date": "1999-05-12",
+  "articles": [
+   {
+    "id": "Engineering4-19",
+    "title": "Be Engineering Insights: Attention Driver Writers!",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "Engineering4-19-2",
+    "title": "Be Engineering Insights: Tool Tips",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "DevWorkshop4-19",
+    "title": "Developers' Workshop: The Way Things Oughta BE",
+    "by": "Ken McDonald"
+   },
+   {
+    "id": "Gassee4-19",
+    "title": "Modular Windows?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-20",
+  "title": "Issue 4-20, May 19, 1999",
+  "date": "1999-05-19",
+  "articles": [
+   {
+    "id": "Engineering4-20",
+    "title": "Be Engineering Insights: Network File Systems for BeOS—The Art of Being Paranoid",
+    "by": "Alfred Landrum"
+   },
+   {
+    "id": "DevWorkshop4-20",
+    "title": "Developers' Workshop: Big Bad Voodoo Teapot",
+    "by": "Mikol Ryon"
+   },
+   {
+    "id": "Gassee4-20",
+    "title": "PC Expo in Five Weeks",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-21",
+  "title": "Issue 4-21, May 26, 1999",
+  "date": "1999-05-26",
+  "articles": [
+   {
+    "id": "Engineering4-21",
+    "title": "Be Engineering Insights: Kernel Programming on the BeOS: Part 1",
+    "by": "Mani Varadarajan"
+   },
+   {
+    "id": "DevWorkshop4-21",
+    "title": "Developers' Workshop: The High Cost of Memory: Using rtm_alloc()",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-21",
+    "title": "Once More, With Feeling: Life after the PC",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-22",
+  "title": "Issue 4-22, June 2, 1999",
+  "date": "1999-06-02",
+  "articles": [
+   {
+    "id": "Engineering4-22",
+    "title": "Be Engineering Insights: 1, 0, and the Blue Meanies",
+    "by": "Trevor Smith"
+   },
+   {
+    "id": "Engineering4-22-2",
+    "title": "Be Engineering Insights: Design Insight: Five Things to Think About",
+    "by": "Tim Martin"
+   },
+   {
+    "id": "DevWorkshop4-22",
+    "title": "Developers' Workshop: At the Tone, the Time Will Be...",
+    "by": "Christopher Tate"
+   },
+   {
+    "id": "Gassee4-22",
+    "title": "A Crack in the Wall: Part II",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-23",
+  "title": "Issue 4-23, June 9, 1999",
+  "date": "1999-06-09",
+  "articles": [
+   {
+    "id": "Engineering4-23",
+    "title": "Be Engineering Insights: Persistence of Vision",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "DevWorkshop4-23",
+    "title": "Developers' Workshop: Hell.com is Other People's Web Sites",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee4-23",
+    "title": "Are We There Yet?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-24",
+  "title": "Issue 4-24, June 16, 1999",
+  "date": "1999-06-16",
+  "articles": [
+   {
+    "id": "Marketing4-24",
+    "title": "Be is Open for Business!",
+    "by": "Dave Johnson"
+   },
+   {
+    "id": "Engineering4-24",
+    "title": "Be Engineering Insights: Kernel Programming Part 2: Device Drivers",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "Engineering4-24-2",
+    "title": "Be Engineering Insights: The Legend of the Buggy Library",
+    "by": "Adam Haberlach"
+   },
+   {
+    "id": "DevWorkshop4-24",
+    "title": "Developers' Workshop: Taking the Media Kit Offline",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-24",
+    "title": "Singing, Dancing... and Selling",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-25",
+  "title": "Issue 4-25, June 23, 1999",
+  "date": "1999-06-23",
+  "articles": [
+   {
+    "id": "Engineering4-25",
+    "title": "Be Engineering Insights: AreaWatch, or Smaller Is Always Better...",
+    "by": "Pierre Raynaud"
+   },
+   {
+    "id": "DevWorkshop4-25",
+    "title": "Developers' Workshop: Media's Little Helpers",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-25",
+    "title": "No Article This Week",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-26",
+  "title": "Issue 4-26, June 30, 1999",
+  "date": "1999-06-30",
+  "articles": [
+   {
+    "id": "Engineering4-26",
+    "title": "Be Engineering Insights: Programmink Ze Quernelle, Part 3: Le Module",
+    "by": "Ficus Kirkpatrick"
+   },
+   {
+    "id": "Engineering4-26-2",
+    "title": "Be Engineering Insights: Using a Test Harness to Build Ethernet Drivers",
+    "by": "Russ McMahon"
+   },
+   {
+    "id": "DevWorkshop4-26",
+    "title": "Developers' Workshop: Copying Files",
+    "by": "Christopher Tate"
+   }
+  ]
+ },
+ {
+  "id": "4-27",
+  "title": "Issue 4-27, July 7, 1999",
+  "date": "1999-07-07",
+  "articles": [
+   {
+    "id": "Engineering4-27",
+    "title": "Be Engineering Insights: Device Drivers",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "Engineering4-27-2",
+    "title": "Be Engineering Insights: Locking Tricks",
+    "by": "Pavel Cisler"
+   },
+   {
+    "id": "DevWorkshop4-27",
+    "title": "Developers' Workshop: Stepping Up To the Deskbar",
+    "by": "Eric Shepherd"
+   }
+  ]
+ },
+ {
+  "id": "4-28",
+  "title": "Issue 4-28, July 14, 1999",
+  "date": "1999-07-14",
+  "articles": [
+   {
+    "id": "Engineering4-28",
+    "title": "Be Engineering Insights: BeOS Kernel Programming Part IV: Bus Managers",
+    "by": "Brian Swetland"
+   },
+   {
+    "id": "Engineering4-28-2",
+    "title": "Erratum for Be Engineering Insights: Device Drivers",
+    "by": "Rico Tudor"
+   },
+   {
+    "id": "DevWorkshop4-28",
+    "title": "Developers' Workshop: Copying Files",
+    "by": "Christopher Tate"
+   }
+  ]
+ },
+ {
+  "id": "4-29",
+  "title": "Issue 4-29, July 21, 1999",
+  "date": "1999-07-21",
+  "articles": [
+   {
+    "id": "Engineering4-29",
+    "title": "Be Engineering Insights: BeOS Kernel Programming Part V: Interfacing With ISA and PCI",
+    "by": "Dmitriy Budko"
+   },
+   {
+    "id": "Engineering4-29-2",
+    "title": "Be Engineering Insights: Farewell BSound and BSoundFile (All Hail BGameSound and BMediaFile)",
+    "by": "Jon Watte"
+   },
+   {
+    "id": "DevWorkshop4-29",
+    "title": "Developers' Workshop: The Magic of Messages Part 1: The Sending",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-29",
+    "title": "Be Quiet...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-30",
+  "title": "Issue 4-30, July 28, 1999",
+  "date": "1999-07-28",
+  "articles": [
+   {
+    "id": "Engineering4-30",
+    "title": "Be Engineering Insights: Welcome to Kernel Debugging Land",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "Engineering4-30-2",
+    "title": "Be Engineering Insights: Creating Your Own System Services—the Modular Way",
+    "by": "Trey Boudreau"
+   },
+   {
+    "id": "DevWorkshop4-30",
+    "title": "Developers' Workshop: The Magic of Messages Part 2: The Receiving",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-30",
+    "title": "EDITOR'S NOTE: No article from Jean-Louis Gassée",
+    "by": ""
+   }
+  ]
+ },
+ {
+  "id": "4-31",
+  "title": "Issue 4-31, August 4, 1999",
+  "date": "1999-08-04",
+  "articles": [
+   {
+    "id": "Engineering4-31",
+    "title": "Be Engineering Insights: The Kernel Programming Model Revisited",
+    "by": "Cyril Meurillon"
+   },
+   {
+    "id": "Engineering4-31-2",
+    "title": "Be Engineering Insights: Application Server Q&A",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "DevWorkshop4-31",
+    "title": "Developers' Workshop: One Target Per Invoker Is Not Enough",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "BitByBit4-31",
+    "title": "BIT BY BIT: New Column",
+    "by": "Stephen Beaulieu"
+   }
+  ]
+ },
+ {
+  "id": "4-32",
+  "title": "Issue 4-32, August 11, 1999",
+  "date": "1999-08-11",
+  "articles": [
+   {
+    "id": "Engineering4-32",
+    "title": "Be Engineering Insights: I. Making Your BLoopers More Responsive II. Gamma Correction",
+    "by": "Jean-Baptiste Queru"
+   },
+   {
+    "id": "Engineering4-32-2",
+    "title": "Be Engineering Insights: Common ioctls and Error codes for Drivers",
+    "by": "Arve Hjønnevåg"
+   },
+   {
+    "id": "DevWorkshop4-32",
+    "title": "Developers' Workshop: What's Going On in Documentation Land?",
+    "by": "Ken McDonald"
+   },
+   {
+    "id": "BitByBit4-32",
+    "title": "Bit By Bit: Introducing Rephrase",
+    "by": "Stephen Beaulieu"
+   }
+  ]
+ },
+ {
+  "id": "4-33",
+  "title": "Issue 4-33, August 18, 1999",
+  "date": "1999-08-18",
+  "articles": [
+   {
+    "id": "Engineering4-33",
+    "title": "Be Engineering Insights: Hacking the Stack",
+    "by": "Scott Barta"
+   },
+   {
+    "id": "Engineering4-33-2",
+    "title": "Be Engineering Insights: Font Sensitivity Training",
+    "by": "Robert Chinn"
+   },
+   {
+    "id": "DevWorkshop4-33",
+    "title": "Developers' Workshop: Pulse—The Next Generation",
+    "by": "Daniel Switkin"
+   },
+   {
+    "id": "BitByBit4-33",
+    "title": "Bit By Bit: Opening Files",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-33",
+    "title": "After the Quiet Period",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-34",
+  "title": "Issue 4-34, August 25, 1999",
+  "date": "1999-08-25",
+  "articles": [
+   {
+    "id": "Engineering4-34",
+    "title": "Be Engineering Insights: The Input Server Part 3: Pointing Devices and Tablets",
+    "by": "Hiroshi Lockheimer"
+   },
+   {
+    "id": "Engineering4-34-2",
+    "title": "Be Engineering Insights: Napoleon's Maxim",
+    "by": "Leo L. Schwab"
+   },
+   {
+    "id": "DevWorkshop4-34",
+    "title": "Developers' Workshop: Lights... Camera... Render!",
+    "by": "Chris Tate"
+   },
+   {
+    "id": "BitByBit4-34",
+    "title": "Bit By Bit: Resizing and Scroll Bars",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-34",
+    "title": "Going Public: Part I",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-35",
+  "title": "Issue 4-35, September 1, 1999",
+  "date": "1999-09-01",
+  "articles": [
+   {
+    "id": "Marketing4-35",
+    "title": "Business & Marketing: The New Be Website, Part 1: Version 1.0",
+    "by": "Michael Alderete"
+   },
+   {
+    "id": "Engineering4-35",
+    "title": "Be Engineering Insights: Programming at the Limit...",
+    "by": "Benoît Schillings"
+   },
+   {
+    "id": "DevWorkshop4-35",
+    "title": "Developers' Workshop: Simple Single-Threaded Message Handling",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "BitByBit4-35",
+    "title": "Bit By Bit: BFilePanels and Saving Files",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-35",
+    "title": "Chips Questions",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-36",
+  "title": "Issue 4-36, September 8, 1999",
+  "date": "1999-09-08",
+  "articles": [
+   {
+    "id": "Marketing4-36",
+    "title": "Business & Marketing: The New Be Website, Part 1: Version 1.0",
+    "by": "Michael Alderete"
+   },
+   {
+    "id": "Engineering4-36",
+    "title": "Be Engineering Insights: Building the Future",
+    "by": "Allan Anderson"
+   },
+   {
+    "id": "DevWorkshop4-36",
+    "title": "Developers' Workshop: Please Do Not Press this Button Again",
+    "by": "Christopher Tate"
+   },
+   {
+    "id": "BitByBit4-36",
+    "title": "Bit By Bit: Quitting Applications",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-36",
+    "title": "Going Public: Part II",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-37",
+  "title": "Issue 4-37, September 15, 1999",
+  "date": "1999-09-15",
+  "articles": [
+   {
+    "id": "Marketing4-37",
+    "title": "Business & Marketing: What's new in Europe",
+    "by": "Jean Calmon"
+   },
+   {
+    "id": "Engineering4-37",
+    "title": "Be Engineering Insights: Ethernet Drivers: What to Do When Networking Isn't Working",
+    "by": "Hank Sackett"
+   },
+   {
+    "id": "DevWorkshop4-37",
+    "title": "Developers' Workshop: Whistle While you Work",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "BitByBit4-37",
+    "title": "Bit By Bit: Articles are on Hold",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-37",
+    "title": "Going Public, Part III, The Road Show",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-38",
+  "title": "Issue 4-38, September 22, 1999",
+  "date": "1999-09-22",
+  "articles": [
+   {
+    "id": "Engineering4-38",
+    "title": "Be Engineering Insights: When the Fast Case Is Not Enough",
+    "by": "R. Jason Sams"
+   },
+   {
+    "id": "Engineering4-38-2",
+    "title": "Be Engineering Insights: Long Live the Input Recorder, and 104-Key Keyboards, Too",
+    "by": "Steven Black"
+   },
+   {
+    "id": "DevWorkshop4-38",
+    "title": "Developers' Workshop: Translation Kit Part 1: File Panel Fun",
+    "by": "Daniel Switkin"
+   },
+   {
+    "id": "Gassee4-38",
+    "title": "A Whiff of Infinity...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-39",
+  "title": "Issue 4-39, September 29, 1999",
+  "date": "1999-09-29",
+  "articles": [
+   {
+    "id": "Engineering4-39",
+    "title": "Be Engineering Insights: Rule #1",
+    "by": "Howard Berkey"
+   },
+   {
+    "id": "DevWorkshop4-39",
+    "title": "Developers' Workshop: Condition Variables, Part 1",
+    "by": "Christopher Tate"
+   },
+   {
+    "id": "Gassee4-39",
+    "title": "Palm and Other Objects of Conventional Wisdom",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-40",
+  "title": "Issue 4-40, October 6, 1999",
+  "date": "1999-10-06",
+  "articles": [
+   {
+    "id": "Engineering4-40",
+    "title": "Be Engineering Insights: A Tutorial Introduction to CVS",
+    "by": "Fred Fish"
+   },
+   {
+    "id": "DevWorkshop4-40",
+    "title": "Developers' Workshop: Condition Variables, Part 2",
+    "by": "Christopher Tate"
+   },
+   {
+    "id": "Gassee4-40",
+    "title": "From Socialism to Entrepreneurial Capitalism",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-41",
+  "title": "Issue 4-41, October 13, 1999",
+  "date": "1999-10-13",
+  "articles": [
+   {
+    "id": "Engineering4-41",
+    "title": "Be Engineering Insights: Low-Latency Timing from the User Space",
+    "by": "Jeff Bush"
+   },
+   {
+    "id": "DevWorkshop4-41",
+    "title": "Developers' Workshop: Serving It Up: Creating a Simple Server Application",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee4-41",
+    "title": "The End Is Near!",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-42",
+  "title": "Issue 4-42, October 20, 1999",
+  "date": "1999-10-20",
+  "articles": [
+   {
+    "id": "Engineering4-42",
+    "title": "Be Engineering Insights: Tracker Icons",
+    "by": "Robert Polic"
+   },
+   {
+    "id": "Engineering4-42-2",
+    "title": "Be Engineering Insights: Inside FtpIt",
+    "by": "Trevor Smith"
+   },
+   {
+    "id": "DevWorkshop4-42",
+    "title": "Developers' Workshop: TranslatorPanel: The Revenge",
+    "by": "Daniel Switkin"
+   },
+   {
+    "id": "Gassee4-42",
+    "title": "The Agenda Schmoozefest",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-43",
+  "title": "Issue 4-43, October 27, 1999",
+  "date": "1999-10-27",
+  "articles": [
+   {
+    "id": "Marketing4-43",
+    "title": "Business & Marketing: What's new in Europe",
+    "by": "Michael Alderete"
+   },
+   {
+    "id": "Engineering4-43",
+    "title": "Be Engineering Insights: Getting More From BPrintJob",
+    "by": "Michael Morrissey"
+   },
+   {
+    "id": "DevWorkshop4-43",
+    "title": "Developers' Workshop: QuickDrag",
+    "by": "Stephen Beaulieu"
+   },
+   {
+    "id": "Gassee4-43",
+    "title": "Peaceful Coexistence: The Sunny Side",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-44",
+  "title": "Issue 4-44, November 3, 1999",
+  "date": "1999-11-03",
+  "articles": [
+   {
+    "id": "Engineering4-44",
+    "title": "Be Engineering Insights: IMAP for the Masses",
+    "by": "Adam Haberlach"
+   },
+   {
+    "id": "Engineering4-44-2",
+    "title": "Be Engineering Insights: I Wrote a Media Node, and It Was OK",
+    "by": "Victor Tsou"
+   },
+   {
+    "id": "DevWorkshop4-44",
+    "title": "Developers' Workshop: Translation Kit Add-ons",
+    "by": "Daniel Switkin"
+   },
+   {
+    "id": "Gassee4-44",
+    "title": "More on FAT",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-45",
+  "title": "Issue 4-45, November 10, 1999",
+  "date": "1999-11-10",
+  "articles": [
+   {
+    "id": "Engineering4-45",
+    "title": "Be Engineering Insights: The Scheduler Is Your Friend",
+    "by": "Jean-Baptiste Queru"
+   },
+   {
+    "id": "DevWorkshop4-45",
+    "title": "Developers' Workshop: The Ying to the Server's Yang",
+    "by": "Eric Shepherd"
+   },
+   {
+    "id": "Gassee4-45",
+    "title": "All Pros and No Cons? It's a Con...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-46",
+  "title": "Issue 4-46, November 17, 1999",
+  "date": "1999-11-17",
+  "articles": [
+   {
+    "id": "Engineering4-46",
+    "title": "Be Engineering Insights: The Hidden Cost of Things",
+    "by": "Pierre Raynaud-Richard"
+   },
+   {
+    "id": "Engineering4-46-2",
+    "title": "Be Engineering Insights: Building Interdependent Shared Libraries",
+    "by": "Marc Ferguson"
+   },
+   {
+    "id": "DevWorkshop4-46",
+    "title": "Developers' Workshop: Of Pointers, Constructors, and Conversions",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee4-46",
+    "title": "With a Name Like Be...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-47",
+  "title": "Issue 4-47, November 24, 1999",
+  "date": "1999-11-24",
+  "articles": [
+   {
+    "id": "Engineering4-47",
+    "title": "Be Engineering Insights: Motor Mixin'",
+    "by": "Douglas Wright"
+   },
+   {
+    "id": "DevWorkshop4-47",
+    "title": "Developers' Workshop: The BeOS Memory Map",
+    "by": "Daniel Switkin"
+   },
+   {
+    "id": "Gassee4-47",
+    "title": "Giving Thanks...for a Great Comdex",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-48",
+  "title": "Issue 4-48, December 1, 1999",
+  "date": "1999-12-01",
+  "articles": [
+   {
+    "id": "Engineering4-48",
+    "title": "Be Engineering Insights: Supporting Different Versions of BeOS in Your Application",
+    "by": "Pavel Cisler"
+   },
+   {
+    "id": "Engineering4-48-2",
+    "title": "Be Engineering Insights: Transforming Media With BMediaFile",
+    "by": "Nathan Schrenk"
+   },
+   {
+    "id": "DevWorkshop4-48",
+    "title": "Developers' Workshop: How to Drop Frames",
+    "by": "Todd Thomas"
+   },
+   {
+    "id": "Gassee4-48",
+    "title": "Understanding Stock Prices",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-49",
+  "title": "Issue 4-49, December 8, 1999",
+  "date": "1999-12-08",
+  "articles": [
+   {
+    "id": "Engineering4-49",
+    "title": "Be Engineering Insights: Do You Have 24 Ears?",
+    "by": "Jon Watte"
+   },
+   {
+    "id": "DevWorkshop4-49",
+    "title": "Developers' Workshop: Tonight on BBC2: How to Make Documentation Bookmarks",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee4-49",
+    "title": "Opera on BeOS",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-50",
+  "title": "Issue 4-50, December 15, 1999",
+  "date": "1999-12-15",
+  "articles": [
+   {
+    "id": "Engineering4-50",
+    "title": "Be Engineering Insights: Bret's Special—Holiday Edition",
+    "by": "Bret Chou"
+   },
+   {
+    "id": "DevWorkshop4-50",
+    "title": "Developers' Workshop: My Kingdom for a Euro",
+    "by": "Mikol Ryon"
+   },
+   {
+    "id": "Gassee4-50",
+    "title": "A Theory of Internet Appliances, Rev. 2.0",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "4-51",
+  "title": "Issue 4-51, December 15, 1999",
+  "date": "1999-12-15",
+  "articles": [
+   {
+    "id": "Engineering4-51",
+    "title": "Be Engineering Insights: Using C++ in the Kernel",
+    "by": "Jeff Bush"
+   },
+   {
+    "id": "DevWorkshop4-51",
+    "title": "Developers' Workshop: BeOS Driver FAQs (Part 1)",
+    "by": "Todd Thomas"
+   }
+  ]
+ },
+ {
+  "id": "5-1",
+  "title": "Issue 5-1, January 5, 2000",
+  "date": "2000-01-05",
+  "articles": [
+   {
+    "id": "Engineering5-1",
+    "title": "Be Engineering Insights: Multiaudio API",
+    "by": "Steven Olson"
+   },
+   {
+    "id": "DevWorkshop5-1",
+    "title": "Developers' Workshop: BeOS Driver FAQs (Part 2)",
+    "by": "Michael Morrissey"
+   }
+  ]
+ },
+ {
+  "id": "5-2",
+  "title": "Issue 5-2, January 12, 2000",
+  "date": "2000-01-12",
+  "articles": [
+   {
+    "id": "Engineering5-2",
+    "title": "Be Engineering Insights: Just How Much BeOS Do You Really Need?",
+    "by": "Trey Boudreau"
+   }
+  ]
+ },
+ {
+  "id": "5-3",
+  "title": "Issue 5-3, January 19, 2000",
+  "date": "2000-01-19",
+  "articles": [
+   {
+    "id": "Engineering5-3",
+    "title": "Be Engineering Insights: A Simple Network Discovery Protocol",
+    "by": "Alfred Landrum"
+   },
+   {
+    "id": "Engineering5-3-2",
+    "title": "Be Engineering Insights: Good MediaFile Behavior",
+    "by": "Dave Bort"
+   },
+   {
+    "id": "DevWorkshop5-3",
+    "title": "Developers' Workshop: The Haydn Sample Code Projects",
+    "by": "Owen Smith"
+   }
+  ]
+ },
+ {
+  "id": "5-4",
+  "title": "Issue 5-4, January 26, 2000",
+  "date": "2000-01-26",
+  "articles": [
+   {
+    "id": "Engineering5-4",
+    "title": "Be Engineering Insights: An Overview of Media File Formats and Codecs",
+    "by": "Dominic Giampaolo"
+   },
+   {
+    "id": "DevWorkshop5-4",
+    "title": "Developers' Workshop: The BeOS—The Rescue OS",
+    "by": "Daniel Switkin"
+   },
+   {
+    "id": "Gassee5-4",
+    "title": "What Now?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-5",
+  "title": "Issue 5-5, February 2, 2000",
+  "date": "2000-02-02",
+  "articles": [
+   {
+    "id": "Engineering5-5",
+    "title": "Be Engineering Insights: The BeOS Networking Environment",
+    "by": "Howard Berkey"
+   },
+   {
+    "id": "DevWorkshop5-5",
+    "title": "Developers' Workshop: Optimize Anytime with cputime",
+    "by": "Marco Nelissen"
+   },
+   {
+    "id": "Gassee5-5",
+    "title": "From the Mailbox",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-6",
+  "title": "Issue 5-6, February 9, 2000",
+  "date": "2000-02-09",
+  "articles": [
+   {
+    "id": "Engineering5-6",
+    "title": "Be Engineering Insights: A Device Driver Is Worth a Thousand Words",
+    "by": "Brian Swetland"
+   },
+   {
+    "id": "DevWorkshop5-6",
+    "title": "Developers' Workshop: The Quick Version of Drag'n'Drop",
+    "by": "Ken McDonald"
+   }
+  ]
+ },
+ {
+  "id": "5-7",
+  "title": "Issue 5-7, February 16, 2000",
+  "date": "2000-02-16",
+  "articles": [
+   {
+    "id": "Engineering5-7",
+    "title": "Be Engineering Insights: B_MULTIPLE_LAUNCH and the Command Line",
+    "by": "Jean-Baptiste Queru"
+   },
+   {
+    "id": "DevWorkshop5-7",
+    "title": "Developers' Workshop: Previewing Audio Files",
+    "by": "Todd Thomas"
+   },
+   {
+    "id": "Gassee5-7",
+    "title": "An Exemplary Appliance Application",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-8",
+  "title": "Issue 5-8, February 23, 2000",
+  "date": "2000-02-23",
+  "articles": [
+   {
+    "id": "Engineering5-8",
+    "title": "Be Engineering Insights: BeOS on Windows",
+    "by": "Allan Anderson"
+   },
+   {
+    "id": "Gassee5-8",
+    "title": "The Great Internet Appliance Hoax",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-9",
+  "title": "Issue 5-9, March 1, 2000",
+  "date": "2000-03-01",
+  "articles": [
+   {
+    "id": "DevWorkshop5-9",
+    "title": "Developers' Workshop: Monitoring Disk Drives Using devfs",
+    "by": "Owen Smith"
+   },
+   {
+    "id": "Gassee5-9",
+    "title": "A Feeble Attempt at IAD Taxonomy...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-10",
+  "title": "Issue 5-10, March 8, 2000",
+  "date": "2000-03-08",
+  "articles": [
+   {
+    "id": "DevWorkshop5-10",
+    "title": "Developers' Workshop: The Minimum Wages of Sin",
+    "by": "Doug Fulton"
+   },
+   {
+    "id": "Gassee5-10",
+    "title": "A New Meaning for the \"P\" Word",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-11",
+  "title": "Issue 5-11, March 15, 2000",
+  "date": "2000-03-15",
+  "articles": [
+   {
+    "id": "DevWorkshop5-11",
+    "title": "Developers' Workshop: Writing a USB Video Camera Driver, Part 1",
+    "by": "Todd Thomas"
+   },
+   {
+    "id": "Gassee5-11",
+    "title": "What About the X-Box?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-12",
+  "title": "Issue 5-12, March 22, 2000",
+  "date": "2000-03-22",
+  "articles": [
+   {
+    "id": "Engineering5-12",
+    "title": "Be Engineering Insights: Ego Surfing",
+    "by": "George Hoffman"
+   },
+   {
+    "id": "DevWorkshop5-12",
+    "title": "Developers' Workshop: Writing a USB Video Camera Driver, Part 1.01",
+    "by": "Todd Thomas"
+   },
+   {
+    "id": "Gassee5-12",
+    "title": "If I Worked for Be...",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-13",
+  "title": "Issue 5-13, March 29, 2000",
+  "date": "2000-03-29",
+  "articles": [
+   {
+    "id": "Engineering5-13",
+    "title": "Be Engineering Insights: The World of OpenGL® After BeOS 5",
+    "by": "R. Jason Sams"
+   },
+   {
+    "id": "Engineering5-13-2",
+    "title": "Be Engineering Insights: to Kernel Debugging Land (Again...)",
+    "by": "Brian Swetland"
+   },
+   {
+    "id": "Gassee5-13",
+    "title": "Yeah, right!",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-14",
+  "title": "Issue 5-14, April 5, 2000",
+  "date": "2000-04-05",
+  "articles": [
+   {
+    "id": "Engineering5-14",
+    "title": "Be Engineering Insights: Watch Your Data!",
+    "by": "John Dance"
+   }
+  ]
+ },
+ {
+  "id": "5-15",
+  "title": "Issue 5-15, April 12, 2000",
+  "date": "2000-04-12",
+  "articles": [
+   {
+    "id": "Engineering5-15",
+    "title": "Be Engineering Insights: Writing Video Drivers for BeOS",
+    "by": "Andrew Kimpton"
+   }
+  ]
+ },
+ {
+  "id": "5-16",
+  "title": "Issue 5-16, April 19, 2000",
+  "date": "2000-04-19",
+  "articles": [
+   {
+    "id": "Gassee5-16",
+    "title": "Numbers, numbers, numbers",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ },
+ {
+  "id": "5-17",
+  "title": "Issue 5-17, April 26, 2000",
+  "date": "2000-04-26",
+  "articles": [
+   {
+    "id": "Support5-17",
+    "title": "Revamped Developer Services",
+    "by": ""
+   },
+   {
+    "id": "Gassee5-17",
+    "title": "Structure or Conduct?",
+    "by": "Jean-Louis Gassée"
+   }
+  ]
+ }
+]

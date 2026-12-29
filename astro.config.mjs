@@ -1,5 +1,8 @@
 import { defineConfig } from "astro/config";
+import night from "./src/styles/code-theme.json" with { type: "json" };
+import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
+import { search } from "./src/lib/search.ts";
 
 /* The pages scripts/cards.sh shoots are no part of the published site. */
 const cards = {
@@ -16,6 +19,7 @@ export default defineConfig({
   site: "https://getsente.io",
   trailingSlash: "always",
   devToolbar: { enabled: false },
-  integrations: [cards],
+  integrations: [cards, mdx(), search],
+  markdown: { shikiConfig: { theme: night } },
   vite: { plugins: [tailwindcss()] },
 });

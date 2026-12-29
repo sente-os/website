@@ -1,0 +1,74 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { documents, type Document } from "@content/knowledge";
+import Hero from "@components/Hero.astro";
+import Contents from "@components/knowledge/Contents.astro";
+import Section from "@components/knowledge/Section.astro";
+import Base from "@layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("knowledge");
+  return documents.flatMap((document) => {
+    const written = document.chapters.flatMap((chapter) => {
+      const entry = entries.find(({ id }) => id === `${document.id}/${chapter.id}`);
+      return entry ? [{ chapter, entry }] : [];
+    });
+    return written.map(({ chapter, entry }, i) => ({
+      params: { document: document.id, chapter: chapter.id },
+      props: {
+        document,
+        chapter,
+        entry,
+        written: new Set(written.map(({ chapter }) => chapter.id)),
+        before: written[i - 1]?.chapter,
+        after: written[i + 1]?.chapter,
+      },
+    }));
+  });
+}
+
+type Chapter = Document["chapters"][number];
+interface Props {
+  document: Document;
+  chapter: Chapter;
+  entry: CollectionEntry<"knowledge">;
+  written: Set<string>;
+  before?: Chapter;
+  after?: Chapter;
+}
+
+const { document, chapter, entry, written, before, after } = Astro.props;
+const { Content, headings } = await render(entry);
+const contents = { document, written, open: chapter.id, headings };
+const at = (id: string) => `/knowledge/${document.id}/${id}/`;
+---
+
+<Base title={`${chapter.title}: ${document.title} · Sente`} description={chapter.says}>
+  <Hero id="chapter" title={chapter.title} says={chapter.says}>
+    <a class="link reach text-sm" href={`/knowledge/${document.id}/`}>{document.title}</a>
+  </Hero>
+
+  <article aria-labelledby="chapter" class="px-(--edge) py-(--part)">
+    <div class="split items-start">
+      <nav class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto" aria-label={document.title}>
+        <div class="hidden lg:block"><Contents {...contents} /></div>
+        <details class="lg:hidden">
+          <summary class="link text-sm">Chapters</summary>
+          <div class="mt-4"><Contents {...contents} /></div>
+        </details>
+      </nav>
+
+      <div>
+        <div class="prose-page" data-document={document.title} data-chapter={chapter.title}><Content components={{ h2: Section }} /></div>
+
+        <nav class="mt-(--part) flex flex-wrap justify-between gap-4 border-t border-(--rule) pt-6" aria-label="Chapters" data-pagefind-ignore>
+          {before && <a class="link" href={at(before.id)} rel="prev">Previous: {before.title}</a>}
+          {after && <a class="link ml-auto" href={at(after.id)} rel="next">Next: {after.title}</a>}
+        </nav>
+        <p class="mt-6 text-xs text-mute" data-pagefind-ignore>
+          By {document.by}, <a class="link" href={document.source} target="_blank">from haiku-os.org</a>, under the <a class="link" href={`/knowledge/${document.id}/`}>{document.licence.name}</a>. Pictures and marked notes by Sente.
+        </p>
+      </div>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,422 @@
+<h2 id="Engineering4-51">Be Engineering Insights: Using C++ in the Kernel</h2><p class="by">By Jeff Bush</p><p>
+A while back, Ficus wrote a touching newsletter article about a kernel
+engineer venturing out into the big world of user space. As he didn't
+have time to finish his latest article before leaving for Christmas, he
+asked me to fill in for him, so I thought I would tell the mirror story.
+</p><p>
+I am but a lowly apps engineer, comfortable in my world of object
+oriented code and fancy tools, and the kernel is a big, strange place.
+Perhaps the biggest oddity I find with the kernel is the lack of C++. No
+multiple virtually inherited templatized functors, nor polymorphic
+container iterators. Most kernel people I talk to shudder and turn white
+when I mention using C double-plus in the kernel. Undeterred, I'm going
+to write about issues that bear on doing just that.
+</p><p>
+Be does not currently support C++ in the kernel, nor has it officially
+made any plans ever to do so. What I've been told (in a rather serious,
+fatherly tone) is that you should use C for drivers. So, with that
+disclaimer out of the way, and I hope without having brutally offended
+Cyril or Ficus (or any other kernel engineers; they're a very sensitive
+group), let's examine this more closely.
+</p><p>
+A driver is nothing more than a shared library that's loaded by the
+kernel as an add-on. There are three requirements for a kernel add-on:
+</p><ol><li><p>
+The binary is of the ELF or PEF format (depending on your platform).
+</p></li><li><p>
+Calls to kernel functions, or from the kernel to driver functions
+use the standard C style invocation; arguments are pushed onto the
+stack right to left and the caller cleans up the stack.
+</p></li><li><p>
+The binary has all the runtime support it needs compiled in.
+</p></li></ol><p>
+That's it. You may notice that this is a pretty broad definition.
+Language features such as name mangling, virtual method dispatch, and
+templates are not taken into consideration. That's because these things
+are totally internal to the compiler. The (gcc) compiler simply converts
+a text file containing a high-level language into a text file containing
+assembly language. The assembler knows nothing about C++ or its many
+colorful features. You can look at the assembly output of the compiler by
+using the  -S  flag for GCC. If you're unsure about the implementation of
+some feature, don't guess. Use   -S  and pick through the assembly. It can
+be very educational.
+</p><p>
+For starters, I'll point out that using high-level libraries like STL is
+out of the question. Remember that memory used by the kernel is wired in
+place and can't be paged out like application memory can. This reduces
+the amount of physical memory available to the rest of the system. It
+can't be emphasized enough how very important it is to be frugal with
+kernel memory.
+</p><p>
+Although, as mentioned earlier, the assembler (and consequently the
+binary) is language agnostic, it's important to consider the third point
+mentioned above. C++ is a little more runtime-library intensive than C.
+Certain low-level language primitives are partially implemented in a
+runtime library that is statically linked automatically with user space
+apps. The assembly output will have calls to these functions embedded
+when needed. For example:
+</p><pre class="cpp">
+throw 2;
+</pre><p>
+produces the following code on Intel (I've condensed it a bit):
+</p><pre class="asm">
+pushl   %ebx
+pushl   $4
+call    __eh_alloc
+addl    $4,%esp
+movl    %eax,%ebx
+movl    $2,(%ebx)
+pushl   $0
+call    __tfi
+pushl   %eax
+pushl   %ebx
+call    __cp_push_exception
+addl    $12,%esp
+call    __throw
+movl    -4(%ebp),%ebx
+</pre><p>
+The functions <code>__eh_alloc</code>, <code>__tfi</code>,
+<code>__cp_push_exception</code>, and <code>__throw</code> are
+implemented in a library. On Intel, this library is called <code>libgcc.a</code>.
+Also, certain C++ specific initializations are done when an image is
+loaded. The initialization code is implemented in <code>crt0.o</code>. These modules
+are linked into user space apps automatically. However, neither of these
+libraries gets linked into a driver. They can't, because they make
+assumptions about being in user space. Some important C++ features that
+are dependent on this runtime library support are:
+</p><ol><li><p>
+Exceptions
+</p></li><li><p>
+Run time type information (RTTI); this includes <code>dynamic_cast</code> and
+<code>typeinfo</code>.
+</p></li><li><p>
+<code>new</code> and <code>delete</code>
+</p></li><li><p>
+The handler for <code>pure_virtual()</code>
+</p></li><li><p>
+Static object instantiation
+</p></li></ol><p>
+There are two ways to work around the absence of these functions. One
+could avoid using the feature, or reimplement it in the driver in a
+kernel-friendly way. The latter can be more work, so consider carefully
+before embarking on this path. The runtime library is shipped with the
+compiler and statically linked into executables. Thus, if your driver
+runs on both platforms, you'll potentially have to implement the same
+feature for both Metrowerks and GCC, which usually differ in
+implementation. Worse, if some compiler implementation changed in some
+subtle way, in order to compile the driver with the new compiler,
+implementation of these runtime functions would have to be updated.
+</p><p>
+It's probably best to avoid exceptions, for example. The current
+exception implementation on GCC generates a lot of large static tables
+when exceptions are enabled, and can increase the binary size
+significantly. I've seen increases of around 25% with exceptions enabled,
+and that's even if you never use them. As mentioned earlier, kernel
+memory is a precious resource, not to be taken for granted. Also, the
+effects of uncaught exceptions propagating out of your code and into the
+kernel proper are fatal. Besides, implementing the stack unwinding code
+in your driver would take a fair amount of work and be tedious to debug.
+</p><p>
+<code>new</code> and <code>delete</code> are arguably important C++ features, and you'll
+probably want to implement them. Luckily, the compiler gives you an easy
+(and relatively portable) way to do this, by treating them as global
+operators. For example:
+</p><pre>
+void* operator new(size_t size, const nothrow_t&amp;)
+     throw() { return malloc(size); }
+
+void* operator new[](size_t size, const nothrow_t&amp;)
+     throw() { return malloc(size); }
+
+void operator delete(void *ptr) { free(ptr); }
+
+void operator delete[](void *ptr) { free(ptr); }
+</pre><p>
+Note the use of <code>nothrow</code>. This is defined in the
+<code>new</code> header. This is
+important for handling out of memory conditions. You'll need to call new
+like so:
+</p><pre class="cpp">
+SomeClass *obj = new (nothrow) SomeClass;
+if (obj == 0)
+    // handle this politely
+</pre><p>
+This version of new will generate code to check that the returned pointer
+is not <code>NULL</code> before calling your constructor or setting vtable pointers
+(which occurs before your constructor is invoked). You'll have to check
+to see if the result is <code>NULL</code> anywhere that you call new and handle it
+properly.
+</p><p>
+Note also that if you have instance variables that are objects, you must
+be very careful to check and make sure they initialize properly. This is
+very subtle, but very important.
+</p><p>
+The handler for pure_virtual is just a C function. It can be implemented
+simply as
+</p><pre>
+extern "C" void pure_virtual() { panic("pure virtual
+function call"); }
+</pre><p>
+This generally only happens when something is really hosed anyway, say,
+if you've trashed memory. But you'll get a linker error if you don't
+include it.
+</p><p>
+Finally, if you have declare global instances in your driver, their
+constructors will *not* be called (ever). It's probably not a good idea
+to do this anyway, as initialization order in a driver is generally
+important, and it is fragile to depend on the compiler to initialize
+things in a predefined order. It's cleanest and most prudent to
+explicitly instantiate everything.
+</p><p>
+It's important to mention that we often use a two- component driver model
+in BeOS, where a user level add-on lives in a server, with a smaller
+portion in the kernel. It's generally better to put all your C++ in the
+user level add-on and write a thin driver in C to bang registers and
+handle interrupts. This model can be faster (as you can perform certain
+operations on the driver without having to enter the kernel), more memory
+friendly (because the code in user space is swappable), and more stable,
+because bugs in the user level add-on are potentially less fatal.
+</p><p>
+As you can see, writing a driver in C++ is more complex than writing one
+in C. The official Be-sanctioned practice is to write drivers in C,
+keeping them small and simple. However, it's important to understand the
+issues involved.
+</p><p>
+Source Code: &lt;ftp://ftp.be.com/pub/samples/drivers/alphabet.zip
+</p><hr><h2 id="DevWorkshop4-51">Developers' Workshop: BeOS Driver FAQs (Part 1)</h2><p class="by">By Todd Thomas</p><p>
+Over the years, Be tech writers and engineers have produced a substantial
+amount of prose and sample code on the subject of drivers for the BeOS.
+Really. The problem is that it's not so easy to find it all.
+</p><p>
+Enter the BeOS Driver FAQs, which will give you a crib sheet that should
+provide concise answers to your basic questions and serve as a launching
+pad for your deeper explorations of the BeOS driver universe. This
+document is making its initial appearance here in the Newsletter, but
+will soon go to live in the Be Book's "Drivers" section
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html">DeviceDrivers_Introduction.html</a>. Without
+further ado, I give you the BeOS Driver FAQs (Part 1). Look for Part 2 in
+the next Newsletter.
+</p><table class="questions"><tbody><tr><td><h4 id="id837045">1. Drivers</h4></td></tr><tr><td>Q:</td><td><p>What is a driver?</p></td></tr><tr><td>A:</td><td><p>
+In general, a driver is software that directly controls a hardware
+device, and may also provide an interface to the device for higher level
+software.
+</p><p>
+In BeOS parlance, a driver is one of three types of kernel add-ons. The
+other two are modules and file systems. As add-ons, drivers, modules, and
+file systems can be loaded and unloaded by the kernel as needed at
+runtime.
+</p><p>
+For more information on drivers, see "Device Drivers"
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html">DeviceDrivers_Introduction.html</a> and
+"Writing Drivers"
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingDrivers.html">DeviceDrivers_WritingDrivers.html</a> in the Be Book.
+Also, you must read Jon Watte's article
+"<a href="/knowledge/newsletters/4-7/#Engineering4-7">Be Engineering Insights: An Introduction to Input Method Aware Views</a>" in the
+Be Newsletter (a newer version is available at
+&lt;http://www.b500.com/bepage/driver.html&gt;. It has very useful discussions
+of topics not strictly related to the interface in
+<code>drivers/Drivers.h</code>
+but essential to the task of writing a driver, such as how to write your
+driver's interrupt handler.
+</p></td></tr><tr><td>Q:</td><td><p>Where do BeOS drivers live?</p></td></tr><tr><td>A:</td><td><p>
+The driver binaries that ship with BeOS live in
+<code>/boot/beos/system/add-ons/kernel/drivers/bin</code>.
+Driver binaries provided by third parties should be placed in
+<code>/boot/home/config/add-ons/kernel/drivers/bin/</code> because the
+<code>/boot/beos/system/</code> hierarchy should not be modified.
+</p><p>
+For access from user space, the driver is published in the appropriate
+locations in the <code>/dev</code> hierarchy.
+<code>/dev</code> is managed by the devfs file
+system. For more information on devfs and how drivers are published in
+the <code>/dev</code> hierarchy, see the section "devfs"
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs">DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs</a> in
+"Device Drivers" in the Be Book.
+</p></td></tr><tr><td>Q:</td><td><p>What is the driver API?</p></td></tr><tr><td>A:</td><td><p>
+Drivers must implement the API declared in
+<code>drivers/Drivers.h</code>, which has
+two parts. One part is used by devfs
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs">DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs</a> to manage the
+driver and publish it in the
+<code>/dev</code> hierarchy. This part consists of the
+following exported symbols:
+</p><table><tbody><tr><td><p><code>init_hardware()</code></p></td><td><p>
+Called when the system is booted, to let the driver detect and reset the
+hardware.
+</p></td></tr><tr><td><p><code>init_driver()</code></p></td><td><p>
+Called when the driver is loaded, so it can allocate needed system
+resources.
+</p></td></tr><tr><td><p><code>uninit_driver()</code></p></td><td><p>
+Called just before the driver is unloaded, so it can free allocated
+resources.
+</p></td></tr><tr><td><p><code>publish_devices()</code></p></td><td><p>
+Called to obtain a list of device names supported by the driver.
+</p></td></tr><tr><td><p><code>find_device()</code></p></td><td><p>
+Called to obtain a list of pointers to the hook functions for a specified
+device.
+</p></td></tr><tr><td><p><code>api_version</code></p></td><td><p>
+This exported value tells the kernel what version of the driver API it
+was written to, and should always be set to <code>B_CUR_DRIVER_API_VERSION</code> in
+your source code.
+</p></td></tr></tbody></table><p>
+Only devfs should call the above functions. So how does other code in
+kernel space or user space manipulate the driver? Via the second part of
+the driver API, which is a set of hook functions (the set returned from
+<code>find_devices()</code>) that maps directly to the familiar posix file-handling
+functions <code>open()</code>, <code>close()</code>,
+<code>read()</code>, <code>write()</code>, <code>ioctl()</code>, etc. The full set of
+hooks can be seen in the device_hooks structure defined in
+<code>drivers/Drivers.h</code>:
+</p><pre class="cpp">
+typedef struct {
+    device_open_hook open;
+    device_close_hook close;
+    device_free_hook free;
+    device_control_hook control;
+    device_read_hook read;
+    device_write_hook write;
+    device_select_hook select;
+    device_deselect_hook deselect;
+    device_readv_hook readv;
+    device_writev_hook writev;
+} device_hooks;
+</pre><p>
+Thus you can manipulate a driver from kernel or user space by using the
+API defined in <code>unistd.h</code> and
+<code>fcntl.h</code> on its entry in the
+<code>/dev</code>
+hierarchy.
+</p><p>
+Some drivers may also implement a third kind of API: standard opcodes for
+the control hook function (which maps to <code>ioctl()</code>).
+<code>drivers/Drivers.h</code>
+defines some fairly generic opcodes your device can support if it makes
+sense, such as <code>B_GET_MEDIA_STATUS</code> and <code>B_EJECT_DEVICE</code>. Arve describes
+these opcodes as of R4.5 in his article, "<a href="/knowledge/newsletters/4-32/#Engineering4-32-2">Be Engineering Insights: Common ioctls and Error codes for Drivers</a>.
+</p><p>
+There are also suites of opcodes that must be supported by devices
+wishing to conform to specific Be protocols. For example, a driver that
+wants to be compatible with the multichannel audio media node discussed
+in Jon Watte's article "<a href="/knowledge/newsletters/4-49/#Engineering4-49">Be Engineering Insights: Do You Have 24 Ears?</a>" needs to support the
+opcodes defined in <code>multi_audio.h</code>.
+This header file has not yet been
+finalized, but if you would like to work with a preliminary version of
+it, send a note to trinity@be.com.
+</p><p>
+For complete documentation of the driver API, see
+"<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingDrivers.html">Writing Drivers</a>"
+in the Be Book.
+</p></td></tr><tr><td>Q:</td><td><p>Where can I find driver sample code?</p></td></tr><tr><td>A:</td><td><p>
+In <code>/boot/optional/sample-code/drivers/</code>
+if you installed the optional
+sample code from the BeOS CD, or at &lt;ftp://ftp.be.com/pub/samples/drivers/&gt;.
+The Digit driver is a good starting
+place; the Sonic Vibes driver is meatier but demonstrates how to work
+with a real device.
+</p></td></tr><tr><td><h4 id="id837551">2. Modules</h4></td></tr><tr><td>Q:</td><td><p>What is a module?</p></td></tr><tr><td>A:</td><td><p>
+A module is a kernel add-on that exports an API for use by drivers or
+other modules. This API cannot be accessed from user space. A module is
+useful for providing services to a class of similar devices so that each
+device's driver does not have to implement those services independently.
+Modules can also provide services to other modules.
+</p><p>
+For more information about modules see
+"<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingModules.html">Writing Modules</a>"
+and "<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_UsingModules.html">Using Modules</a>"
+in the Be Book.
+</p></td></tr><tr><td>Q:</td><td><p>What is an example of a module?</p></td></tr><tr><td>A:</td><td><p>
+Every binary in the <code>/boot/beos/system/add-ons/kernel/</code>
+hierarchy except the binaries in
+<code>drivers/</code> and
+<code>file_systems/</code> is a module.
+</p><p>
+For example, in
+<code>/boot/beos/system/add-ons/kernel/bus_managers/</code> you'll
+find usb. This is the USB manager module. It exports an API declared in
+<code>drivers/USB.h</code>
+which implements useful functions just about every USB
+device driver will need, such as <code>install_notify()</code> and
+<code>get_device_descriptor()</code>.
+</p><p>
+On its backend, the USB manager interfaces with another example of a
+module—a bus module—which knows the implementation details of a
+particular USB host controller. For example,
+<code>/boot/beos/system/add-ons/kernel/busses/usb/uhci</code> is the bus module that
+knows how to work with UHCI-compliant USB host controllers. Thus
+individual USB device drivers can be written to one API and yet work with
+potentially many different USB host controllers. For more information on
+bus managers, see Arve's article, "<a href="/knowledge/newsletters/3-20/#Engineering3-20">Be Engineering Insights: Splitting Device Drivers and Bus Managers</a>"
+and Brian Swetland's article,
+"<a href="/knowledge/newsletters/4-28/#Engineering4-28">Be Engineering Insights: BeOS Kernel Programming Part IV: Bus Managers</a>."
+</p><p>
+Another example of a module is the Atomizer, which implements a virtual
+device that returns a unique token for a null- terminated UTF8 string. In
+this case, a module is being used not to support hardware devices, but to
+extend the logical feature set of the kernel. For more information on the
+Atomizer module, see Trey Boudreau's article,
+"<a href="/knowledge/newsletters/4-30/#Engineering4-30-2">Be Engineering Insights: Creating Your Own System Services—the Modular
+Way</a>"
+</p></td></tr><tr><td>Q:</td><td><p>Where do modules live?</p></td></tr><tr><td>A:</td><td><p>
+Two BeOS modules—the PCI and ISA bus managers—are built into the
+kernel.
+</p><p>
+All other BeOS modules live in the directories found in
+<code>/boot/beos/system/add-ons/kernel/</code>
+(excepting the
+<code>drivers/</code> and
+<code>file_systems/</code> directories, whose residents are of course drivers and
+filesystems), and in the analogous directories at
+<code>/boot/home/config/add-ons/kernel/</code>.
+</p></td></tr><tr><td>Q:</td><td><p>How do I use a module?</p></td></tr><tr><td>A:</td><td><p>
+Call <code>get_module()</code> to get a structure that has the module's info and
+pointers to its hook functions. Call <code>put_module()</code> when you're done.
+Modules are ref-counted, so if you're the last remaining client, the
+module will be unloaded from memory when you call <code>put_module()</code>.
+</p><p>
+Here's a quick chunk of sample code that demonstrates how to use the PCI
+bus module to see if your device is on the bus:
+</p><pre class="cpp">
+#include &lt;drivers/PCI.h&gt;
+
+char pci_name[] = B_PCI_MODULE_NAME;
+pci_module_info *pci;
+pci_info info;
+
+int ix = 0;
+
+if (get_module(pci_name, (module_info **)&amp;pci) != B_OK) {
+    // handle error
+}
+
+while ((*pci-&gt;get_nth_pci_info)(ix, &amp;info) == B_OK) {
+    if (info.vendor_id == YOUR_VENDOR_ID &amp;&amp;
+        info.device_id == YOUR_DEVICE_ID) {
+        // device is on the bus
+    }
+    ix++;
+}
+
+put_module(pci_name);
+</pre></td></tr><tr><td>Q:</td><td><p>Where are public module API header files located?</p></td></tr><tr><td>A:</td><td><p>
+All public module API headers are found in
+<code>/boot/develop/headers/be/drivers/</code>.
+Here are some examples:
+</p><pre>
+Bus Managers
+PCI: PCI.h
+ISA: ISA.h
+SCSI (via Common Access Method): CAM.h
+USB: USB.h
+</pre><p>
+Miscellaneous
+Atomizer: <code>atomizer.h</code>
+area_malloc: <code>area_malloc.h</code>
+</p></td></tr><tr><td>Q:</td><td><p>Where can I find module sample code?</p></td></tr><tr><td>A:</td><td><p>
+Module sample code is mixed in with the driver sample code at
+&lt;ftp://ftp.be.com/pub/samples/drivers&gt;, although it should get its own
+directory soon. <code>atomizer.zip</code> and <code>xyz5038.zip</code> are good starting points,
+while <code>buslogic.zip</code> and <code>symbios.zip</code> contain working bus modules for actual
+SCSI controllers.
+</p></td></tr></tbody></table><p>
+Look for BeOS Driver FAQs (Part 2) in the next Newsletter.
+</p>

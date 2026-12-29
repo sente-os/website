@@ -1,0 +1,735 @@
+<h2 id="Engineering2-50">Be Engineering Insights: Three Unrelated Tips</h2><p class="by">By Hiroshi Lockheimer</p><p>
+"The number of the counting shall be three, and three shall be the number
+of the counting..."
+</p><h3 id="id609352">1—Don't Forget The "A" In "RGB"</h3><p>
+In the BeOS Preview Release 2, the default alpha arguments to
+<code>SetHighColor()</code>, <code>SetLowColor()</code>,
+and <code>SetViewColor()</code> in
+<code>View.h</code> were
+changed from 0 to 255. We also changed the value of the constant
+<code>B_TRANSPARENT_32_BIT</code>. These changes were made in long-range preparation
+(i.e., not for Release 3, and not yet included in plans for any
+subsequent release) for alpha channel support in the App Server and the
+Kits. This means a number of things for you:
+</p><ul><li><p>
+You don't have to worry about <code>B_TRANSPARENT_32_BIT</code>. It's a symbol, so
+the change in value should be transparent (pun intended) from a source
+compatibility standpoint. We've added some filters in the
+aforementioned calls that look for the old value, just to be extra safe.
+</p></li><li><p>
+You should worry, however, if you have data (or, less likely, code)
+that hard-codes the old <code>B_TRANSPARENT_32_BIT</code> value and you stuff that
+data directly into a <code>BBitmap</code>. The solution here is...use the new value!
+(Duh.)
+</p></li><li><p>
+You should inspect your code for uninitialized alpha values. You
+don't have to do this immediately since we currently ignore the value
+of the alpha component, but it's a good habit to get into.
+</p></li></ul><p>
+Here's some suspicious code:
+</p><pre class="c">
+// alpha component omitted!
+rgb_color foo = {255, 255, 255};
+</pre><p>
+If you don't want <code>foo</code> to be transparent (an alpha of 0), you should do
+the following:
+</p><pre class="c">
+// explicitly set it to 255
+rgb_color foo = {255, 255, 255, 255};
+</pre><p>
+Here are some other common cases that I found while rummaging through the
+Interface Kit:
+</p><pre class="c">
+{
+  rgb_color foo;
+
+  if (blah)
+    // this is good
+    foo = ViewColor();
+  else
+    // bad, alpha isn't being set...
+    foo.red = foo.green = foo.blue = 123;
+}
+
+{
+  // explicitly setting alpha to 0!
+  SetHighColor(80, 80, 80, 0);
+  ...
+}
+</pre><h3 id="id609558">2—Beware Of <code>B_INTERRUPTED</code>.</h3><p>
+If you're writing an app that uses signals, or a library that uses
+signals, or a library that may be used by an app that uses signals, watch
+out for <code>B_INTERRUPTED</code>. Functions such as <code>acquire_sem()</code> will return an
+error code of <code>B_INTERRUPTED</code> when they are "unblocked" by a signal.
+</p><p>
+The following code is unsafe:
+</p><pre class="c">
+// theSem is a valid sem_id
+acquire_sem(theSem);
+</pre><p>
+Do this (or something like it) instead:
+</p><pre class="c">
+// loop until we acquire the semaphore
+while (acquire_sem(theSem) == B_INTERRUPTED);
+</pre><p>
+Here's a list of functions that you want to protect from <code>B_INTERRUPTED</code>:
+</p><ul><li><p>
+<code>acquire_sem()</code>
+</p></li><li><p>
+<code>acquire_sem_etc()</code>
+</p></li><li><p>
+<code>port_buffer_size()</code>
+</p></li><li><p>
+<code>read()</code>
+</p></li><li><p>
+<code>write()</code>
+</p></li><li><p>
+<code>read_port()</code>
+</p></li><li><p>
+<code>read_port_etc()</code>
+</p></li><li><p>
+<code>write_port()</code>
+</p></li><li><p>
+<code>write_port_etc()</code>
+</p></li><li><p>
+<code>wait_for_thread()</code>
+</p></li></ul><h3 id="id609737">3—Are Your Messages Getting Delivered?</h3><p>
+Speaking of error codes, did you know that <code>BLooper::PostMessage()</code> returns
+an error? Or, to put it another way, did you know that <code>PostMessage()</code> can
+fail, even if all <code>BLooper</code>s and <code>BHandler</code>s involved are valid?
+</p><p>
+A <code>BLooper</code>'s port capacity is set to 100 (<code>B_LOOPER_PORT_DEFAULT_CAPACITY</code>)
+by default. This is also true of <code>BWindow</code>
+(<code>BWindow</code> inherits from <code>BLooper</code>).
+If a Looper's message queue is inundated with <code>BMessage</code>s, its port fills
+up. Since a <code>BLooper</code> with a full port can no longer accept messages, that's
+one way a call to <code>PostMessage()</code> can fail.
+</p><p>
+There are a number of ways to deal with this situation:
+</p><ul><li><p>
+Look at <code>PostMessage()</code>'s return value. Handle errors gracefully.
+</p></li><li><p>
+Don't do any super time-consuming things in <code>MessageReceived()</code>. Spawn
+a thread if you have to. This reduces the likelihood of a <code>BLooper</code>'s
+port filling up.
+</p></li><li><p>
+Use a <code>BMessenger</code>.
+</p></li></ul><p>
+<code>BMessenger</code>s are cool. The following code snippets are functionally
+equivalent:
+</p><pre class="c">
+status_t err1 = myLooper-&gt;PostMessage(kMyCommandConstant);
+
+BMessenger messenger(myLooper);
+status_t err2 = messenger.SendMessage(kMyCommandConstant);
+</pre><p>
+The difference is that the <code>BMessenger</code> version guarantees that your
+message will be delivered, regardless of the state of the recipient's
+port. It does this by blocking on the full port until there is room. Keep
+in mind, this blocking can lead to other issues such as deadlock, but
+that's been covered in other articles, for example:
+Issue 1-#25
+</p><hr><h2 id="Engineering2-50-2">Be Engineering Insights: MIDI Synthesis From Scratch</h2><p class="by">By Marc Ferguson</p><p>
+Past articles in the Be Newsletter have given example uses of the MIDI
+and audio stream classes. This time we'll give you an example for
+connecting a <code>BMidiPort</code> to a <code>BDACStream</code> to build a real-time MIDI
+synthesizer that generates sounds from scratch, instead of using the
+<code>BSynth</code> class as a sample player. To try this example you'll need a MIDI
+keyboard and a MIDI interface connected to your computer's printer port
+(if you have a BeBox, use the midi2 input).
+</p><p>
+There are three parts to this example:
+</p><ul><li><p>
+a <code>Voice</code> class to generate the tones
+</p></li><li><p>
+an <code>Instrument</code> class to receive the MIDI input
+</p></li><li><p>
+a <code>dac_writer()</code> "stream function"
+that writes to the DAC stream buffers
+</p></li></ul><p>
+The <code>Voice</code> class implements the Karplus-Strong synthesis algorithm. It
+consists of a delay line with 100% feedback through a low-pass filter,
+which averages adjacent samples. Output samples look like this:
+</p><pre>
+X[i] = (X[i-N] + X[i-N-1]) / 2
+</pre><p>
+where N is the length of the delay line.
+</p><p>
+You can use any percussive sound to excite the delay line—the <code>Voice</code>
+class just initializes the delay line to random noise.
+</p><p>
+If you listen carefully you may notice that each note sounds subtlely
+different. The wavelength of the tone produced is about (N+0.5) and the
+frequency is sampling rate/(N+0.5). Because N must be an integer, there
+is some rounding error in the pitch of the output. The result is that
+lower notes are in tune, while the higher notes are increasingly out of
+tune. This is the best we can do without a fancier algorithm.
+</p><p>
+In this example, the <code>Voice::NoteOn()</code> method initializes the delay line
+and the <code>Voice::Mix()</code> method runs the delay line and mixes the output into
+the destination buffer:
+</p><pre class="cpp">
+struct Voice {
+  Voice(int32 i) : number(i), velocity(0) {
+    delayLength = 44100 / 442.0 / pow(2.0, (i-9)/12.0 - 5);
+    delayLine = new float[delayLength];
+  };
+  ~Voice() {
+    delete [] delayLine;
+  };
+
+  void NoteOn(uchar vel);
+  void Mix(int32 n_samples, float* dst);
+
+  int32 number;
+  uchar velocity;
+  int32 delayLength;
+  int32 delayPointer;
+  float* delayLine;
+  float previous;
+};
+
+void Voice::NoteOn(uchar vel)
+{
+  if (vel &gt; 0) {
+    /* Initialize delay line with noise */
+    delayPointer = 0;
+    for (int i = 0; i &lt; delayLength; i++)
+      delayLine[i] = 160 * vel * (2.0*rand()/RAND_MAX - 1);
+    previous = 0;
+  }
+  velocity = vel;
+}
+
+void Voice::Mix(int32 n_samples, float* dst)
+{
+  if (velocity &gt; 0)
+    /* Mix samples from delay line into dst */
+    for (int i = 0; i &lt; n_samples; i++) {
+      float current = delayLine[delayPointer];
+      dst[i] += current;
+      delayLine[delayPointer] = (current + previous) / 2;
+      if (++delayPointer &gt;= delayLength)
+        delayPointer = 0;
+      previous = current;
+    }
+}
+</pre><p>
+The next component of the example, the <code>Instrument</code> class, holds an array
+of Voices. It connects itself to a <code>BMidiPort</code>
+and passes any <code>NoteOn</code> calls
+it receives to the appropriate <code>Voice</code>. It also enters the DAC stream using
+<code>dac_writer()</code> as a stream function:
+</p><pre class="cpp">
+#define LOWEST_NOTE 28
+
+struct Instrument : BMidi {
+  Instrument();
+  ~Instrument();
+
+  void NoteOn(uchar, uchar note, uchar velocity, uint32) {
+    acquire_sem(lock);
+    if (note &gt;= LOWEST_NOTE)
+      voices[note]-&gt;NoteOn(velocity);
+    release_sem(lock);
+  };
+  void NoteOff(uchar channel, uchar note, uchar, uint32) {
+    NoteOn(channel, note, 0, 0);
+  };
+
+  Voice* voices[128];
+  sem_id lock;
+  BMidiPort port;
+  BDACStream dacStream;
+  BSubscriber subscriber;
+};
+
+
+Instrument::Instrument() : subscriber("Instrument")
+{
+  lock = create_sem (1, "Instrument locker");
+  for (int i = LOWEST_NOTE; i &lt; 128; i++)
+    voices[i] = new Voice(i);
+
+  dacStream.SetStreamBuffers(1024, 2);
+  dacStream.SetSamplingRate(44100);
+  subscriber.Subscribe(&amp;dacStream);
+  bool dac_writer(void*, char*, size_t, void*);
+  subscriber.EnterStream(0, true, this, dac_writer, 0, true);
+
+  if (port.Open("midi2") != B_NO_ERROR) {
+    printf("Failed to open midi port.\n");
+    return;
+  }
+  port.Connect(this);
+  if (port.Start() != B_NO_ERROR) {
+    printf("BMidiPort::Start() failed.\n");
+    return;
+  }
+}
+
+Instrument::~Instrument()
+{
+  subscriber.ExitStream(true);
+  for (int i = LOWEST_NOTE; i &lt; 128; i++)
+    delete voices[i];
+  delete_sem(lock);
+}
+</pre><p>
+Finally, the <code>dac_writer()</code> stream function allocates a mixing buffer of
+floats, calls the <code>Mix()</code> method for each voice, and mixes the result into
+the DAC stream:
+</p><pre class="cpp">
+bool dac_writer(void* arg, char* buf, size_t count, void*)
+{
+  short* dst = (short*) buf;
+  int n_samples = count/4;
+  Instrument* instrument = (Instrument*) arg;
+
+  static int32 mix_samples = 0;
+  static float* mix = 0;
+  if (mix_samples &lt; n_samples) {
+    if (mix)
+      delete [] mix;
+    mix = new float[n_samples];
+    mix_samples = n_samples;
+  }
+  for (int i = 0; i &lt; n_samples; i++)
+    mix[i] = 0;
+
+  acquire_sem(instrument-&gt;lock);
+  for (int i = LOWEST_NOTE; i &lt; 128; i++)
+    instrument-&gt;voices[i]-&gt;Mix(n_samples, mix);
+  release_sem(instrument-&gt;lock);
+
+  for (int i = 0; i &lt; n_samples; i++) {
+    int32 sample = mix[i];
+    int32 left = dst[2*i] + sample;
+    int32 right = dst[2*i+1] + sample;
+    if (left &gt; 32767) left = 32767;
+    if (right &gt; 32767) right = 32767;
+    if (left &lt; -32768) left = -32768;
+    if (right &lt; -32768) right = -32768;
+    dst[2*i] = left;
+    dst[2*i+1] = right;
+  }
+  return true;
+}
+</pre><p>
+Now, if you create an <code>Instrument</code> object, you should be able to play a
+MIDI keyboard connected through your computer's printer port.
+</p><p>
+One other thing you need to be concerned about if you're writing a
+real-time synthesizer is the latency between the time a key is struck on
+the keyboard and when you hear the note. This latency includes the time
+it takes the keyboard to notice that a key has been pressed, the time to
+transmit three bytes via MIDI, the time to calculate the waveform, and
+the amount of output buffering for the DAC. The amount of DAC buffering
+is set by the call to <code>SetStreamBuffers()</code> in
+the <code>Instrument</code> constructor.
+The smaller the DAC buffers, the more CPU time is spent handling DAC
+interrupts.
+</p><p>
+In the example, two buffers of 1K bytes (or 256 samples) are used for a
+total of about 12 milliseconds of buffering. These 1K byte buffers are
+large enough to run well on a Dual-66 BeBox and small enough that the
+latency is not unreasonable. If you have a faster machine, you can
+experiment with smaller buffer sizes and shorter latencies.
+</p><hr><h2 id="DevWorkshop2-50">Developers' Workshop: The Postman Always Beeps Twice (At Least When You
+Have Mail)</h2><p class="by">By Eric Shepherd</p><p>
+"Developers' Workshop" is a new weekly feature that provides answers to
+our developers' questions. Each week, a Be technical support or
+documentation professional will choose a question (or two) sent in by an
+actual developer and provide an answer.
+</p><p>
+We've created a new section on our website. Please send us your
+Newsletter topic suggestions by visiting the website at:
+http://www.be.com/developers/suggestion_box.html.
+</p><p>
+Handling e-mail in BeOS applications is extremely easy. The <code>BMailMessage</code>
+class provides a quick and painless way to send mail messages. Reading
+messages is a little harder, but not by a lot. This week we'll look at
+how you can take charge of the Mail Kit so your applications can send
+messages and query the system about received messages.
+</p><p>
+The <code>BMailMessage</code> class represents an outgoing e-mail. You can add a
+message body, enclosures, and header fields to the message using the
+functions in the <code>BMailMessage</code> class, which is described in lovely C++
+header file form in
+<code>E-mail.h</code>.
+</p><h3 id="id611288">Reach Out</h3><p>
+Let's write a simple C function to create and send an e-mail, which we'll
+cleverly call "sendmail".
+</p><pre class="cpp">
+status_t sendmail(char *to,
+                  char *subject,
+                  char *from,
+                  char *replyto,
+                  char *content,
+                  char *enclosure_path) {
+  BMailMessage *message;
+  status_t err;
+</pre><p>
+Our <code>sendmail()</code> function lets us specify the To, Subject, From, and
+Reply-to header fields, as well as the message content and one enclosure,
+specified by pathname.
+</p><pre class="cpp">
+  message = new BMailMessage();
+  if (!message) {
+    // Couldn't allocate memory for the message
+    return B_ERROR;
+  }
+</pre><p>
+First, we create a new <code>BMailMessage</code> object. If we can't create it, we
+just return <code>B_ERROR</code> immediately, since there's really no point in going
+on.
+</p><p>
+The To and Subject header fields are mandatory for any e-mail message,
+and the Mail Kit doesn't know how to create them for you automatically,
+so you need to set them up:
+</p><pre class="cpp">
+  err = message-&gt;AddHeaderField(B_MAIL_TO, to);
+  err |= message-&gt;AddHeaderField(B_MAIL_SUBJECT, subject);
+</pre><p>
+Notice that we're ORing the result codes of the <code>AddHeaderField()</code> calls
+together. In this example program, we don't care *what* error occurred,
+but only whether or not an error occurred at all. By ORing all the
+results together, we obtain a mega-result that's <code>B_OK</code> (which happens to
+be zero) if and only if no errors occurred at all.
+</p><p>
+Of course, you could be more programmatically correct and handle each
+error individually with alerts, but this saves some space for the
+purposes of this article without disposing of error-handling entirely.
+</p><p>
+The From and Reply-to fields can be automatically filled in by the Mail
+Kit if you don't specify them. So if the caller specifies <code>NULL</code> for these
+two fields, we don't bother to set them up.
+</p><pre class="cpp">
+  if (from) {
+    err |= message-&gt;AddHeaderField(B_MAIL_FROM, from);
+  }
+  if (replyto) {
+    err |= message-&gt;AddHeaderField(B_MAIL_REPLY, replyto);
+  }
+</pre><p>
+Then we add the message body by calling AddContent():
+</p><pre class="cpp">
+  err |= message-&gt;AddContent(content, strlen(content));
+</pre><p>
+And, if the <code>enclosure_path</code> parameter is
+non-<code>NULL</code>, we add the enclosure to
+the message:
+</p><pre class="cpp">
+  if (enclosure_path) {
+    err |= message-&gt;AddEnclosure(enclosure_path);
+  }
+</pre><p>
+Finally, if no errors have occurred, we send the message by calling
+<code>Send()</code>. The first parameter to
+<code>Send()</code> is a boolean that specifies whether
+the message should be sent immediately (<code>true</code>) or queued to be sent the
+next time the mail daemon is scheduled to run (<code>false</code>). In this case, we
+want the message to be sent immediately, so we specify <code>true</code>.
+</p><pre class="cpp">
+  if (err == B_OK) {
+    err = message-&gt;Send(true);  // Send now
+  }
+</pre><p>
+Now it's time to clean up. We delete the message object and return
+<code>B_ERROR</code> if an error occurred or
+<code>B_OK</code> if everything went well:
+</p><pre class="cpp">
+  delete message;
+  if (err) {
+    return B_ERROR;
+  }
+  return B_OK;
+}
+</pre><p>
+Now you can send a message by calling <code>sendmail()</code>:
+</p><pre class="cpp">
+status_t error = sendmail("foo@bar.com",
+                          "Subject",
+                          "sheppy@be.com",
+                          "sheppy@bar.com",
+                          "This is the message body.",
+                          "/boot/home/file.zip");
+</pre><p>
+This will send, to foo@bar.com, the message "This is the message body."
+with the file <code>/boot/home/file.zip</code> attached. The From will be listed as
+sheppy@be.com, and the Reply-to will be sheppy@bar.com.
+</p><p>
+You could also do:
+</p><pre class="cpp">
+status_t error = sendmail("foo@bar.com",
+                          "Subject",
+                          NULL,
+                          NULL,
+                          "Body",
+                          NULL);
+</pre><p>
+This sends a message to foo@bar.com with a subject "Subject" and the body
+"Body." There's no enclosure, and the Mail Kit automatically sets From
+and Reply-to to the addresses configured in the E-mail preferences
+application.
+</p><p>
+Read the <code>E-mail.h</code>
+header file to see what other header fields you can
+add to your messages.
+</p><h3 id="id612065">Special Delivery</h3><p>
+When e-mail arrives, the mail daemon creates a new file to contain the
+message and adds the appropriate attributes to the file. These attributes
+contain things like the subject, from, to, and other fields. With these
+attributes firmly in place, you can query the file system to look for
+e-mail files based on the values of these fields.
+</p><p>
+Let's create a sample program that lists the subjects and senders of all
+unread messages. We'll call it <code>listmessages()</code>. You should already be
+familiar with queries and attributes. If you're not, have a look at the
+<code>BQuery</code> and <code>BNode</code> sections
+in the Storage Kit chapter of the "Be Book."
+</p><pre class="cpp">
+void listmessages(void) {
+  BQuery query;
+  BNode node;
+  BVolume vol;
+  BVolumeRoster vroster;
+  entry_ref ref;
+  char buf[256];
+  int32 message_count = 0;
+</pre><p>
+New messages are stored by the mail daemon on the user's boot disk, so we
+begin by using the volume roster to identify the boot disk and set our
+query to search on that disk:
+</p><pre class="cpp">
+  vroster.GetBootVolume(&amp;vol);
+  query.SetVolume(&amp;vol);
+</pre><p>
+The next thing we do is set up our query. We want to search for new mail
+messages, so our search predicate is "MAIL:status = New". See the
+<code>E-mail.h</code> header file for a list of the mail message attributes.
+</p><p>
+If an error occurs while trying to establish the predicate for the query,
+we bail out:
+</p><pre class="cpp">
+  if (query.SetPredicate("MAIL:status = New") != B_OK) {
+    printf("Error: can't set query predicate.\n");
+    return;
+  }
+</pre><p>
+Then we run the query. If an error occurs, we print an appropriate
+message and give up:
+</p><pre class="cpp">
+  if (query.Fetch() != B_OK) {
+    printf("Error: new mail query failed.\n");
+    return;
+  }
+</pre><p>
+Now it's time to loop through the files in the query's result set. We'll
+use <code>BQuery::GetNextRef()</code> to iterate through them. For each entry, we set
+up a <code>BNode</code> so we can use <code>BNode</code>'s
+attribute functions to read the file's
+attributes. Again, as good programmers, we gracefully cope with errors:
+</p><pre class="cpp">
+  while (query.GetNextRef(&amp;ref) == B_OK) {
+    message_count++;    // Increment message counter
+
+    if (node.SetTo(&amp;ref) != B_OK) {
+      printf("Error: error scanning new messages.\n");
+      return;
+    }
+</pre><p>
+Next, we read the From attribute. This attribute's name is given by the
+constant <code>B_MAIL_ATTR_FROM</code>. We use a 256-byte buffer, preinitialized to an
+empty string, and call <code>BNode::ReadAttr()</code> to read the attribute into the
+buffer.
+</p><p>
+To facilitate formatting our display, we chop off the From string at 20
+characters, then print the message number and the From attribute to the
+screen:
+</p><pre class="cpp">
+    buf[0] = '\0';    // If error, use empty string
+    node.ReadAttr(B_MAIL_ATTR_FROM, B_STRING_TYPE, 0, buf, 255);
+    buf[20] = '\0';    // Truncate to 20 characters
+    printf("%3d From: %-20s", message_count, buf);
+</pre><p>
+Our loop ends by reading the Subject attribute (<code>B_MAIL_ATTR_SUBJECT</code>),
+truncating it to 40 characters, and printing it as well:
+</p><pre class="cpp">
+    buf[0] = '\0';    // If error, use empty string
+    node.ReadAttr(B_MAIL_ATTR_SUBJECT, B_STRING_TYPE, 0, buf, 255);
+    buf[40] = '\0';    // Truncate to 40 characters
+    printf("   Sub: %s\n", buf);
+  }
+</pre><p>
+To add a little panache, we round things out by displaying the total
+number of new messages. If we didn't find any new messages, we say so:
+</p><pre class="cpp">
+  if (message_count) {
+    beep();    // The postman beeps once
+    printf("%d new messages.\n", message_count);
+    beep();    // The postman beeps twice
+  }
+  else {
+    printf("No new messages.\n");
+  }
+</pre><p>
+The output from this function looks something like this. The "&lt;she" is
+the beginning of my e-mail address, chopped off by our 20-character
+truncation of the From attribute:
+</p><pre>
+  1 From: "Eric Shepherd" &lt;she   Sub: Newsletter test
+  2 From: "Eric Shepherd" &lt;she   Sub: re: BeOS programming
+2 new messages.
+</pre><p>
+Consider this: In the while loop, you obtain an entry_ref for every new
+e-mail on the user's system. Instead of listing out the subject and
+sender's names, you could just as easily open up the file and show the
+contents in a window. You're well on your way to having an e-mail reader
+without even breaking a sweat (and we all know how expensive it is to
+replace broken sweat).
+</p><hr><h2 id="Marketing2-50">Some Thoughts for the New Year</h2><p class="by">By Dave Johnson</p><h3 id="id612585">We Have Apps</h3><p>
+I'm sure you've all heard the "chicken-and-egg" paradox, which has it
+that developers won't do applications for the BeOS before there is an
+installed customer base, and customers won't install the BeOS until there
+are applications.
+</p><p>
+Well, I'm pleased to say that our "egg" days are over and we're hatching.
+At our Macworld Expo booth in January, several software companies will
+demonstrate compelling applications that let you do things you cannot do
+on Mac or Windows, that out-perform Mac and Windows apps, and that
+generally prove the BeOS is a superior platform for media applications.
+</p><h3 id="id612610">More Apps Are In The Pipeline</h3><p>
+There are more applications coming. I can't give you specifics, except to
+say that it's time to change the way you think about the BeOS. As we
+expand into the Intel world there will no longer be any basis for the
+criticism "but they have no apps." (I don't yet know what criticism will
+take its place, but it won't be that.) The Intel port represents a big
+change in how we see the BeOS, and we need to adjust our brains around it.
+</p><p>
+But please don't replace "I don't think I'll develop an app for the BeOS
+because there aren't any apps" with "I don't want to develop for the BeOS
+because someone is probably already doing the app I want to do." The BeOS
+running on Intel offers a huge opportunity—and you have a head start.
+The field is wide open for you to write your dream application with
+minimal competition.
+</p><h3 id="id612638">The BeOS Is Not A Mac Utility</h3><p>
+The BeOS has always been a separate operating system, even if it happened
+to run on the Macintosh. More and more, you'll see us listed as an
+independent platform alongside Mac, Windows, Unix, Linux, DOS, etc...
+</p><h3 id="id612653">The BeOS Is Fiber And CD</h3><p>
+Some of us have been working with the BeOS for so long that we don't
+remember the experience of discovering it for the first time. Seeing and
+using the BeOS for the first time is one of those defining moments,
+paradigm shifts, flash realizations, spiritual transformations...
+</p><p>
+I saw this again as I watched someone here give his first demo last
+Friday. He was a little nervous and awkward, looking at his script,
+hesititant, but his confidence was sustained by a guy in the audience who
+kept shouting, "MY GOD!" and "OH MY GOD!!!" every time he showed another
+BeOS feature.
+</p><p>
+The BeOS is the equivalent of a fiber-optic infrastructure upon which
+your media applications are built, bringing a quantum increase in
+performance. Mac and Windows are old copper wire systems. Mac and Windows
+are vinyl and the BeOS is CD.
+</p><p>
+Sure, there's a lot of support out there for copper wire systems, just
+like there was a huge inventory of vinyl recordings. Hundreds of
+manufacturers build things like insulators and transformers for telephone
+poles, wire cutters, connector boards...plus lots of electricians, etc...
+</p><p>
+Because fiber is new technology there is not that kind of support
+structure in place yet. (The infrastructure is coming for the BeOS
+because YOU are going to develop products and drivers and make a lot of
+money—right?)
+</p><p>
+But this isn't like Beta vs. VHS, where both are acceptable so either one
+can win. This is fiber vs. copper and it is a matter of spreading the
+word, getting the awareness out there. It is a question of "when," not
+"if." From now on media apps must be on the BeOS to be competitive. The
+BeOS *is* the Media OS.
+</p><hr><h2 id="Gassee2-50">Tectonic Plates</h2><p class="by">By Jean-Louis Gassée</p><p>
+I was wrong when I assumed Judge Jackson would take his time ruling on
+the Department of Justice complaint. Rule he did, but the exact meaning
+of the ruling evades yours truly; the writ appears to state that either
+party could ultimately win the case. Judge Jackson grants a temporary
+injunction but not the fine requested by the DOJ, and appoints a Special
+Master, Lawrence Lessig, a noted cyberspace jurist, to render a more
+definite ruling by May 1998. Microsoft appeals, criticizes the ruling,
+and proposes to comply in such a manner as to raise eyebrows. Strange.
+</p><p>
+Two less immediately controversial items recently piqued my amateur
+kremlinologist interest. One is the spin TCI puts on its next generation
+set-top box efforts, the other is the Sun-Intel pact around Merced, the
+next generation high-end microprocessor. Do these shifts of the industry
+tectonic plates signal a distancing from Redmond?
+</p><p>
+Let's start with TCI. The company is in the final phase of defining its
+new set-top box platform. Until recently, Windows CE was assumed to be
+the obvious choice for the OS. What we now have from TCI's PR department
+is a mille-feuille—a sandwich of hardware, operating system, add-ons
+and applications, with diagrams naming several candidates for each layer.
+The processor could come from Intel, Motorola, SGS, LSI Logic and so on;
+the OS from Microsoft or Oracle's NCI; systems would be made by NextLevel
+(nee General Instruments), Scientific Atlanta, Sony; program guides from
+Microsoft, StarSight, Thomson for starters; and the service providers
+would range from @Home to AOL, TCI itself, NBC and AT&amp;T among a plethora
+of contenders. The spin is that TCI wants this to be a very open platform
+(with a capital "Oh").
+</p><p>
+Open? Or simply closed to (the perception of) Microsoft domination? After
+all, this isn't the best time to get caught in a loving embrace with a
+company whose investment in the cable business has already caused
+concern. If Windows CE (Consumer Electronics) becomes the Windows of
+set-top boxen, another game is over, critics say. The anti-trust division
+of the DOJ, already in a bellicose mood, would not be charmed.
+</p><p>
+So the claim of "openess" could be mere posturing. We'll see. In the
+meantime, let's crack open the history books...
+</p><p>
+You could say TCI is trying to reproduce in vitro what happened in the
+personal computer business: In the beginning, there were all sorts of
+processors and operating systems. Over the years, an elimination process
+took place and got us where we are, with Wintel running on most desktops.
+Now, TCI wants to play a disinterested Mother Nature as the set-top
+biosphere settles on its fittest survivors. Of course, the unabetted
+process of elimination isn't a spectator sport. (Geeks might enjoy the
+show, but consumers won't.) If TCI wants success with couch potatoes as
+well as Internet users, they'll have to limit the number of permutations.
+My guess is that they know this, and they will try to nudge the dice. As
+long as they have the perception of competition without actually losing
+control of the strings—which implies something other than Windows CE.
+</p><p>
+The other shift happening this week is the Sun-Intel pact, or the
+Solaris-Merced agreement. Merced is the grand unifier, developed as the
+successor to the Pentium as well as HP's RISC Precision Architecture. It
+will run both legacy instruction sets, plus a new, more advanced one.
+Today's announcement means, among other things, Sun's system software
+will run on Merced ("optimized" the release says, as if it would tell you
+if they had done a quick, dirty, and dispirited port).
+</p><p>
+Big announcements of big alliances sometimes produce just that, the
+announcement. Even if the alliance holds, this is something of a
+non-event—who's going to not support Merced? Or it may be a defensive
+move on Sun's part: After failing to achieve anything of market
+consequence on Intel processors, an Intel/HP duopoly in the juicy server
+business doesn't feel good.
+</p><p>
+Another interpretation, not necessarily exclusive, is that Intel likes
+the idea of using Merced as an opportunity to change the power structure
+they've profited from, but not always unequivocally enjoyed, in the PC
+business. After all, Windows CE and NT work on other processors—why
+shouldn't Intel work with more OS partners?
+</p><p>
+For Intel to approach the server business with Merced, HP's Unix, Sun's
+Solaris, and Windows NT must feel good. And we might remember that all
+new Intel chips are initially positioned for server and other high-end
+applications, the current ones being ideal for mainstream desktop
+applications. That was the story for the 386, the 486, the Pentium and
+the Pentium II. Soon enough, with process prowess, they become affordable
+for the mainstream. So will Merced.
+</p><p>
+And Microsoft, seeing all this, will keep claiming they have much
+competition to worry about.
+</p>

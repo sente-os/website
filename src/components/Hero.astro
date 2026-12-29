@@ -1,0 +1,19 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  /** What the page is, once. */
+  says: string;
+}
+
+const { id, title, says } = Astro.props;
+---
+
+{/* The head of a page, as high on each: in the slot, the one thing to do or the way back. */}
+<header class="desk px-(--edge) py-8 lg:py-10">
+  <div class="mx-auto grid max-w-page grid-cols-1 content-center justify-items-start gap-2 lg:min-h-46">
+    <h1 class="t-page wrap-anywhere" id={id}>{title}</h1>
+    <p class="max-w-prose text-xl">{says}</p>
+    {Astro.slots.has("default") && <div class="mt-4 max-w-full"><slot /></div>}
+  </div>
+</header>

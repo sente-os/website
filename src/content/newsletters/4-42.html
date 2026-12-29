@@ -1,0 +1,419 @@
+<h2 id="Engineering4-42">Be Engineering Insights: Tracker Icons</h2><p class="by">By Robert Polic</p><p>
+Probably the easiest was to show the path that the Tracker (or <code>BNodeInfo</code>'s
+<code>GetTrackerIcon()</code> method) uses for selecting a document's icon is through
+a flowchart...
+</p><pre>
+           /\
+          /  \
+         /    \
+        /      \
+       /        \
+      / Does the \
+     /  document  \   Yes       +----------------------+
+    /   contain    \-----------&gt;|  Display document's  |
+    \   an icon    /            |    icon attribute    |
+     \ attribute? /             +----------------------+
+      \          /
+       \        /
+        \      /
+         \    /
+          \  /
+           \/
+           |
+           | No
+           |
+           V
+           /\
+          /  \
+         /    \
+        /      \
+       /        \
+      /          \
+     /   Is it    \   No
+    /   a known    \---------------------------------------+
+    \  mime type?  /                                       |
+     \            /                                        |
+      \          /                                         |
+       \        /                                          |
+        \      /                                           |
+         \    /                                            |
+          \  /                                             |
+           \/                                              |
+           |                                               |
+           | Yes                                           |
+           |                                               |
+           V                                               |
+           /\                          /\                  |
+          /  \                        /  \                 |
+         /    \                      /    \                |
+        /      \                    /      \               |
+       /        \                  /        \              |
+      /          \                / Does the \             |
+     /  Is there  \   No         / mime type  \   No       |
+    /  a handler   \-----+-----&gt;/ setting file \-----------+
+    \   for the    /     |      \  contain a   /           |
+     \ mime type? /      |       \ meta icon  /            |
+      \          /       |        \attribute?/             |
+       \        /        |         \        /              |
+        \      /         |          \      /               |
+         \    /          |           \    /                |
+          \  /           |            \  /                 |
+           \/            |             \/                  |
+           |             |             |                   |
+           | Yes         |             | Yes               |
+           |             |             |                   |
+           V             |             V                   |
+           /\            |   +----------------------+      |
+          /  \           |   | Display mime type's  |      |
+         /    \          |   | meta icon attribute  |      |
+        /      \         |   +----------------------+      |
+       /  Does  \        |                                 |
+      / handler  \       |                                 |
+     /  contain   \   No |                                 |
+    / an attribute \-----+                                 |
+    \ icon for the /                                       |
+     \ mime type? /                                        |
+      \          /                                         |
+       \        /                                          |
+        \      /                                           |
+         \    /                                            |
+          \  /                                             |
+           \/                                              |
+           |                                               |
+           | Yes                                           |
+           |                                               |
+           V                                               |
++----------------------+     +----------------------+      |
+|  Display handler's   |     |   Display generic    |&lt;-----+
+|    icon attribute    |     |    document icon     |
++----------------------+     +----------------------+
+</pre><p>
+'Icon' in the flowchart actually refers to two icons, a mini-icon (16 x
+16) and a large icon (32 x 32). Both icons are 8-bits/pixel color
+(<code>B_CMAP8</code>). A mini-icon has an attribute type of 'MICN' and a large icon has
+a type of 'ICON'.
+</p><p>
+For documents that contain icon attributes, the attribute names are
+'BEOS:M:STD ICON' for mini-icons and 'BEOS:L:STD ICON' for large icons.
+</p><p>
+Applications that have icon attributes for documents concatinate
+'BEOS:M:' (or 'BEOS:L:') with the mime type of the document for the
+attribute's name. For example, an image-editing application that saves to
+a private file format with a mime type of 'image/x-vnd.acme-bits' would
+contain icon attributes named 'BEOS:M:image/x-vnd.acme-bits' and
+'BEOS:L:image/x-vnd.acme-bits'.
+</p><p>
+To programatically retrieve the Tracker icon for a file (also known as a
+node), there's a <code>BNodeInfo</code> method called (surprisingly)
+<code>GetTrackerIcon</code>.
+<code>GetTrackerIcon</code> takes a preconstructed bitmap of the correct size and
+color space and an enum of the icon size to retrieve (<code>B_MINI_ICON</code>
+or <code>B_LARGE_ICON</code>). Given an entry_ref, here's an example...
+</p><pre class="cpp">
+BNode node(ref);
+if (node.InitCheck() == B_NO_ERROR) {
+    BBitmap*  large_icon;
+    BBitmap*  mini_icon;
+    BNodeInfo info(&amp;node);
+
+
+    large_icon = new BBitmap(BRect(0, 0,
+             B_LARGE_ICON - 1,
+             B_LARGE_ICON - 1),
+             B_CMAP8);
+
+    if (info.GetTrackerIcon(large_icon, B_LARGE_ICON)
+        != B_NO_ERROR) {
+        // handle error
+    }
+
+    mini_icon = new BBitmap(BRect(0, 0,
+                B_MINI_ICON - 1,
+                B_MINI_ICON - 1),
+                B_CMAP8);
+
+    if (info.GetTrackerIcon(mini_icon, B_MINI_ICON)
+        != B_NO_ERROR) {
+        // handle error
+    }
+}
+</pre><p>
+Setting an icon for a document is just as easy, given a bitmap of the
+correct size and color space...
+</p><pre class="cpp">
+info.SetTrackerIcon(large_icon, B_LARGE_ICON);
+info.SetTrackerIcon(mini_icon, B_MINI_ICON);
+</pre><p>
+And to remove an icon from a document...
+</p><pre class="cpp">
+info.SetTrackerIcon(NULL, B_LARGE_ICON);
+info.SetTrackerIcon(NULL, B_MINI_ICON);
+</pre><p>
+Here's a handy function for converting any bitmap to the correct size and
+color space, optionally maintaining the aspect ratio...
+</p><pre class="cpp">
+BBitmap* ConvertBitmap(BBitmap*  src,
+     BRect  dst,
+     color_space  color,
+     bool    preserve_aspect_ratio)
+{
+  // convert a bitmap from one size/color space into a different
+  // size color space (possibly maintaining the aspect ratio) by
+  // using the app servers DrawBitmap
+
+
+  // create a temporary bitmap and attach a view to it so we
+  // can draw into it
+  BBitmap*  tmp = new BBitmap(dst, color, true);
+  BBitmap*  final = new BBitmap(dst, color);
+  BView*  view = new BView(dst, "", B_FOLLOW_ALL, B_WILL_DRAW);
+
+
+  tmp-&gt;AddChild(view);
+  tmp-&gt;Lock();
+  view-&gt;SetHighColor(B_TRANSPARENT_32_BIT);
+  view-&gt;FillRect(dst);
+
+
+  if (preserve_aspect_ratio)
+  {
+      float  f;
+      BRect  bounds(src-&gt;Bounds());
+
+
+      if (bounds.Width() &gt; bounds.Height())
+      {
+        // leave width, adjust height to maintain aspect ratio
+        f = bounds.Height() / bounds.Width() * dst.Height();
+        dst.top = dst.top + ((dst.Height() - f) / 2);
+        dst.bottom = dst.top + f;
+      } else {
+        // leave height, adjust width to maintain aspect ratio
+        f = bounds.Width() / bounds.Height() * dst.Width();
+        dst.left = dst.left + ((dst.Width() - f) / 2);
+        dst.right = dst.left + f;
+      }
+  }
+
+  view-&gt;DrawBitmap(src, src-&gt;Bounds(), dst);
+
+  // we can draw do additional drawing at this point such as
+  // placing a frame around the image or a 'bug' in the corner
+  view-&gt;Sync();
+  tmp-&gt;Unlock();
+
+  // copy bits from temporary bitmap into final bitmap
+  memcpy(final-&gt;Bits(), tmp-&gt;Bits(), tmp-&gt;BitsLength());
+
+  // delete the temporary bitmap (deletes the attached view as well)
+  delete tmp;
+  return final;
+}
+</pre><p>
+Follow the ftp link below to grab some sample source that uses the above
+to create thumbnails for images and videos.
+</p><p>
+&lt;ftp://ftp.be.com/pub/samples/graphics/Thumbnailer.zip
+</p><hr><h2 id="Engineering4-42-2">Be Engineering Insights: Inside FtpIt</h2><p class="by">By Trevor Smith</p><p>
+One of the powerful tools Tracker provides is the API for specific
+add-ons that only a small number of users may need. In a nonextensible
+windowing system, only general purpose features are available. For
+example, in browser development I often need to quickly and repeatedly
+FTP a file to a remote server, which is too simple a task to merit a full
+scale FTP client and would needlessly take up space on the majority of
+user's hard drives.
+</p><p>
+Enter a new Tracker add-on, FtpIt. Extending Howard's FtpClient object to
+include more messaging for state and status, FtpIt allows context menu
+choosing of files and folders for quick and dirty uploading. (See
+"<a href="/knowledge/newsletters/4-16/#Engineering4-16-2">Be Engineering Insights: Duty Now for the Future</a>" for Howard's FTP client code.) While there are many
+possibilities for improvement in FtpIt (including secure display and
+saving of passwords, mulitple servers, alternate port numbers, and
+storage of specific servers for files or folders), this is a simplified
+example which should allow for easy extension.
+</p><p>
+You can get to the FtpIt source code here:
+&lt;ftp://ftp.be.com/pub/samples/add-ons/FtpIt.zip&gt;. Let's dive in!
+</p><p>
+When Tracker receives the message to instantiate the add-on, it spawns a
+thread which calls the <code>process_refs()</code> function. In FtpIt, this function
+creates the <code>FIWindow</code> and then waits for the window to quit. It's
+important that <code>process_refs()</code> not return before everything has been
+completed and deleted, because without that context any threads you have
+running will be stranded and Tracker will probably crash.
+</p><p>
+During the construction of the window, there are four main actions:
+setting the working directory, creating the list of entries to FTP,
+reading the settings file, and adding the <code>ServerView</code> that will contain
+the UI. If passed an entry ref to a folder, FtpIt will traverse the
+folder and its children, adding all the paths to <code>mPathList</code> and
+calculating the total size of the transfer. This can take some time for
+large numbers of files, which delays the window's <code>Show()</code> call. Future
+versions of FtpIt could split this process out into a seperate thread
+with the ServerView UI indicating what is happening, but for simplicity's
+sake we do it in the constructor.
+</p><p>
+The settings file (currently <code>~/config/settings/FtpIt/settings</code>) is used to
+store the FTP server information. Presently, the information stored is
+the hostname, the path, the username, the password, and whether the
+connection should be passive or not. As with many BeOS application, FtpIt
+stores its settings in attributes on a settings file. The <code>FIWindow</code>'s
+<code>ReadSettings</code> and <code>WriteSettings</code>
+take care of the details of finding the
+file and manipulating the attributes.
+</p><p>
+Now that the file list and settings are initialized, the ServerView is
+created and displayed. From that point on, FtpIt is driven by user events
+such as button or window messages. I don't have enough room here to go
+through all the UI code, but the widgets used are basic. One point of
+interest is the <code>BNodeInfo::GetTrackerIcon</code> call which is used on the first
+entry_ref in <code>mPathList</code> to grab an icon for the
+<code>ServerView</code>.
+</p><p>
+The <code>FtpClient</code> object is essentially the same as Howard's previous
+newsletter article, with the addition of messaging of state. For example,
+when the client completes a Send call, it relays that information to the
+<code>ServerView</code> in the form of a <code>BMessage</code>.
+<code>ServerView</code> catches this in its
+<code>MessageReceived</code> and updates the status bar. Success or failure messages
+are sent in a similar manner for the connect, get, and put calls.
+</p><hr><h2 id="DevWorkshop4-42">Developers' Workshop: TranslatorPanel: The Revenge</h2><p class="by">By Daniel Switkin</p><p>
+Welcome back to our two-part look at the Translation Kit. I'm going to
+hold off on Part II as planned due to...
+</p><h3 id="id828201">&lt;humble apology&gt;</h3><p>
+a small bug in the sample code from my last newsletter. Interestingly, it
+only shows up with certain plugins. Curiously, even the ones that work
+actually have the wrong behavior. So let's get to the bottom of this.
+</p><h4 id="id828214">&lt;bug description&gt;</h4><p>
+The issue here is how you request a format from a given translator. The
+correct way is to supply the 4-byte constant to the Translate() function.
+The bug involves using zero and assuming a certain behavior. For the
+record, passing zero to a translator means "Translate to the native BeOS
+format for that type."
+</p><p>
+Some of our translators took zero to mean "Translate to the opposite
+format of the input data," which happened to work with my code. Others
+tried to save as TranslatorBitmaps, and then unfortunately had a bug in
+their copy routines which resulted in only 32 bytes being written to disk.
+</p><h4 id="id828240">&lt;/bug description&gt;</h4><h4 id="id828247">&lt;resolution&gt;</h4><p>
+Now the translators in the next release behave correctly when zero is
+passed in, and have working copy routines when the input and ouput data
+are in the same format. As a general rule, don't use zero—there are
+sure to be third-party add-ons that have undefined bahavior, too.
+</p><p>
+As for TranslatorPanel, it now queries on a translator id to determine
+which constant to use. The changes to the code are minimal.
+</p><h4 id="id828269">&lt;/resolution&gt;</h4><h3 id="id828278">&lt;/humble apology&gt;</h3><h3 id="id828285">&lt;begging for forgiveness&gt;</h3><p>
+To make up for this little slip, I've added some new features to
+TranslatorPanel, which you can find in the same spot as last time:
+</p><p>
+&lt;ftp://ftp.be.com/pub/samples/translation_kit/TranslatorPanel.zip&gt;
+</p><p>
+The primary additions are a C++ plugin architecture and live drag and
+drop to and from the Tracker.
+</p><h3 id="id828309">&lt;/begging for forgiveness&gt;</h3><h3 id="id828317">&lt;plugins&gt;</h3><p>
+Let's start with the plugins. I've whipped together a simple interface to
+run filters on the current image, and three sample filters in the add-ons
+directory. There is currently no way to configure the effect—it's just
+a "do it" kind of add-on. For a tutorial on writing add-ons, check out
+the excellent description in the Be Book under Images in the Kernel Kit.
+</p><p>
+The interface is very simple—every add-on subclasses ImageFilter and
+provides a C hook to instantiate the class. It then sets up its name and
+id in the constructor, and implements the <code>Run()</code> function to do its work.
+The add-on makefile sets the <code>BUILDING_ADDON</code> flag to export its symbols;
+the BeIDE project and makefile for the app do not, and therefore import
+the symbols in <code>ImageFilter.h</code>.
+</p><p>
+The rest is pretty simple. <code>TranslatorPanel</code> builds a Filters Menu when the
+program is launched by looking in its add-ons directory and trying to
+find the <code>instantiate()</code> hook in each file there. Those that load
+successfully are inserted into a linked list, and the menu items are all
+given the same <code>what</code> field. To distinguish between the messages, a
+"filter_id" field is added using <code>ImageFilter::GetId()</code>. When a filter
+message is received, <code>TestView</code> iterates through the linked list and tries
+to find a match.
+</p><h3 id="id828386">&lt;/plugins&gt;</h3><h3 id="id828393">&lt;drag and drop&gt;</h3><p>
+The previous version of <code>TranslatorPanel</code> let you drop images into the app,
+but not drag them out. It also didn't give you any feedback. In this
+update, when you drag a file over the app, it scans the mime type of the
+file. If the supertype is "image," a blue border is drawn in the window
+to indicate that the file type is understood.
+</p><p>
+Dragging the current image out to the Tracker is now also possible. A
+semitransparent version of the image is built and a three-step messaging
+protocol is negotiated. The app writes the current image wherever the
+Tracker reports the drop landed. For now, the image is hardcoded in Targa
+format.
+</p><p>
+The real trick here is how the drag starts. I wanted to discard casual
+mouse clicks in the window, and only begin the drag session if the user
+holds the button down for a certain duration. Rather than sleep in
+<code>TestView::MouseDown()</code> and tie up the window's thread, I set a boolean to
+indicate that a drag may be starting, and then used a one time
+<code>BMessageRunner</code> to resume the drag initialization after the period of
+time. If the user releases the mouse button before the message arrives,
+<code>TestView::MouseUp()</code> will have already
+set the boolean to <code>false</code>. If not,
+the bitmap is built and passed to <code>DragMessage()</code>.
+</p><h3 id="id828457">&lt;/drag and drop&gt;</h3><hr><h2 id="Gassee4-42">The Agenda Schmoozefest</h2><p class="by">By Jean-Louis Gassée</p><p>
+Every year for the past 12, I've attended an industry conference called
+Agenda. The venue since 1991 has been the Phoenician, in Phoenix,
+Arizona. This is a very nice resort, built partly with taxpayer money --
+thanks to the federally subsidized bailout of failed S&amp;L (Savings and
+Loans, not Synergy and Leverage) real estate investments. The S&amp;L can
+take pride in its free-market independence of government handouts.
+</p><p>
+By now, the real benefits of such conferences are well established. These
+gatherings are a benign, nerdy version of the Bohemian Grove. We go there
+to meet the brotherhood, people like us, more than for the contents of
+the sessions. Schmoozing in the hallways counts for more than the boiler
+plate of prepared speeches.
+</p><p>
+Of course, there are exceptions—occasionally, we see people who are
+not like us. And there's even the odd bit of real content in some of the
+artfully spun company manifestos—some of it voluntary. Among those
+present who were not like us was Rupert Murdoch, the media giant. He read
+a long speech about the future of his and our businesses combined. At
+least I think that what it was about. I asked around, and my brothers and
+sisters were not sure either. There was a brief, precious moment during
+the perfunctory question and answer period that followed the speech. Eric
+Raymond, the well-known, well-quoted Open Source advocate, stood up and
+asked our guest what he thought of the Open Source movement. I hope a
+tape exists of the look on Murdoch's face and of his brave recovery to
+make a heartfelt statement of his commitment to openness.
+</p><p>
+George W. Bush was another guest who was not like us, but the point of
+his before-dinner speech was easier to grasp. You are the American Dream
+incarnate. As your President, I'll make sure that more people believe in
+and have access to the American Dream. He even proposed some means to
+that end, ranging from tax cuts, to better legislation for technology, to
+more choices and accountability for education. The flattery worked,
+assisted by George W's warm, affable demeanour.
+</p><p>
+Al Gore was scheduled to give a talk and take questions by telephone
+later in the conference. We'll see how his brand of flattery works and
+how he fared with a crowd that was less than pleased with his gauche
+attempt to take some credit for the Internet, a point George W. gently
+rubbed in, without mentioning the claimant by name or title.
+</p><p>
+But there was more than the politics of politics—there was also
+computer industry politicking. Unfortunately, I have no revelations to
+bring you from that aspect of the gathering either. Exploiting the
+publicity around the "End of Moore's Law" question, Intel claimed that,
+yes, we were approaching an inflexion point, not right this minute, but
+maybe in a decade or so. Meanwhile, they would inflect their strategy,
+moving from making the building blocks of personal computing to building
+the key ingredients of e-business. How they will exert the kind of
+control on e-business that they have on the PC business was not explained.
+</p><p>
+Microsoft, no less predictably, claimed that the PC was approaching an
+inflexion point, a popular term this year, concurrent with the rise of
+Internet appliances. Microsoft added a little twist, saying that the
+inflexion point for PCs meant they would grow more rapidly in the future.
+And that there wouldn't be a shift from PCs to appliances, but rather
+more of both—more PCs and more appliances, from GSM telephones to Web
+TVs. In prior years such prophecies—about NetPCs, Zero Administration,
+pick a subject—drew retorts, attacks, controversy. This year, no one
+bothered. I find that reassuring.
+</p>

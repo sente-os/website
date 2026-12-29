@@ -1,0 +1,51 @@
+---
+import { newsletters, subjects, volumes } from "@content/newsletters";
+import Hero from "@components/Hero.astro";
+import Points from "@components/Points.astro";
+import Source from "@components/knowledge/Source.astro";
+import Base from "@layouts/Base.astro";
+---
+
+<Base title={`${newsletters.title} · Sente`} description={newsletters.says}>
+  <Hero id="newsletters" title={newsletters.title} says={newsletters.says}>
+    <a class="link reach text-sm" href="/knowledge/">Knowledge</a>
+  </Hero>
+
+  <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
+    {
+      subjects.map(({ id, title, says, articles }) => (
+        <section class="split" aria-labelledby={id}>
+          <div class="grid content-start gap-4">
+            <h2 class="t-title" id={id}>{title}</h2>
+            <p class="max-w-prose text-body">{says}</p>
+          </div>
+          <ol class="grid gap-x-(--gutter) gap-y-8 sm:grid-cols-2">
+            {articles.map(({ title, by, year, what, today, href }) => (
+              <li class="border-t-2 border-gold pt-4">
+                <h3 class="t-heading wrap-anywhere"><a class="link-quiet" href={href}>{title}</a></h3>
+                <p class="mt-1 text-sm text-mute">{by}, {year}</p>
+                <p class="mt-2 text-body">{what}</p>
+                <p class="mt-2 text-sm text-body"><span class="font-medium text-heading">In Haiku today:</span> {today}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+
+    <section class="split" aria-labelledby="issues">
+      <div class="grid content-start gap-4">
+        <h2 class="t-title" id="issues">Every issue</h2>
+        <p class="max-w-prose text-body">{newsletters.about}</p>
+        <Source />
+      </div>
+      <Points
+        list={volumes.map(({ id, years, issues }) => ({
+          name: years,
+          says: `${issues.length} issues, ${issues.reduce((sum, { articles }) => sum + articles.length, 0)} articles.`,
+          href: `/knowledge/newsletters/volume-${id}/`,
+        }))}
+      />
+    </section>
+  </div>
+</Base>

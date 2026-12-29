@@ -1,0 +1,40 @@
+import Note from '@components/knowledge/Note.astro';
+import Row from '@components/knowledge/Row.astro';
+
+## Predefined cursors and their uses
+
+There are predefined cursor icons in Haiku for a variety of uses, including text selection, hyperlinks, resizing, and the default hand used for anything else.
+
+<Row
+  of={[
+    { of: "cursor-default", alt: "A pointing hand", says: "Default" },
+    { of: "cursor-text", alt: "An I-beam", says: "Text" },
+    { of: "cursor-link", alt: "A hand with its finger up", says: "Link" },
+    { of: "cursor-grab", alt: "An open hand", says: "Grab" },
+    { of: "cursor-not-allowed", alt: "A crossed circle", says: "Not allowed" },
+    { of: "cursor-cross", alt: "Four marks around a point", says: "Cross hair" },
+    { of: "cursor-progress", alt: "A stopwatch", says: "Progress" },
+  ]}
+/>
+
+## Making your own cursors
+
+You can very easily make your own cursors for your own purposes, but do it only if a different cursor will dramatically improve how well the user can work with your program. At the moment, cursors can only be 16 pixels square. Be sure that the hot spot – the actual location passed to applications when a mouse button is pressed – is very obvious. Good hot spots are the tip of the hand cursor, the point of an arrow, or the center of a crosshairs. Use the full dimensions available to increase the cursor’s visibility at high screen resolutions.
+
+<Note>
+
+Haiku’s `BCursor` can now also be made from a `BBitmap` and a hot spot.
+
+</Note>
+
+**Note:** There is not nor will there ever be a busy cursor in BeOS-based operating systems. This is a deliberate design decision. If you have a need for a busy cursor, you need to make your program more responsive. Often you can use multiple threads to eliminate the need for a busy cursor.
+
+<Note>
+
+Haiku’s list of cursors now has one for work in progress, `B_CURSOR_ID_PROGRESS`: the stopwatch above.
+
+</Note>
+
+## Animating cursors
+
+While Haiku does not provide explicit support for them, you can animate cursors to provide a little more graphical appeal. As with any kind of movement in the display, use animation sparingly so that it is not distracting.

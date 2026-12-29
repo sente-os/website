@@ -1,0 +1,1037 @@
+<h2 id="Engineering4-27">Be Engineering Insights: Device Drivers</h2><p class="by">By Rico Tudor</p><p>
+This article describes the structure of BeOS device drivers, with sample
+code showing the more popular kernel services. The PC serial port serves
+quite well as an example: ubiquitous, interrupt-capable, straightforward.
+And should you adopt the sample "qq" driver code as a testbed, there is
+no danger that your bugs will reformat the hard drive!
+</p><p>
+A driver is a kind of module, and can be loaded and unloaded from memory
+on demand. Unlike other types of modules, it can be accessed directly by
+user programs. To be reachable, a driver must "publish" a name in
+<code>/dev</code> --
+this is done when the system boots. Once loaded, it has access to all
+hardware. Memory mapping is in effect in kernel mode, so the driver's
+access to memory is limited to kernel data and to user data of the
+current thread.
+</p><p>
+In keeping with BeOS practice, the driver operates in a multi- processing
+and multi-threaded environment. For example, while an interrupt is being
+serviced by CPU 0, background processing by CPU 1 may be underway for the
+same device. Attention to detail is recommended.
+</p><p>
+The first step is supplying code that initializes the driver when it is
+loaded. <code>api_version</code> is used to notify the kernel loader that we are
+using the latest driver API. The <code>device</code> struct contains private info
+for operating the serial port.
+</p><pre class="c">
+#include    &lt;Drivers.h&gt;
+#include    &lt;ISA.h&gt;
+#include    &lt;KernelExport.h&gt;
+
+int32   api_version     = B_CUR_DRIVER_API_VERSION;
+
+struct device {
+    char    *name;
+    uint    ioport,
+            irq,
+            divisor,
+            nopen;
+    bool    exists;
+    sem_id  ocsem,
+            wbsem,
+            wfsem;
+    uchar   wbuf[100];
+    uint    wcur,
+            wmax;
+};
+
+#define NDEV    ((sizeof devices) / (sizeof *devices))
+static struct device devices[] = {
+    { "qq1", 0x03F8, 4, 6 },
+    { "qq2", 0x02F8, 3, 6 },
+    { "qq3", 0x03E8, 4, 6 },
+    { "qq4", 0x02E8, 3, 6 },
+};
+
+static isa_module_info  *isa;
+
+static status_t
+    qq_open( const char *, uint32, void **),
+    qq_close( void *),
+    qq_free( void *),
+    qq_read( void *, off_t, void *, size_t *),
+    qq_write( void *, off_t, const void *, size_t *),
+    qq_control( void *, uint32, void *, size_t);
+
+status_t init_driver( )
+{
+    status_t s = get_module( B_ISA_MODULE_NAME,
+                                    (module_info **) &amp;isa);
+    if (s == B_OK) {
+        struct device *d;
+        for (d=devices; d&lt;devices+NDEV; ++d) {
+            d-&gt;exists = TRUE;
+            d-&gt;ocsem = create_sem( 1, "qqoc");
+            d-&gt;wbsem = create_sem( 1, "qqwb");
+            d-&gt;wfsem = create_sem( 0, "qqwf");
+        }
+    }
+    return (s);
+}
+
+void uninit_driver( )
+{
+    struct device *d;
+    for (d=devices; d&lt;devices+NDEV; ++d) {
+        delete_sem( d-&gt;ocsem);
+        delete_sem( d-&gt;wbsem);
+        delete_sem( d-&gt;wfsem);
+    }
+    put_module( B_ISA_MODULE_NAME);
+}
+</pre><p>
+The kernel loader looks for the <code>init_driver</code>
+and <code>uninit_driver</code>
+symbols, and will call them just after loading and just before unloading,
+respectively. This code is guaranteed to execute single-threaded, and is
+a good place to prepare your synchronizing method. This driver uses three
+semaphores for each device. Note the matching calls to load and unload
+the ISA bus module: This was discussed by Ficus in last week's article.
+</p><p>
+At load time, the system will query for device names by calling the
+<code>publish_devices()</code> function. If you cannot supply the names yet, this
+step can be deferred using a method shown later. Finally, <code>find_device()</code>
+is called to get the general entry points into your driver. Note that the
+semantic meanings of the entry points are defined by their position in
+the <code>device_hooks</code> structure, eg. the
+<code>open</code> function entry point is
+always the first element of the structure. You can choose whatever names
+you want for these functions.
+</p><pre class="c">
+const char **publish_devices( )
+{
+    const static char *list[NDEV+1];
+    uint i;
+    uint j = 0;
+    for (i=0; i&lt;NDEV; ++i)
+        if (devices[i].exists)
+            list[j++] = devices[i].name;
+    list[j] = 0;
+    return (list);
+}
+
+device_hooks *find_device( const char *dev)
+{
+    static device_hooks dh = {
+        qq_open, qq_close, qq_free,
+        qq_control, qq_read, qq_write
+    };
+    return (&amp;dh);
+}
+</pre><p>
+To use a device, the application invokes the <code>open()</code> system call, which
+ultimately results in a call on the device open function (<code>qq_open()</code> in
+the code below). The driver, having published the device names, must now
+map them to an internal form. This internal form is combined with the
+<code>flags</code> arg, creating a <code>cookie</code> which will be used in subsequent I/O.
+The cookie is handed back to the kernel through the <code>v</code> arg. A device can
+be open for multiple clients; if not already open, an interrupt handler
+is installed and the hardware is activated.
+</p><pre class="c">
+/* PC serial port (16550A UART) */
+#define THR 0
+#define DLL 0
+#define DLH 1
+#define IER 1
+#define FCR 2
+#define IIR 2
+#define LCR 3
+#define MCR 4
+#define LCR_8BIT        0x03
+#define LCR_DLAB        (1 &lt;&lt; 7)
+#define IER_THRE        (1 &lt;&lt; 1)
+#define MCR_DTR         (1 &lt;&lt; 0)
+#define MCR_RTS         (1 &lt;&lt; 1)
+#define MCR_IRQ_ENABLE  (1 &lt;&lt; 3)
+#define have_int( iir)  (((iir)&amp;0x01) == 0)
+#define THRE_int( iir)  (((iir)&amp;0x0F) == 0x02)
+
+struct client {
+    uint            flags;
+    struct device   *d;
+};
+
+static int32    qq_int( void *);
+static void     setmode( struct device *);
+void            *malloc( );
+
+static status_t
+qq_open( const char *name, uint32 flags, void **v)
+{
+    struct client *c;
+    struct device *d = devices;
+    while (strcmp( name, d-&gt;name) != 0)
+        if (++d == devices+NDEV)
+            return (B_ERROR);
+    c = malloc( sizeof *c);
+    if (c == 0)
+        return (ENOMEM);
+    *v = c;
+    c-&gt;flags = flags;
+    c-&gt;d = d;
+    acquire_sem( d-&gt;ocsem);
+    if (d-&gt;nopen == 0) {
+        setmode( d);
+        install_io_interrupt_handler( d-&gt;irq, qq_int, d, 0);
+        (*isa-&gt;write_io_8)( d-&gt;ioport+FCR, 0);
+        (*isa-&gt;write_io_8)( d-&gt;ioport+MCR,
+                            MCR_DTR|MCR_RTS|MCR_IRQ_ENABLE);
+        (*isa-&gt;write_io_8)( d-&gt;ioport+IER, 0);
+    }
+    ++d-&gt;nopen;
+    release_sem( d-&gt;ocsem);
+    return (B_OK);
+}
+</pre><p>
+The application concludes device use with the <code>close</code> system call, or by
+exiting. This triggers the device close function which, for the last
+client, entails hardware shutdown and removal of the interrupt handler.
+The kernel is also aware when the last close occurs, and will commence
+driver unloading.
+</p><p>
+Note the use of the open/close semaphore. In a multi-processor machine,
+the device may be opening and closing simultaneously. <code>ocsem</code> prevents a
+potential desktop firework display. (Awww!)
+</p><p>
+Bear in mind that the driver is subject to visitation by multiple
+threads, even if you adopt a "single open" policy. This is because the
+file descriptors returned by the <code>open()</code> system call are inherited by
+child processes (created by the <code>fork()</code> system call).
+</p><p>
+The device <code>free()</code> function simply frees the cookies, if you are using them.
+</p><pre class="c">
+static status_t
+qq_close( void *v)
+{
+    struct client *c = v;
+    struct device *d = c-&gt;d;
+    acquire_sem( d-&gt;ocsem);
+    if (--d-&gt;nopen == 0) {
+        (*isa-&gt;write_io_8)( d-&gt;ioport+MCR, 0);
+        (*isa-&gt;write_io_8)( d-&gt;ioport+IER, 0);
+        remove_io_interrupt_handler( d-&gt;irq, qq_int, d);
+    }
+    release_sem( d-&gt;ocsem);
+    return (B_OK);
+}
+
+static status_t
+qq_free( void *v)
+{
+    free( v);
+    return (B_OK);
+}
+</pre><p>
+For brevity, this "qq" device read simply returns <code>EOF</code>. It does
+demonstrate the use of the <code>flags</code> arg, as originally passed in
+<code>qq_open()</code>. The only flag currently is
+<code>O_NONBLOCK</code>: when clear, the driver
+may block the thread to wait for I/O completion. Otherwise, the driver
+must return immediately with a short byte count, or with the
+<code>B_WOULD_BLOCK</code> error. Formally, <code>O_NONBLOCK</code>
+applies to device <code>read</code>, <code>write</code>,
+<code>open</code>, and <code>close</code>.
+</p><pre class="c">
+static status_t
+qq_read( void *v, off_t o, void *buf, size_t *nbyte)
+{
+    struct client *c = v;
+    *nbyte = 0;
+    return ((c-&gt;flags &amp; O_NONBLOCK)? B_WOULD_BLOCK: B_OK);
+}
+</pre><p>
+Here is a table of permissible read returns:
+</p><pre>
+full read:      *byte = *byte;      return (B_OK);
+partial read:   *nbyte = *nbyte/2;  return (B_OK);
+null read:      *nbyte = 0;         return (B_OK);
+error:          *nbyte = 0;         return (B_OUCH);
+</pre><p>
+When writing a device write routine, the first decision to make is: How
+is data to be fetched from user space? Schematically (the four lines
+below show possible data flow—they are NOT C++ code), the four possible
+flows are:
+</p><pre>
+u -&gt; kb -&gt; hw
+u -&gt; kb -&gt; ikb -&gt; hw
+u -&gt; ikb -&gt; hw          // use lock_memory
+u -&gt; hw                 // dma
+</pre><p>
+<code>u</code> is user space, <code>kb</code> is a kernel
+buffer, <code>ikb</code> is a kernel buffer
+accessed concurrently with the interrupt handler, and <code>hw</code> is the
+hardware. DMA gets into many complications, and usually involves writing
+for a BeOS subsystem (e.g. SCSI CAM), so I'll ignore that class. The code
+below uses <code>u-&gt;kb-&gt;hw</code>.
+</p><p>
+Data is copied by the thread into the <code>wbuf</code> kernel buffer. No
+data-structure contention exists because the interrupt handler is
+quiescent (interrupts are disabled), and <code>wbsem</code> locks out other writers.
+Interrupts are enabled after the copying, and the write synchronizes on
+<code>wfsem</code>. As a side feature, signals can terminate the write.
+</p><pre class="c">
+static status_t
+qq_write( void *v, off_t o, const void *buf, size_t *nbyte)
+{
+    cpu_status cs;
+    struct client *c = v;
+    struct device *d = c-&gt;d;
+    uint n = 0;
+    while (n &lt; *nbyte) {
+        acquire_sem_etc( d-&gt;wbsem, 1, B_CAN_INTERRUPT, 0);
+        if (has_signals_pending( 0)) {
+            *nbyte = n;
+            return (B_INTERRUPTED);
+        }
+        d-&gt;wcur = 0;
+        d-&gt;wmax = min( *nbyte-n, sizeof( d-&gt;wbuf));
+        memcpy( d-&gt;wbuf, (uchar *)buf+n, d-&gt;wmax);
+        (*isa-&gt;write_io_8)( d-&gt;ioport+IER, IER_THRE);
+        acquire_sem( d-&gt;wfsem);
+        n += d-&gt;wmax;
+        release_sem( d-&gt;wbsem);
+    }
+    return (B_OK);
+}
+</pre><p>
+Code to implement the flow <code>u-&gt;kb-&gt;ikb-&gt;hw</code> yields smoother data flow, but
+is harder to write. You must use a semaphore, spinlock and bool to
+synchronize with live interrupts while accessing <code>ikb</code>.
+</p><p>
+For the efficiency fiend, only <code>u-&gt;ikb-&gt;hw</code> will do: include the above
+mechanisms, and <code>lock_memory()</code> as well. The latter ensures the user buffer
+is resident (not swapped to disk). Otherwise, while filling <code>ikb</code>, your
+may page-fault with a spinlock set. This invites deadlocks and reset
+buttons. Watch for our exciting article on BeOS Synchronization, coming
+soon.
+</p><p>
+The permissible <code>write</code> returns are the same
+as those for <code>read</code>. However,
+avoid the null <code>write</code>, since it causes some apps to loop forever.
+</p><p>
+The interrupt handler, if you install one, is called with the argument of
+your choice: often it's the cookie, but "qq" passes the device struct.
+Since "qq" only does output, you can match this code with the device
+write routine. Briefly, the hardware is fed data until none remains: then
+interrupts are disabled and <code>wfsem</code> is used to unblock the background.
+</p><div>Warning</div><div><p>
+The handler interrupts whatever thread is running, and the
+memory map varies correspondingly. Therefore, all accesses to user space
+by the handler are strictly forbidden. That is why the device write
+routine is committed to the user/kernel data shuffle.
+</p></div><p>
+Since multiple devices may share the same IRQ, return
+<code>B_UNHANDLED_INTERRUPT</code> if your hardware was not the interrupt cause.
+Otherwise, return <code>B_HANDLED_INTERRUPT</code>, or
+<code>B_INVOKE_SCHEDULER</code> for
+immediate scheduling.
+</p><pre class="c">
+static int32
+qq_int( void *v)
+{
+    struct device *d = v;
+    uint h = B_UNHANDLED_INTERRUPT;
+    while (TRUE) {
+        uint iir = (*isa-&gt;read_io_8)( d-&gt;ioport+IIR);
+        if (have_int( iir) == 0)
+            return (h);
+        h = B_HANDLED_INTERRUPT;
+        if (THRE_int( iir)) {
+            if (d-&gt;wcur &lt; d-&gt;wmax)
+                (*isa-&gt;write_io_8)( d-&gt;ioport+THR,
+                                        d-&gt;wbuf[d-&gt;wcur++]);
+            else {
+                (*isa-&gt;write_io_8)( d-&gt;ioport+IER, 0);
+                release_sem_etc( d-&gt;wfsem, 1,
+                                    B_DO_NOT_RESCHEDULE);
+            }
+        }
+        else
+            debugger( "we never make mistakes");
+    }
+}
+</pre><p>
+Next, we have the catch-all function, device control. Unlike the other
+entrypoints, you need to range check the user addresses. This is achieved
+with <code>is_valid_range()</code>. The
+<code>com</code>, <code>buf</code> and
+<code>len</code> args are yours to
+interpret, although BeOS defines some standard cases. One pair of
+commands, <code>B_SET_NONBLOCKING_IO</code> and
+<code>B_SET_BLOCKING_IO</code>, allows changing our
+friend <code>O_NONBLOCK</code>. Oddly, the relevant system call is
+<code>fcntl()</code>.
+</p><p>
+For other commands, use the <code>ioctl()</code> system call to reach this routine.
+'getd' and 'setd' allow the baud rate divisor (19200 baud by default) to
+be controlled by an app: set it to 1 to go really fast.
+</p><pre class="c">
+#define PROT_URD    0x00000004  /* user read */
+#define PROT_UWR    0x00000008  /* user write */
+
+static status_t
+qq_control( void *v, uint32 com, void *buf, size_t len)
+{
+    struct client *c = v;
+    struct device *d = c-&gt;d;
+    switch (com) {
+    case 'getd':
+        if (is_valid_range( buf, sizeof( int), PROT_UWR)) {
+            *(int *)buf = d-&gt;divisor;
+            return (B_OK);
+        }
+        return (B_BAD_ADDRESS);
+    case 'setd':
+        if (is_valid_range( buf, sizeof( int), PROT_URD)) {
+            d-&gt;divisor = *(int *)buf;
+            setmode( d);
+            return (B_OK);
+        }
+        return (B_BAD_ADDRESS);
+    case B_SET_NONBLOCKING_IO:
+        c-&gt;flags |= O_NONBLOCK;
+        return (B_OK);
+    case B_SET_BLOCKING_IO:
+        c-&gt;flags &amp;= ~ O_NONBLOCK;
+        return (B_OK);
+    }
+    return (B_DEV_INVALID_IOCTL);
+}
+
+static void setmode( struct device *d)
+{
+    uint div = d-&gt;divisor;
+    (*isa-&gt;write_io_8)( d-&gt;ioport+LCR, LCR_DLAB);
+    (*isa-&gt;write_io_8)( d-&gt;ioport+DLL, div &amp; 0x00ff);
+    (*isa-&gt;write_io_8)( d-&gt;ioport+DLH, div &gt;&gt; 8);
+    (*isa-&gt;write_io_8)( d-&gt;ioport+LCR, LCR_8BIT);
+}
+</pre><p>
+To republish your device names, execute the following code fragment:
+</p><pre class="c">
+int fd = open( "/dev", O_WRONLY);
+write( fd, "qq", strlen( "qq"));
+close( fd);
+</pre><p>
+This will work in your driver, or in an app. This is a handy feature for
+hot-swapping, or decommissioning faulty equipment.
+</p><p>
+Finally, to bring your driver creation to life, you need to compile and
+install. Here are the commands for the "qq" driver:
+</p><pre>
+gcc -O -c qq.c
+gcc -o qq qq.o -nostdlib /system/kernel_intel
+mv qq /system/add-ons/kernel/drivers/bin/qq
+cd /system/add-ons/kernel/drivers/dev
+ln -s ../bin/qq
+</pre><p>
+After republishing or rebooting, your devices will appear in
+<code>/dev</code>.
+</p><hr><h2 id="Engineering4-27-2">Be Engineering Insights: Locking Tricks</h2><p class="by">By Pavel Cisler</p><p>
+Understanding locking in BeOS kits is necessary for writing code that
+doesn't crash in subtle and hard-to-reproduce ways, deadlock or otherwise
+oddly misbehave. Here are a few techniques you can use when dealing with
+locking in the BeOS kits.
+</p><h3 id="id796903">Using the BAutolock Class</h3><p>
+When locking, it is necessary to balance calls to Lock() and Unlock().
+The <code>BAutolock</code> class is a convenient way of taking care of this. Instead
+of using the usual lock sequence:
+</p><pre class="cpp">
+{
+    if (!window-&gt;Lock())
+        // failed to lock
+        return;
+
+
+    // access the window
+    if (window-&gt;IsHidden()) {
+        window-&gt;Unlock();
+        return;
+    }
+
+
+    window-&gt;MoveTo(20, 20);
+    // ... more stuff here
+
+
+    window-&gt;Unlock();
+}
+</pre><p>
+you can use:
+</p><pre class="cpp">
+{
+    BAutolock lock(window);
+    if (!lock.IsLocked())
+        // failed to lock
+        return;
+
+
+    // access the window
+    if (window-&gt;IsHidden())
+        // Unlock automatically called here
+        return;
+
+
+    window-&gt;MoveTo(20, 20);
+    // ... more stuff here
+
+
+    // Unlock automatically called here
+}
+</pre><p>
+<code>BAutolock</code> works much like <code>auto_ptr</code>,
+which you might be familiar with as a
+part of the standard C++ library. When the object constructed by
+<code>BAutoLock()</code> goes out of scope, its destructor is called and unlocks the
+locked target automatically. This makes for simpler and better organized
+code, particularly in cases where there are several paths out of the code
+block—it's easy to forget to put an <code>Unlock()</code> immediately before every
+return statement, but impossible to mess up with <code>BAutolock</code>. When your
+code exits, the <code>BAutolock</code> object will unlock the target.
+</p><p>
+Another advantage of using autolocks is that when used properly, they
+perform a correct cleanup even when an exception is thrown. (Did you say
+you don't use exceptions in your code? Do you ever allocate any objects
+with 'new'? If you do, you are using exceptions—new throws 'bad alloc'
+when you run out of memory). In our example, if any of the code that
+accesses the window throws an exception, the traditional coding using
+calls to <code>Lock()</code> and <code>Unlock()</code>
+will either allow the exception to leave the
+code with the window locked, or will have to include an explicit
+try-catch clause, to unlock the window and rethrow the exception. The
+example with autolock works without any additional code—the exception
+will cause all destructors for objects in scope to be called and so the
+window will correctly get unlocked.
+</p><p>
+You may use <code>BAutolock</code> from
+<code>Autolock.h</code>, or it's easy to write your own
+version. Since autolocks are usually fully inlined, you won't incur a
+performance penalty by writing your own version. Here's a quick example
+of a custom Autolock:
+</p><pre class="cpp">
+template&lt;class T&gt;
+class AutoLock
+{
+public:
+    AutoLock(T *target, bool lockNow = true)
+        :   target(target),
+            hasLock(false)
+        {
+            if (lockNow)
+                hasLock = target-&gt;Lock();
+        }
+
+    ~AutoLock()
+        {
+            if (hasLock)
+                target-&gt;Unlock();
+        }
+
+    operator!() const
+        { return !hasLock; }
+
+    bool IsLocked() const
+        { return hasLock; }
+
+    bool Lock()
+        {
+            if (!hasLock)
+                hasLock = target-&gt;Lock();
+
+            return hasLock;
+        }
+
+    void Unlock()
+        {
+            if (hasLock) {
+                target-&gt;Unlock();
+                hasLock = false;
+            }
+        }
+
+private:
+    T *target;
+    bool hasLock;
+};
+</pre><p>
+This <code>Autolock</code> class permits "lazy locking"—if the boolean argument to
+the <code>Autolock</code> constructor is <code>false</code>,
+the <code>Autolock</code> object will be created
+but the target object will not be locked. You can then lock the target
+only if it become necessary, by using the <code>Lock()</code> member function. As with
+the <code>BAutolock</code> class, the above class handles unlocking of the target
+automatically, when its destructor is invoked.
+</p><p>
+As an added benefit, <code>Autolock</code> above is a template class, so it will work
+on <code>BLooper</code>s, <code>BLocker</code>s,
+<code>BBitmap</code>s or any other classes that implement the
+three member functions <code>Lock()</code>,
+<code>Unlock()</code> and <code>IsLocked()</code>.
+</p><h3 id="id797369">The Mechanics of a BLooper Lock</h3><p>
+When you lock a <code>BWindow</code> or any other
+<code>BLooper</code>, you need to check the
+result of the lock operation. For example:
+</p><pre class="cpp">
+AutoLock&lt;BLooper&gt; lock(window);
+if (!lock)
+    // failed to lock the window
+    return ...
+</pre><p>
+What exactly does it mean when the lock fails? Most likely the window is
+no longer around, it has been deleted. Wait a minute, if the window is
+deleted, that means the window pointer points to some random memory, how
+come the call <code>window-&gt;Lock()</code>
+doesn't crash? The answer is because <code>Lock()</code>
+is designed to work correctly on any random value of object pointer.
+Either <code>window</code> above is a valid pointer to a <code>BLooper</code>
+and <code>Lock()</code> will
+succeed (leaving the target locked), or <code>window</code> is not a valid pointer
+to a <code>BLooper</code> and <code>Lock()</code>
+will return <code>false</code>. You could do the following:
+</p><pre class="cpp">
+((BLooper *)0xdeadbeef)-&gt;Lock()
+</pre><p>
+in your code and it will still not crash (it is very unlikely that any
+<code>BLooper</code> will get locked, though).
+<code>Lock()</code> actually accesses a list of all
+the live <code>BLooper</code>s in a team and when it is asked to lock one, it does a
+lookup in the list to see if the looper is valid. Note that in order for
+this to work, <code>Lock()</code> must not be a virtual function—when calling a
+virtual function, a dispatch is performed during which the object's
+'this' pointer is used to access the vtable. If 'this' were garbage, the
+dispatch would crash.
+</p><h3 id="id797511">When to Lock with a BMessenger</h3><p>
+Locking a <code>BLooper</code> with <code>Lock()</code>
+is guaranteed to give you a valid, locked
+<code>BLooper</code> if the lock succeeds, but there is still an issue you need to be
+aware of. Consider the following scenario:
+</p><ol><li><p>
+You create a <code>BWindow</code>, and store a pointer to it, intending to use
+the window at some point.
+</p></li><li><p>
+At some point, the window gets deleted.
+</p></li><li><p>
+Then, a new <code>BLooper</code> is created, and it just happens to reuse the
+heap space that was formerly occupied by the window.
+</p></li><li><p>
+Finally, your code that has stored a pointer to what was once the
+original window calls <code>Lock()</code> on that pointer. The lock will succeed,
+since the pointer is to a valid <code>BLooper</code>—but it will be a lock on the
+wrong object. This may lead to some very subtle, hard to reproduce
+bugs.
+</p></li></ol><p>
+Unless the code that does the locking has a clear knowledge about the
+lifetime of the object it is trying to lock, you should use an even safer
+locking technique, using a <code>BMessenger</code> To
+do this, create a <code>BMessenger</code>
+associated with the target <code>BLooper</code> (a window, in the code below), and
+hold on to the instance of the <code>BMessenger</code>:
+</p><pre class="cpp">
+BMessenger windowMessenger;
+
+...
+// window creation code
+BWindow *window = new BWindow ...
+BMessenger tmp(window);
+windowMessenger = tmp;
+...
+</pre><p>
+Now, you can use the <code>BMessenger</code>'s
+<code>LockTarget()</code> member function to obtain
+a lock on the targeted <code>BLooper</code>:
+</p><pre class="cpp">
+{
+    if (!windowMessenger.LockTarget())
+        // failed to lock
+        return;
+
+    BWindow *window;
+    windowMessenger.Target(&amp;window);
+
+    // access the window
+    if (window-&gt;IsHidden()) {
+        window-&gt;Unlock();
+        return;
+    }
+
+    window-&gt;MoveTo(20, 20);
+    // ... more stuff here
+
+    window-&gt;Unlock();
+}
+</pre><p>
+Note that the <code>BMessenger</code> <code>windowMessenger</code>
+is initialized as a <code>BMessenger</code>
+for 'window' immediately after window is created.
+<code>BMessenger</code>::<code>LockTarget()</code> is guaranteed to return <code>false</code> when the
+messenger's target is no longer valid.
+</p><h3 id="id797780">So How About a BMessenger Autolock?</h3><pre class="cpp">
+class MessengerAutoLocker {
+public:
+    MessengerAutoLocker(BMessenger *messenger)
+        :   messenger(messenger),
+            hasLock(messenger-&gt;LockTarget())
+        { }
+
+    ~MessengerAutoLocker()
+        { Unlock(); }
+
+    operator!() const
+        { return !hasLock; }
+
+    bool IsLocked() const
+        { return hasLock; }
+
+    void Unlock()
+        {
+            if (hasLock) {
+                BLooper *looper;
+                messenger-&gt;Target(&amp;looper);
+                if (looper)
+                    looper-&gt;Unlock();
+                hasLock = false;
+            }
+        }
+
+private:
+    BMessenger *messenger;
+    bool hasLock;
+};
+</pre><p>
+Using the <code>MessengerAutoLocker</code> class, we can rewrite our example:
+</p><pre class="cpp">
+BMessenger windowMessenger;
+    ...
+// window creation code
+BWindow *window = new BWindow ...
+BMessenger tmp(window);
+windowMessenger = tmp;
+...
+
+{
+    MessengerAutoLocker lock(&amp;windowMessenger);
+    if (!lock)
+        // failed to lock
+        return;
+
+    BWindow *window;
+    windowMessenger.Target(&amp;window);
+
+    // access the window
+    if (window-&gt;IsHidden())
+        return;
+
+    window-&gt;MoveTo(20, 20);
+    // ... more stuff here
+}
+</pre><h3 id="id798052">Finally, the BHandler::LockLooper() Member Function</h3><p>
+This lock call handles a race condition where a <code>BHandler</code>'s looper may be
+changed while you are trying to lock it—you may end up having locked the
+old looper right before the new looper is set. If the call returns with
+success, you are guaranteed that you locked the <code>BLooper</code> that is identical
+to the handler's looper.
+</p><p>
+Note that this call may still crash if the handler you are trying to
+access (and lock it's owner) is deleted. When you are calling this
+locking call, you need to be sure that the <code>BHandler</code> is still alive. This
+limits this locking call to a pretty narrow set of uses.
+</p><hr><h2 id="DevWorkshop4-27">Developers' Workshop: Stepping Up To the Deskbar</h2><p class="by">By Eric Shepherd</p><p>
+The new <code>BDeskbar</code> class in BeOS Release 4.5 has made it easier than ever
+to add replicants to the Deskbar's replicant tray. You know, that little
+area next to the time where the mailbox replicant shows up.
+</p><p>
+Replicant tray items are typically used for services that don't have any
+other user interface, or to add quick access to features that exist
+elsewhere in a more complex environment. For instance, the Media
+preferences panel lets you control sound volume, but you can optionally
+add a replicant to the tray that lets you control the volume quickly and
+easily, without having to open the Media panel. Talk about convenience!
+</p><p>
+Any running application can add replicants to the tray, and the best part
+is that items can remain in the tray even after the application that
+installed them quits (thanks to the magic of replicants).
+</p><p>
+Let's consider an application that adds an item to the tray while it's
+running but will remove the item when the application is shut down; maybe
+it's a utility that doesn't need any user interface beyond a single menu
+for selecting options to control it, including a Quit option. Let's take
+a look at how this application would create, manage, and delete its
+Deskbar tray item.
+</p><p>
+As is the case with any replicant, a Deskbar tray item requires an
+archivable <code>BView</code>, like this one:
+</p><pre class="cpp">
+class _EXPORT MyUtilDeskbarView : public BView {
+public:
+    MyUtilDeskbarView();
+    MyUtilDeskbarView(BMessage *msg);
+    ~MyUtilDeskbarView();
+    status_t Archive(BMessage *data, bool deep) const;
+    static BArchivable *Instantiate(BMessage *data);
+    void Draw(BRect updateRect);
+    void MouseDown(BPoint where);
+    void AttachedToWindow();
+    void DetachedFromWindow();
+    void Init(void);
+
+private:
+    BBitmap *bitmap;
+    entry_ref app_ref;
+};
+</pre><p>
+Note that the declaration of the class exports the class; this is
+necessary so the Deskbar can have access to the class when it tries to
+instantiate it.
+</p><p>
+There are two versions of the constructor. The first is used when
+instantiating the view within our application:
+</p><pre class="cpp">
+MyUtilDeskbarView::MyUtilDeskbarView() :
+    BView(BRect(0,0,B_MINI_ICON-1,B_MINI_ICON-1),
+    "MyUtility Control", B_FOLLOW_LEFT | B_FOLLOW_TOP,
+    B_WILL_DRAW) {
+    app_info info;
+    be_app-&gt;GetAppInfo(&amp;info);
+    app_ref = info.ref;
+    Init();
+}
+</pre><p>
+This configures the replicant's size, flags, and resizing mode, just like
+you normally do with <code>BView</code>s. It does do one interesting thing: in this
+example class, the icon displayed in the Deskbar tray will be the
+application's icon. Because the icon will be drawn from within the
+Deskbar, we need to obtain an entry_ref to the application in advance so
+the replicant can get access to our icon from the Deskbar.
+</p><p>
+So we use the <code>BApplication::GetAppInfo()</code> function to get information
+about the running application; this includes the needed entry_ref, which
+is then stored in a private field in the object.
+</p><p>
+The <code>Init()</code> function is called next; this function (we'll see it in a
+moment) performs any initialization common to the two forms of the
+constructor.
+</p><p>
+The second constructor looks like this:
+</p><pre class="cpp">
+MyUtilDeskbarView::MyUtilDeskbarView(BMessage *msg) : BView(msg) {
+    msg-&gt;FindRef("app_ref", &amp;app_ref);
+    Init();
+}
+</pre><p>
+This one is used to instantiate the object as a replicant, using a
+<code>BMessage</code> representing a dehydrated
+<code>MyUtilDeskbarView</code> object. The application's
+entry_ref has been added to the
+<code>BMessage</code> by the <code>Archive()</code>
+implementation, so we extract it and then call
+<code>Init()</code> to complete initialization.
+</p><pre class="cpp">
+void MyUtilDeskbarView::Init(void) {
+    bitmap = NULL;
+}
+</pre><p>
+The <code>Init()</code> function should handle any common initialization; in this
+case, all we do is make the bitmap pointer <code>NULL</code> so we know it hasn't been
+loaded yet.
+</p><p>
+The <code>Archive()</code> function's job is to wrap up the
+data that describes the <code>MyUtilDeskbarView</code> object
+into a <code>BMessage</code>; this information is then used by
+the <code>Instantiate()</code> function to reconstitute a copy
+of the object by the Deskbar.
+</p><pre class="cpp">
+status_t MyUtilDeskbarView::Archive(BMessage *msg,
+bool deep) const {
+    status_t err;
+    app_info info;
+
+    err = BView::Archive(msg, deep);
+    be_app-&gt;GetAppInfo(&amp;info);
+    msg-&gt;AddRef("app_ref", &amp;info.ref);
+    msg-&gt;AddString("add_on", APP_SIGNATURE);
+    return err;
+}
+</pre><p>
+For the most part, this is done by simply calling through to
+<code>BView</code>::<code>Archive()</code>, but we do also add two more
+fields to the archive <code>BMessage</code>.
+<code>app_ref</code> contains the entry_ref to the
+application so we can track it down later to load our icon.
+</p><p>
+The <code>add_on</code> field contains our application's signature. This is very
+important, and is required; without it, the archive can't be
+reconstituted because in order for the object's code to run, the BeOS
+needs to know what application file its code resides in. The signature is
+used to figure this out. We could probably use this information instead
+of an entry_ref to get our application's icon, but adding the entry_ref
+to the object is good practice in creating archives.
+</p><p>
+The static <code>Instantiate()</code> function is called by the Deskbar to construct a
+copy of your application's <code>MyUtilDeskbarView</code> object. It's static so it
+can be called without first instantiating an <code>MyUtilDeskbarView</code> object
+(can you see the chicken-or-egg scenario there?). This function's primary
+mission is to simply return a new object, constructed from the passed-in
+<code>BMessage</code> archive.
+</p><pre class="cpp">
+BArchivable *MyUtilDeskbarView::Instantiate(BMessage *msg) {
+    if (!validate_instantiation(msg, "MyUtilDeskbarView")) {
+        return NULL;
+    }
+    return new MyUtilDeskbarView(msg);
+}
+</pre><p>
+The <code>validate_instantiation()</code> function is used to confirm that the message
+does in fact represent an archived <code>MyUtilDeskbarView</code> object; if it
+doesn't, we return <code>NULL</code>, thereby indicating an error.
+</p><p>
+The <code>AttachedToWindow()</code> function handles loading and preparing the icon
+for display in the view:
+</p><pre class="cpp">
+void MyUtilDeskbarView::AttachedToWindow() {
+    BAppFileInfo appInfo;
+    BFile file;
+
+    file.SetTo(&amp;app_ref, B_READ_ONLY);
+    appInfo.SetTo(&amp;file);
+    bitmap = new
+    BBitmap(BRect(0,0,B_MINI_ICON-1,B_MINI_ICON-1), B_CMAP8,
+    false, false);
+    if (appInfo.GetIcon(bitmap, B_MINI_ICON) != B_OK) {
+        delete bitmap;
+        bitmap = NULL;
+    }
+
+    if (Parent()) {
+        SetViewColor(Parent()-&gt;ViewColor());
+    }
+}
+</pre><p>
+A <code>BFile</code> is created, referring to the application
+file whose entry_ref we've already obtained from the archive
+message. This is used to prepare a <code>BAppFileInfo</code>
+object, whose <code>GetIcon()</code> function we call to obtain
+the application's icon. This is read into a bitmap of the appropriate size
+to contain the application's small (16x16) icon.
+</p><p>
+We also set the view's background color to match the Deskbar's replicant
+tray color by looking at the <code>Parent()</code> view's color.
+</p><p>
+<code>DetachedFromWIndow()</code> is called by the application server just after the
+replicant view is removed from the Deskbar tray. We can use this to clean
+up after ourselves:
+</p><pre class="cpp">
+void MyUtilDeskbarView::DetachedFromWindow() {
+    delete bitmap;
+}
+</pre><p>
+In this case we just dispose of the bitmap containing the application's
+icon.
+</p><p>
+The <code>Draw()</code> function draws the replicant view; this can draw anything you
+want, but in our case we'll just draw the application's icon from our
+<code>BBitmap</code>:
+</p><pre class="cpp">
+void MyUtilDeskbarView::Draw(BRect updateRect) {
+    if (bitmap) {
+        SetDrawingMode(B_OP_OVER);
+        DrawBitmap(bitmap, BPoint(0,0));
+    }
+}
+</pre><p>
+To be safe, we make sure we don't draw if the bitmap is <code>NULL</code>; this
+prevents us from dying if the icon wasn't loaded for some reason. You
+could add code here to alter the appearance of the icon under certain
+conditions; the mail replicant for example would draw the mailbox full if
+there was mail waiting, or empty if no mail has been received.
+</p><p>
+The only remaining thing is to implement <code>MouseDown()</code> to handle clicks in
+the view. You could pop up a menu, or you could create a window, or run
+an application, or do anything you want to:
+</p><pre class="cpp">
+void MyUtilDeskbarView::MouseDown(BPoint where) {
+    BWindow *window = Window();
+    if (!window) {
+        return;
+    }
+
+    BMessage *current = window-&gt;CurrentMessage();
+    if (!current) {
+        return;
+    }
+
+    if (current-&gt;what == B_MOUSE_DOWN) {
+        uint32 buttons = 0;
+        uint32 modifiers = 0;
+
+        current-&gt;FindInt32("buttons", (int32 *) &amp;buttons);
+        current-&gt;FindInt32("modifiers", (int32 *)
+        &amp;modifiers);
+
+        switch(buttons) {
+            case B_PRIMARY_MOUSE_BUTTON:
+                beep();
+                break;
+            case B_SECONDARY_MOUSE_BUTTON:
+                beep();
+                snooze(1000000);
+                beep();
+                break;
+        }
+    }
+}
+</pre><p>
+In this case, the sample code demonstrates how to use
+<code>BWindow::CurrentMessage()</code> to get at the
+<code>B_MOUSE_DOWN</code> message and peel out
+information on which buttons on the mouse were pressed and the modifier
+keys that were down at the time. This information can then be used to
+alter the response to the click depending on what the user did. For
+example, the volume control replicant brings up a volume slider control
+if you click normally, but a popup menu if you click with the secondary
+mouse button.
+</p><p>
+Installing the item into the Deskbar is as simple as:
+</p><pre class="cpp">
+BDeskbar db;
+db.AddItem(new MyUtilDeskbarView);
+</pre><p>
+And you can remove the item by doing:
+</p><pre class="cpp">
+BDeskbar db;
+db.Removeitem("MyUtility Control");
+</pre><p>
+If you plan to remove your Deskbar item by name, be sure the name is
+unique—use your application's name and possibly other text to make it
+as unlikely as possible that some other replicant might use the same
+name. You can avoid this risk by using the replicant's ID number, like
+this:
+</p><pre class="cpp">
+BDeskbar db;
+int32 id;
+db.AddItem(new MyUtilDeskbarView, &amp;id);
+</pre><p>
+And you can remove it like this:
+</p><pre class="cpp">
+BDeskbar db;
+db.RemoveItem(id);
+</pre><p>
+Now you're armed with all the ammunition you need to create a great
+add-on and slide it into the Deskbar for all to see.
+</p><p>
+One last point: think carefully about whether or not a Deskbar tray item
+is really necessary for your application to be useful. Dropping
+replicants into the tray from every application you write is just going
+to clutter up the tray and render it useless—only critical or
+often-used items belong in the tray. When in doubt, make it a user
+preference whether the tray item should be installed or not.
+</p>

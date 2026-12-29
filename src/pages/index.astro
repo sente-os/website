@@ -41,7 +41,7 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
   <section class="px-(--edge) py-(--part)">
     <div class="mx-auto max-w-page">
       <h2 class="t-title">{principles.title}</h2>
-      <p class="mt-2 max-w-prose text-xl text-body [&_a]:link" set:html={principles.lead} />
+      <p class="mt-2 max-w-prose text-xl text-body">{principles.lead}</p>
       <Points list={principles.list} class="mt-8 lg:grid-cols-4" />
     </div>
   </section>
@@ -91,7 +91,7 @@ if (!bento) throw new Error("The home page offers Bento, which has no release");
     </div>
   </section>
 
-  <Support as="h2" columns="halves">
+  <Support>
     <a class="link reach text-sm" href="/support/">Our goal and how to contribute</a>
   </Support>
 </Base>

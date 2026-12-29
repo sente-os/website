@@ -1,0 +1,514 @@
+<h2 id="Engineering3-41">Be Engineering Insights: Where Does the Time Go?</h2><p class="by">By Rico Tudor</p><p>
+The star of this article is <code>system_time()</code>. Unlike time services of
+yesteryear, which were precise to 1/100th of a second, or even a mere
+second, BeOS can report wall-time to the nearest microsecond (µs). This allows
+some interesting uses in the area of benchmarking, CPU usage in
+particular.
+</p><p>
+Where I quantify results, note that my test machine is a uniprocessor
+200MHz Pentium Pro, a mid-level performer these days. All concepts and
+results are applicable for BeOS users on PowerPC, although the numbers
+may vary.
+</p><p>
+Benchmarking a system from the outside is straightforward: hook up the
+logic analyzer and read off the numbers. However, having a system
+benchmark itself presents some real problems. Heisenberg's Uncertainty
+Principle, which applies to subatomic particles, states that the more you
+know about a particle's position, the less you know about its momentum
+(where it's going), and visa versa. For us to observe the particle, it
+must interact with its surroundings, and that changes the state as
+observed.
+</p><p>
+Analogously, the more you know where your program is executing, the less
+you know how much time it's hogging. For us to observe the program's
+whereabouts, we must add code, and that introduces overhead that is not
+part of the program.
+</p><p>
+In both arenas, we can attempt to gain better measurements by using
+indirect methods. In the case of benchmarking, we want to benchmark in
+ways that allow overhead to be minimized, measured or canceled.
+</p><p>
+Using only <code>system_time()</code>, I will reveal some tricks I use when measuring
+code, and some pitfalls of interpreting results. Special bonus: this
+article includes code samples which can be assembled into a complete
+applet, "cpuload".
+</p><h3 id="id745697">Simple Example</h3><p>
+First, let's time <code>system_time()</code>, using itself!
+</p><pre class="c">
+bigtime_t t = system_time( );
+t = system_time( ) - t;
+printf( "%f\n", (double)t);
+</pre><p>
+This measures the time to execute one call of <code>system_time()</code>, and I get
+either 0µs or 1µs. For more precision, we need to average a bunch of
+calls:
+</p><pre class="c">
+bigtime_t t = system_time( );
+for (int i=0; i&lt;1000-1; ++i)
+        system_time( );
+t = system_time( ) - t;
+printf( "%f\n", t/1000.);
+</pre><p>
+I get about 0.28µs... good enough for government work.
+</p><h3 id="id745821">The Grind Routine</h3><p>
+Here is the first installment of our applet. The <code>grind()</code> routine is
+designed to do nothing, expensively, but to an extent controlled by
+argument <code>n</code>. For the larger purpose, it could waste time in any fashion,
+like call <code>sqrt()</code> many times. However, this implementation has properties
+which will allow us to conduct a sanity check.
+</p><pre class="c">
+#include        &lt;Application.h&gt;
+#include        &lt;math.h&gt;
+#include        &lt;stdio.h&gt;
+#include        &lt;string.h&gt;
+
+struct pointer {
+        struct pointer  *p;
+};
+struct pointer  futile  = { &amp;futile };
+uint            z;
+
+void
+grind( uint n)
+{
+  struct pointer *p = &amp;futile;
+  for (uint i=0; i&lt;n; ++i) {
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+          p = p-&gt;p; p = p-&gt;p; p = p-&gt;p; p = p-&gt;p;
+  }
+  z += p == 0;
+}
+</pre><p>
+<code>futile</code> is a linked list, made circular by pointing to itself. <code>grind()</code>
+traverses this list futilely until its counter is exhausted. In
+assembler, the inner loop looks like this:
+</p><pre class="asm">
+loop:
+  movl (%eax),%eax
+  movl (%eax),%eax
+  .
+  .       28 more "movl" instructions
+  .
+  movl (%eax),%eax
+  movl (%eax),%eax
+  incl %edx
+  cmpl %ecx,%edx
+  jb loop
+</pre><p>
+The compiler cannot eliminate this code by optimization, partly because
+of the dummy variable <code>z</code> (always 0). For each step along the list, the
+Intel P6 core (Pentium Pro, Pentium II) takes 3 clocks, the L1 cache
+latency. Loop overhead is eliminated by speculative execution (fancy
+hardware). Therefore, grind(1) takes 96 clocks plus entry/exit overhead,
+and grind(100) reduces that overhead by a factor of 100.
+</p><p>
+The situation is largely the same with the PowerPC, although the numbers
+are different (e.g. 2 clocks needed by the 604).
+</p><p>
+Calibration
+</p><p>
+Next, we need to calibrate <code>grind()</code> to determine just how much time it
+uses; we can influence the duration with the supplied argument. This is
+not as simple as calling <code>grind()</code> with bracketing
+calls to <code>system_time()</code>.
+We need to eliminate the "hidden costs" of the modern OS, including all
+hardware interrupts, and all time-sharing with currently running servers
+and apps.
+</p><p>
+To do this, we make two assumptions (uh, oh). First, that time is
+allocated in a fixed quantum by the scheduler. Second, if we run a short
+enough <code>grind()</code> enough times, it will complete without being interrupted.
+</p><p>
+Here is the main body of the applet. <code>calibrate()</code> uses a power-of-1.1
+search to set <code>gtime</code> and <code>gcount</code>, where
+<code>grind(gcount)</code> will use "gtime"
+microseconds, with no OS overhead. For each candidate <code>gcount</code>, we run
+<code>grind()</code> 100 times and record the BEST performance.
+</p><pre class="cpp">
+bigtime_t gtime;
+uint      gcount;
+
+struct A: BApplication {
+  A( ): BApplication( "application/x-cpuload") {
+          Run( );
+  }
+  void ReadyToRun( ) {
+          calibrate( );
+          new W( BRect( 0, 0, 100, 100));
+  }
+  void calibrate( ) {
+    gcount = 10;
+    while (TRUE) {
+      gtime = 0;
+      for (uint i=0; i&lt;100; ++i) {
+        bigtime_t t0 = system_time( );
+        grind( gcount);
+        bigtime_t t = system_time( ) - t0;
+
+        if (gtime==0 || t&lt;gtime)
+          gtime = t;
+      }
+      if (gtime &gt; 800)
+              break;
+      gcount *= 1.1;
+    }
+    printf( "gtime=%Ld gcount=%d MHz=%f\n", gtime, gcount,
+    gcount*32.*3/gtime);
+  }
+  void MessageReceived( BMessage *m) {
+    if (m-&gt;what == 'q')
+      Quit( );
+  }
+};
+
+main( )
+{
+  A       a;
+  return (z);
+}
+</pre><p>
+The search is over when the time quantum exceeds 800µs. Why? Because I
+claim there is a clock interrupt every 1ms, the first regular source of
+overhead that <code>calibrate()</code> will encounter. You can verify my claim by
+nudging the <code>printf()</code> into the <code>while</code> loop, extending the search to 2
+seconds, and plotting the results. Here's what I get:
+</p><pre>
+201 +
+    |
+    |
+200 +  #
+    |      #
+    |    #  #####
+    #     #      #
+199 +##
+    |                #
+    |               #
+198 +             ##   ##
+    |                    # ######
+    |                     #      ### ###
+    |                                   ##########
+197 +                                              ###
+    |
+    |
+196 +
+    |                                                   ##
+    |                                                  #   #
+    |                                                 #   #   #
+195 +-------------+------------+-------------+------------+-#---
+   100          1000         10000        100000        1e+06
+</pre><p>
+This is a plot of time-slice (in microseconds) against effective CPU
+clock frequency (in MHz). Measurements are noisy until a few hundred
+microseconds, after which the CPU is reliably measured at 199.5MHz, close
+to the manufacturer rating. At 1000µs, it drops suddenly to 198MHz: this
+is evidence of the 1000Hz clock interrupt, when BeOS must perform
+housekeeping. The graph shows steadily increasing load between 1ms and
+1s. This load includes Pulse events, and other periodic work in the
+servers. Work of periodicity 1s is popular since another decline is
+clearly visible.
+</p><p>
+By writing <code>grind()</code> in a certain way, and tossing in knowledge about the
+P6 architecture, we can denominate CPU performance in MHz. This is not a
+necessity, but does confirm we're on the right track. It also shows how
+code written to calibrate <code>grind()</code> can be turned into a benchmark of its
+own.
+</p><h3 id="id746662">The CPULOAD Applet</h3><p>
+Here is the remaining code for "cpuload". If you insert it before <code>struct
+A</code>, the applet is ready for compilation.
+</p><pre class="cpp">
+struct L: BLooper {
+  L( ) {
+    n = 0;
+    Run( );
+    PostMessage( 'g');
+  }
+
+  void MessageReceived( BMessage *m) {
+    set_thread_priority( find_thread( 0), B_LOW_PRIORITY/5);
+    while (TRUE) {
+      grind( gcount);
+      ++n;
+    }
+  };
+  uint    n;
+};
+
+struct C: BView {
+  C( BRect r): BView( r, 0, B_FOLLOW_ALL, B_WILL_DRAW|B_PULSE_NEEDED)
+  {
+    lastt = system_time( );
+    memset( lastn, 0, sizeof lastn);
+    system_info si;
+    get_system_info( &amp;si);
+    for (lcount=0; lcount&lt;si.cpu_count; ++lcount)
+      ltab[lcount] = new L( );
+  }
+
+  void Pulse( ) {
+    bigtime_t t = system_time( );
+    float f = 0;
+
+    for (uint i=0; i&lt;lcount; ++i) {
+      f += 100. * (ltab[i]-&gt;n-lastn[i]) / ((float)(t-lastt)/gtime);
+      lastn[i] = ltab[i]-&gt;n;
+    }
+
+    lastt = t;
+    f /= lcount;
+    graph( f);
+  }
+
+  virtual void graph( float) = 0;
+  bigtime_t lastt;
+  uint      lastn[20],
+            lcount;
+  L         *ltab[20];
+};
+
+struct V0: C {
+  V0( BRect r): C( r) { }
+
+  void graph( float f) {
+    printf( "%f\n", f);
+  }
+};
+
+struct W: BWindow {
+  W( BRect r): BWindow( r, "cpuload", B_TITLED_WINDOW, B_NOT_ZOOMABLE)
+  {
+    AddChild( new V0( r));
+    MoveBy( 100, 100);
+    SetPulseRate( 1000000);
+    Show( );
+  }
+
+  bool QuitRequested( ) {
+    be_app-&gt;PostMessage( 'q');
+    return (TRUE);
+  }
+};
+</pre><p>
+<code>L</code> does the grunt work of calling <code>grind()</code>, at low scheduling priority: any
+unused CPU cycles are soaked up and the exact number recorded. One <code>L</code> is
+created for each CPU on your machine.
+</p><p>
+<code>C</code> starts <code>L</code> and calculates
+the load on a per second basis. It grabs
+results directly from <code>L</code>, a different thread, which works because the
+datum is a single machine word. This eliminates communication overhead,
+which would otherwise have to be analyzed.
+</p><p>
+<code>V0</code> prints the results textually. <code>W</code> requests Pulse events for reporting
+purposes, 1 per second.
+</p><h3 id="id747165">Observations</h3><p>
+A simple way to swamp the CPU for a few seconds is the following shell
+command:
+</p><pre>
+echo '2^99999' | bc
+</pre><p>
+With "
+cpuload
+" running, CPU availability drops from 97% to 4%. Why not 100% and 0%?
+97% reflects actual BeOS time-sharing overhead, while 4% shows the impact
+of "cpuload" itself. While its scheduling priority of 1 is as low as
+possible, BeOS will nonetheless allocate "cpuload" a few time-slices per
+second. This anomaly still allows accurate measurements in the remaining
+range. A scheduling priority of 0 would cause scheduling conflicts with
+the idle thread, yielding peculiar results.
+</p><h3 id="id747194">CPULOAD Variations</h3><p>
+Text output has some advantages:the applet introduces less overhead, and
+results can be logged for later analysis. With averaging over a minute,
+precision of 4 digits can be expected. However, graphical output is
+compelling, so I provide two possible replacements for <code>V0</code>:
+</p><pre class="cpp">
+struct V1: C {
+  V1( BRect r): C( r) {
+    x = r.right;
+  }
+  void graph( float f) {
+    ScrollBy( 1, 0);
+    StrokeLine( BPoint( x, 100), BPoint( x, 100-(f+.5)));
+    ++x;
+  }
+  uint x;
+};
+
+struct V2: C {
+  V2( BRect r): C( r) {
+    memset( rec, 0, sizeof rec);
+    nrec = 0;
+  }
+
+  void graph( float f) {
+    if (nrec == 0)
+      rec[nrec] = f;
+    else
+      rec[nrec] = f + rec[nrec-1];
+
+    ++nrec;
+
+    for (uint i=0; ; ++i) {
+      uint j = 1 &lt;&lt; i;
+      if (j &gt;= nrec)
+              break;
+
+      float y = (rec[nrec-1]-rec[nrec-1-j]) / j;
+
+      FillRect( BRect( i*8, 100-y, i*8+6, 100));
+      SetHighColor( 255, 255, 255);
+      FillRect( BRect( i*8, 0, i*8+6, 100-1-y));
+      SetHighColor( 0, 0, 0);
+    }
+  }
+
+  void Draw( BRect) {
+    SetHighColor( 255, 0, 0);
+    for (uint x=0; x&lt;100; x+=20)
+      FillRect( BRect( 0, x, 100, x+10-1));
+  }
+
+  float   rec[33000];
+  uint    nrec;
+};
+</pre><p>
+<code>V1</code> implements a simple horizontal scrolling plot.
+<code>V2</code> shows the load for
+the last 2^n seconds, for all integers "n" from 0 to 15: each bar
+averages twice the historical load of the previous bar.
+</p><p>
+Another variation involves running <code>grind()</code> at the priority of your Be
+app. Now "cpuload" is measuring the amount of CPU time your app would get
+under current conditions, rather than measuring idle CPU cycles.
+</p><p>
+Finally, you can start multiple grinders on one CPU, and measure BeOS
+time-sharing efficiency. With two grinders per CPU, instead of one, I
+measure CPU efficiency at 99.92%. Are we having fun yet?
+</p><h3 id="id747596">Conclusion</h3><p>
+"cpuload" measures CPU usage in its own way, not necessarily a way
+suitable for your app. As an example, if your app needed the entire L2
+cache (imagine "futile" being 60K elements), and another L2 hog was
+running on the system, the interaction could cause a disastrous
+performance degradation:I can construct cases where the slowdown is a
+factor of 10. Yet "cpuload" (or a logic analyzer) would show an equitable
+sharing of CPU time.
+</p><p>
+Understanding these interactions is the crux of benchmarking in the
+modern environment of complex OS and hardware. The answer is attacking
+the benchmarking challenge with the same custom concentration that you
+use to write the program. And take industry benchmark figures with more
+than a grain of salt.
+</p><hr><h2 id="DevWorkshop3-41">Developers Workshop: But You Can't Make Her Think</h2><p class="by">By Doug Fulton</p><p>
+In the 1920's, a ranger at Yellowstone National Park found himself in a
+psychological battle with two of the college students the Park hired for
+summer work. Less than a battle, actually, it was more a series of artful
+annoyances played on the ranger by the students. They were careful about
+covering their tracks, so the ranger couldn't retaliate or even reprimand
+them—although avoiding punishment wasn't their main concern. They were
+more interested in increasing the ranger's frustration by their
+anonymity. Finally, however, the two blew their cover in the interest of
+art.
+</p><p>
+Of the hundreds of geysers in Yellowstone, a few erupt with a dependable
+regularity. Bleachers are set up around these geysers, where the park
+rangers lecture the tourists for a few minutes before the eruption. Just
+to the side of a tool shed near their nemesis's geyser, the two students
+planted a steering column, with the wheel still attached, that they had
+lifted from an abandoned car, jabbing it column end down into the ground.
+</p><p>
+They hid behind the shed waiting for the crowd to assemble. Seconds
+before the geyser erupted—just as the ranger was finishing his speech
+-- one of the students yelled to the other something along the lines of
+"Okay, let her go!", and the other fellow jumped out from behind the shed
+and, feigning great effort, began to spin the wheel, apparently letting
+loose the jet of steam and hot water.
+</p><p>
+This is an amusing, but misleading, UI.
+</p><p>
+It was leaked in these pages a few weeks ago that the UI Guidelines, our
+Balm of Gilead for the Control what Ails You, was back from the ghost
+writers and THIS CLOSE to being finished. True-ish, but, unfortunately,
+this propinquity is affected by daylight: All the words are there (and
+then some), but we're a bit thin on hours in the day that can be devoted
+to pushing those words into the correct order and trimming the ones that
+don't do much more than sit on the page and smile at you as if you
+yourself were a drooling idiot in need of constant reminding that the
+user will be less confused if you design your UI such that it is...less
+confusing.
+</p><p>
+Out on the documentation plantation (where we grow our own adverbs, and
+at night you can hear the boasts of the rodomonts as they stuff syllables
+back into their syncopes), we're also raising tech doc, user doc,
+asparagus, release notes, and miscellaneous editorialisms and articles.
+And of all these, the UI Guidelines, whose topic is a religious issue,
+needs the most scrupulous attention (of a certain type): We don't want to
+publish an errata sheet for the bible.
+</p><p>
+So let's resynchronize our watches: We're going to try to get the UI
+Guidelines—at least the parts with the sex scenes—on the R4 CD. But
+if they don't quite make it, they'll be posted to the web site soon
+thereafter. You can lead a horse to water, but don't hold your breath.
+</p><hr><h2 id="Gassee3-41">A Red Herring</h2><p class="by">By Jean-Louis Gassée</p><p>
+The "Red Herring" makes interesting reading—an insider view of Silicon
+Valley wheelers and dealers. It's well-written and opinionated, above
+cutting-and-pasting quotes from the usual suspects and recycling of press
+releases, which makes some other business magazines so bland. One doesn't
+have to agree with every opinion this estimable magazine offers, however.
+Opinions are made to be disagreed with, and I'd like to oblige.
+</p><p>
+In the "Red Herring" for November 98, in an article titled
+<a href="http://www.redherring.com/mag/issue60/editor.html">DRINKING THE KOOL-AID™</a>, Jason
+Pontin opines, "Steve Jobs rescued Apple—but the point is moot." He
+concedes that Apple has a simpler, more successful product line, smaller
+inventories, and now, for the first time since 1995, a healthy bottom
+line. But, he contends, it doesn't matter anymore.
+</p><p>
+"The whole point of the Mac was to be a better alternative to Microsoft
+operating systems on Intel chips. Yet no one wants such an alternative
+anymore, except graphic designers who are used to it," he says. Pontin
+argues that iMac buyers aren't thinking "different," they're just buying
+a fast Internet terminal that also runs Office, probably implying a PC
+would do more for less. In his mind, people who rave about Apple's
+spectacular turnaround have drunk the famous Kool-Aid the founder was
+accused of serving his followers in the old days. And he concludes:
+"Steve Jobs has saved Apple. Good for him. It doesn't matter."
+</p><p>
+As indicated earlier, I beg to differ.
+</p><p>
+The article notes, but fails to attach much significance to, the fact
+that almost 10 percent of iMac buyers were PC users. Keeping in mind the
+iMac quirks and price, the iMac success with PC owners cannot be
+dismissed. Just as Apple fans were wrong to keep on dissing the growing
+number of PC buyers for not seeing that the Mac was so much better, PC
+aficionados would err if they thought the many people who buy iMacs were
+just drinking the Apple Kool-Aid.
+</p><p>
+Simplicity and style, exactly what Apple promoted, do matter. And, unlike
+the "Red Herring," the PC industry agrees and has reacted in its usual
+pragmatic way. Andy Grove was quoted in Time magazine on the positive
+effect of the iMac on the thinking of his customers, PC makers. The risk
+for Apple is to see the PC industry once again adopt and improve upon its
+ideas. On the bright side, Apple is in a leadership position again, not
+teetering on the edge of the grave.
+</p><p>
+I don't believe any company should survive merely because it provides
+"diversity" to the ecosystem, but when customers vote with their wallets
+for a variety of solutions, this is good news. Who would have predicted a
+year ago Linux and the iMac would appear as legitimate choices for
+enterprises and consumers?
+</p><p>
+This is ironic at the very time when the trial for the
+DOJ suit against
+Microsoft is about to start, especially when one considers the role
+Microsoft played in supporting Apple's turnaround. In any event, for us,
+this is a much better world than one where "other" platforms are
+unthinkable. It's much easier for us to be a specialized platform in an
+ecumenical world than off-color in a monochromatic one. Imagine what the
+"Red Herring" would think of a market where customers thought there was
+no need for more than one business magazine.
+</p>

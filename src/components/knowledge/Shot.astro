@@ -1,0 +1,23 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { sizes } from "@lib/assets";
+import Window from "@components/Window.astro";
+
+interface Props {
+  /** The picture is <of>.png: what is inside the window. */
+  of: string;
+  /** The window's title. */
+  title: string;
+  /** What the picture shows. */
+  alt: string;
+}
+
+const { of, title, alt } = Astro.props;
+const pictures = import.meta.glob<ImageMetadata>("/src/assets/knowledge/hig/*.png", { eager: true, import: "default" });
+const src = pictures[`/src/assets/knowledge/hig/${of}.png`];
+---
+
+<Window class="mt-2" title={title} pixels={src.width} active fixed style={`max-width: ${Math.round(src.width / 1.3)}px`}>
+  <Image src={src} alt={alt} sizes={sizes.four} widths={[480, src.width]} />
+</Window>

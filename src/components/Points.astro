@@ -1,6 +1,7 @@
 ---
 interface Props {
-  list: { name: string; says: string }[];
+  /** One with an `href` leads there; one that is `coming` is not there to read yet. */
+  list: { name: string; says: string; href?: string; coming?: boolean }[];
   class?: string;
 }
 
@@ -9,9 +10,9 @@ const { list, class: className } = Astro.props;
 
 <ul class:list={["grid gap-x-(--gutter) gap-y-6 sm:grid-cols-2", className]}>
   {
-    list.map(({ name, says }) => (
+    list.map(({ name, says, href, coming }) => (
       <li class="border-t-2 border-gold pt-4">
-        <h3 class="t-heading">{name}</h3>
+        <h3 class:list={["t-heading", { "text-mute": coming }]}>{href ? <a class="link-quiet" href={href}>{name}</a> : name}</h3>
         <p class="mt-2 text-body">{says}</p>
       </li>
     ))

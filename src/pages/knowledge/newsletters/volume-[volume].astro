@@ -1,0 +1,28 @@
+---
+import { newsletters, volumes } from "@content/newsletters";
+import Hero from "@components/Hero.astro";
+import Issues from "@components/knowledge/Issues.astro";
+import Source from "@components/knowledge/Source.astro";
+import Base from "@layouts/Base.astro";
+
+export const getStaticPaths = () => volumes.map((volume) => ({ params: { volume: volume.id }, props: { volume } }));
+
+interface Props {
+  volume: (typeof volumes)[number];
+}
+
+const { volume } = Astro.props;
+const title = `${newsletters.title}, ${volume.years}`;
+const says = `Volume ${volume.id}: ${volume.issues.length} issues and what is in each.`;
+---
+
+<Base title={`${title} · Sente`} description={says}>
+  <Hero id="volume" title={title} says={says}>
+    <a class="link reach text-sm" href="/knowledge/newsletters/">{newsletters.title}</a>
+  </Hero>
+
+  <div class="px-(--edge) py-(--part)">
+    <Issues list={volume.issues} at="/knowledge/newsletters/" />
+    <div class="mx-auto mt-(--part) max-w-page"><Source /></div>
+  </div>
+</Base>

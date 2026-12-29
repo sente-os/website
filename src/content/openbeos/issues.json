@@ -1,0 +1,1140 @@
+[
+ {
+  "id": "1",
+  "date": "2001-09-22",
+  "articles": [
+   {
+    "id": "openbeos-in-the-news",
+    "title": "OpenBeOS in the news",
+    "by": "OpenBeOS"
+   },
+   {
+    "id": "perspectives",
+    "title": "Perspectives",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "threads-the-kernel-and-death-stacks",
+    "title": "Threads, the Kernel and Death Stacks",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "2",
+  "date": "2001-10-07",
+  "articles": [
+   {
+    "id": "dumping-variables-part-1-basics-byte-order-and-structure-padding",
+    "title": "Dumping variables Part 1: basics, byte order, and structure padding",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "so-you-want-to-build-a-kit",
+    "title": "So, you want to build a kit?",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "why-all-languages-suck",
+    "title": "Why all languages suck",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "3",
+  "date": "2001-10-20",
+  "articles": [
+   {
+    "id": "design-goals-for-the-game-kit",
+    "title": "Design goals for the Game Kit",
+    "by": "Robert Medeiros"
+   },
+   {
+    "id": "foundation-not-legacy",
+    "title": "Foundation, not Legacy",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "resources-what-resources",
+    "title": "Resources? What Resources?",
+    "by": "DarkWyrm"
+   }
+  ]
+ },
+ {
+  "id": "4",
+  "date": "2001-11-03",
+  "articles": [
+   {
+    "id": "not",
+    "title": ".Not",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "tapping-into-the-beos-api-with-c-programs",
+    "title": "Tapping into the BeOS API with C programs",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "using-scripting-in-openbeos",
+    "title": "Using Scripting in OpenBeOS",
+    "by": "Ithamar Adema"
+   }
+  ]
+ },
+ {
+  "id": "5",
+  "date": "2001-11-18",
+  "articles": [
+   {
+    "id": "dictionaries-the-obos-way",
+    "title": "Dictionaries, the OBOS way",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "hash-tables",
+    "title": "Hash tables",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "what-is-an-operating-system",
+    "title": "What is an operating system?",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "6",
+  "date": "2001-12-01",
+  "articles": [
+   {
+    "id": "cash-color-coding-source-files",
+    "title": "Cash: color coding source files",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "high-speed-bmessages-via-s-cow",
+    "title": "High speed BMessages via S-COW",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "putting-stuff-on-screen-dreams-of-the-perfect-ui-platform",
+    "title": "Putting stuff on screen: dreams of the perfect UI platform",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "7",
+  "date": "2001-12-15",
+  "articles": [
+   {
+    "id": "exploring-the-infinite-domain-of-the-ignosecond",
+    "title": "Exploring the infinite domain of the ignosecond",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "is-there-any-hope-for-clippy",
+    "title": "Is there any hope for Clippy?",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "ufetch-a-basic-web-client",
+    "title": "Ufetch: a basic web client",
+    "by": "Daniel Reinhold"
+   }
+  ]
+ },
+ {
+  "id": "8",
+  "date": "2001-12-30",
+  "articles": [
+   {
+    "id": "division-of-labor-kits-libraries-servers-and-teams",
+    "title": "Division of Labor: Kits, Libraries, Servers, and Teams",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "policy-based-class-design",
+    "title": "Policy-Based Class Design",
+    "by": "Robert Medeiros"
+   },
+   {
+    "id": "requiem-for-be",
+    "title": "Requiem for Be",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "9",
+  "date": "2002-01-12",
+  "articles": [
+   {
+    "id": "and-from-order-chaos",
+    "title": "And from order, chaos...",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "cd-roms-unit-testing-and-you",
+    "title": "CD-ROMs, Unit Testing, and You",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "hello-old-friends-welcome-new",
+    "title": "Hello, Old Friends - Welcome New",
+    "by": "Deej"
+   }
+  ]
+ },
+ {
+  "id": "10",
+  "date": "2002-01-27",
+  "articles": [
+   {
+    "id": "getting-to-know-cvs",
+    "title": "Getting to know CVS",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "gui-building-by-remote-control",
+    "title": "GUI Building by remote control",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "on-the-need-for-apps",
+    "title": "On the need for apps",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "11",
+  "date": "2002-02-09",
+  "articles": [
+   {
+    "id": "binary-compatibility-in-3-easy-steps",
+    "title": "Binary Compatibility in 3 Easy Steps!",
+    "by": "Erik Jakowatz"
+   },
+   {
+    "id": "generic-programming-encouraging-code-re-use",
+    "title": "Generic Programming: Encouraging Code Re-Use",
+    "by": "Matthew Hounsel"
+   },
+   {
+    "id": "state-of-the-union",
+    "title": "State of the Union",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "12",
+  "date": "2002-02-23",
+  "articles": [
+   {
+    "id": "another-valentines-day-massacre",
+    "title": "Another Valentine's Day Massacre?",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "comment-about-comments",
+    "title": "Comment about comments",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "when-to-use-the-client-server-model",
+    "title": "When to use the Client/Server model",
+    "by": "Nathan Whitehorn"
+   }
+  ]
+ },
+ {
+  "id": "13",
+  "date": "2002-03-10",
+  "articles": [
+   {
+    "id": "13",
+    "title": "13",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "implementing-a-general-ini-class",
+    "title": "Implementing a general INI class",
+    "by": "Tyler Dauwalder"
+   },
+   {
+    "id": "time-for-a-ceo-reality-check",
+    "title": "Time for a CEO reality check",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "14",
+  "date": "2002-03-24",
+  "articles": [
+   {
+    "id": "openbeos-event-begeistert-008",
+    "title": "OpenBeOS Event: BeGeistert 008",
+    "by": ""
+   },
+   {
+    "id": "why-openbeos",
+    "title": "Why OpenBeOS?",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "zelda-and-the-various-flavors-of-ipc",
+    "title": "Zelda and the various flavors of IPC",
+    "by": "Daniel Reinhold"
+   }
+  ]
+ },
+ {
+  "id": "15",
+  "date": "2002-04-06",
+  "articles": [
+   {
+    "id": "a-tale-of-two-net-stacks",
+    "title": "A Tale of Two Net Stacks",
+    "by": "David Reid"
+   },
+   {
+    "id": "hardware-opengl-and-where-it-should-take-us",
+    "title": "Hardware OpenGL and where it should take us",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "unit-testing",
+    "title": "Unit Testing",
+    "by": "Jeremy Rand"
+   }
+  ]
+ },
+ {
+  "id": "16",
+  "date": "2002-04-20",
+  "articles": [
+   {
+    "id": "ffmpeg-and-beos",
+    "title": "Ffmpeg and BeOS",
+    "by": "François Revol"
+   },
+   {
+    "id": "gui-builder-part-ii-going-a-little-deeper",
+    "title": "GUI Builder Part II: Going a little deeper",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "pulling-together-before-we-all-pull-apart",
+    "title": "Pulling Together Before We All Pull Apart",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "17",
+  "date": "2002-05-04",
+  "articles": [
+   {
+    "id": "everything-you-didnt-want-to-know-about-the-app-server",
+    "title": "Everything You Didn't Want to Know About the App Server",
+    "by": "DarkWyrm"
+   },
+   {
+    "id": "lets-make-use-of-thread-local-storage",
+    "title": "Let's make use of Thread Local Storage!",
+    "by": "François Revol"
+   },
+   {
+    "id": "toolmakers",
+    "title": "Toolmakers",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "18",
+  "date": "2002-05-18",
+  "articles": [
+   {
+    "id": "building-single-threaded-applications",
+    "title": "Building single threaded applications",
+    "by": "Nicklas Larsson"
+   },
+   {
+    "id": "device-driver-basics",
+    "title": "Device driver basics",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "media-marketing-and-geeks",
+    "title": "Media, marketing, and geeks",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "19",
+  "date": "2002-06-02",
+  "articles": [
+   {
+    "id": "a-quick-guided-tour-of-the-kernel",
+    "title": "A quick, guided tour of the kernel",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "it-should-just-work",
+    "title": "It should just work",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "so-you-want-to-be-a-beos-programmer",
+    "title": "So you want to be a BeOS programmer...",
+    "by": "Ryan Leavengood"
+   }
+  ]
+ },
+ {
+  "id": "20",
+  "date": "2002-06-17",
+  "articles": [
+   {
+    "id": "engineers-artists-and-coding-style",
+    "title": "Engineers, artists, and coding style",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "ezprof-a-home-brewed-profiler-courtesty-of-gcc-options-and-attributes",
+    "title": "Ezprof: A home brewed profiler courtesty of gcc options and attributes",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "thinking-about-distributions",
+    "title": "Thinking about distributions",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "21",
+  "date": "2002-06-30",
+  "articles": [
+   {
+    "id": "automating-tasks-with-xicon-and-termshell",
+    "title": "Automating tasks with xicon and TermShell",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "project-changes-on-the-way",
+    "title": "Project changes on the way",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "virtual-memory-in-the-openbeos-kernel",
+    "title": "Virtual Memory in the OpenBeOS kernel",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "22",
+  "date": "2002-07-14",
+  "articles": [
+   {
+    "id": "hello-kernel-you-have-a-syscall-from-userland",
+    "title": "Hello kernel? You have a syscall from userland!",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "optimization-can-be-your-friend",
+    "title": "Optimization can be your friend",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "rethinking-marketing",
+    "title": "Rethinking marketing",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "23",
+  "date": "2002-07-31",
+  "articles": [
+   {
+    "id": "unit-testing-part-deux",
+    "title": "Unit Testing, Part Deux",
+    "by": "Tyler Dauwalder"
+   },
+   {
+    "id": "openbeos-and-the-big-bright-future",
+    "title": "OpenBeOS and the Big Bright Future",
+    "by": "Simon Gauvin"
+   },
+   {
+    "id": "divisions-of-pain",
+    "title": "Divisions of Pain",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "24",
+  "date": "2002-08-18",
+  "articles": [
+   {
+    "id": "a-grateful-first-anniversary-salute",
+    "title": "A grateful first anniversary salute",
+    "by": "Deej"
+   },
+   {
+    "id": "the-developers-speak",
+    "title": "The Developers Speak",
+    "by": "The OpenBeOS Community"
+   },
+   {
+    "id": "timeline-the-first-twelve-months",
+    "title": "Timeline: the first twelve months",
+    "by": "The OpenBeOS Community"
+   },
+   {
+    "id": "what-a-long-strange-trip-it-has-been",
+    "title": "What a long, strange trip it has been...",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "25",
+  "date": "2002-09-03",
+  "articles": [
+   {
+    "id": "cool-isnt-always-usable",
+    "title": "Cool Isn't Always Usable",
+    "by": "DarkWyrm"
+   },
+   {
+    "id": "interfacing-userland-with-the-kernel",
+    "title": "Interfacing Userland with the Kernel",
+    "by": "Bruno van Dooren"
+   },
+   {
+    "id": "on-track-toward-a-goal",
+    "title": "On Track Toward a Goal",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "26",
+  "date": "2002-09-21",
+  "articles": [
+   {
+    "id": "beunited-org-on-being-united",
+    "title": "beunited.org on being united",
+    "by": "Donovan Schulteis"
+   },
+   {
+    "id": "gui-the-little-gui-builder-that-will-someday",
+    "title": "GUI, the little GUI builder that will, someday",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "project-update",
+    "title": "Project Update",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "27",
+  "date": "2002-10-02",
+  "articles": [
+   {
+    "id": "begeistert",
+    "title": "BeGeistert",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "glass-elevator-beunited-obos-and-others",
+    "title": "Glass Elevator, BeUnited, OBOS, and others",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "sorting-things-out-sort-of",
+    "title": "Sorting things out (sort of)",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "becoming-an-organization",
+    "title": "Becoming an organization",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "28",
+  "date": "2002-10-16",
+  "articles": [
+   {
+    "id": "this-newsletter-and-some-administrivia",
+    "title": "This newsletter and some administrivia",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "some-vague-ideas",
+    "title": "Some vague ideas...",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "is-it-time-for-another-bebox",
+    "title": "Is it time for another BeBox?",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "29",
+  "date": "2002-10-30",
+  "articles": [
+   {
+    "id": "an-introduction-to-inline-source-code-documentation-with-doxygen",
+    "title": "An Introduction to Inline Source Code Documentation with Doxygen",
+    "by": "Tyler Dauwalder"
+   },
+   {
+    "id": "i-will-survive",
+    "title": "I Will Survive",
+    "by": "Stephan Aßmus"
+   },
+   {
+    "id": "get-involved",
+    "title": "Get Involved",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "30",
+  "date": "2002-11-14",
+  "articles": [
+   {
+    "id": "mining-for-gold",
+    "title": "Mining For Gold",
+    "by": "Mike Wilber"
+   },
+   {
+    "id": "why-bfs-needs-chkbfs",
+    "title": "Why BFS Needs chkbfs",
+    "by": "Axel Dörfler"
+   },
+   {
+    "id": "hydrogen-its-a-gas-gas-gas",
+    "title": "Hydrogen, it's a gas gas gas",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "31",
+  "date": "2002-11-27",
+  "articles": [
+   {
+    "id": "a-crash-course-in-inline-source-code-documentation-with-doxygen",
+    "title": "A crash course in inline source code documentation with Doxygen",
+    "by": "Tyler Dauwalder"
+   },
+   {
+    "id": "team-updates",
+    "title": "Team Updates",
+    "by": "Luke Fowler"
+   },
+   {
+    "id": "pruning-the-tree",
+    "title": "Pruning the / tree",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "32",
+  "date": "2002-12-12",
+  "articles": [
+   {
+    "id": "beatrice-the-installer",
+    "title": "Beatrice: The Installer",
+    "by": "Niels S. Reedijk"
+   },
+   {
+    "id": "pix-your-friend-and-mine",
+    "title": "Pix, your friend and mine",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "experiments-in-scheduling",
+    "title": "Experiments in scheduling",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "moores-law-fears-not-the-reaper",
+    "title": "Moore's Law fears not the Reaper",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "33",
+  "date": "2003-01-08",
+  "articles": [
+   {
+    "id": "introduction-to-midi-part-1",
+    "title": "Introduction to MIDI, Part 1",
+    "by": "Matthijs Hollemans"
+   },
+   {
+    "id": "openbeos-x86-boot-process-specification",
+    "title": "OpenBeOS x86 boot process specification",
+    "by": "Axel Dörfler"
+   },
+   {
+    "id": "how-i-spent-my-christmas-vacation-and-other-tales-of-windows-woes",
+    "title": "How I spent my Christmas Vacation (and other tales of Windows woes)",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "34",
+  "date": "2003-01-22",
+  "articles": [
+   {
+    "id": "vm2-design",
+    "title": "VM2 Design",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "beatrice-coordinates-views-and-messages",
+    "title": "Beatrice: Coordinates, Views and Messages",
+    "by": "Niels S. Reedijk"
+   },
+   {
+    "id": "the-fate-of-microsoft",
+    "title": "The Fate of Microsoft",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "35",
+  "date": "2003-02-05",
+  "articles": [
+   {
+    "id": "forward",
+    "title": "Forward",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "what-about-the-openbeos-community",
+    "title": "What about the OpenBeOS community?",
+    "by": "Jacques Lema"
+   },
+   {
+    "id": "yet-another-rallying-cry-maybe",
+    "title": "Yet Another Rallying Cry (maybe?)",
+    "by": "Kevin Field"
+   },
+   {
+    "id": "press-pr-progress-and-purse",
+    "title": "Press, PR, Progress and Purse",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "36",
+  "date": "2003-02-21",
+  "articles": [
+   {
+    "id": "beatrice-messages-and-the-storage-kit",
+    "title": "Beatrice: Messages and the Storage Kit",
+    "by": "Niels Reedijk"
+   },
+   {
+    "id": "introduction-to-midi-part-2",
+    "title": "Introduction to MIDI, Part 2",
+    "by": "Matthijs Hollemans"
+   },
+   {
+    "id": "focus",
+    "title": "Focus",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "37",
+  "date": "2003-03-08",
+  "articles": [
+   {
+    "id": "compile-them-resources",
+    "title": "Compile them resources",
+    "by": "Matthijs Hollemans"
+   },
+   {
+    "id": "the-art-of-jamming-part-1",
+    "title": "The Art of Jamming, Part 1",
+    "by": "Ryan Leavengood"
+   },
+   {
+    "id": "abstractions",
+    "title": "Abstractions",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "38",
+  "date": "2003-03-19",
+  "articles": [
+   {
+    "id": "template-madness-unit-test-policy",
+    "title": "template < madness > : Unit Test Policy",
+    "by": "Erik Jaesler"
+   },
+   {
+    "id": "can-i-take-a-message",
+    "title": "Can I Take a Message?",
+    "by": "DarkWyrm"
+   },
+   {
+    "id": "the-palm-paradigm",
+    "title": "The Palm Paradigm",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "39",
+  "date": "2003-04-03",
+  "articles": [
+   {
+    "id": "on-languages",
+    "title": "On Languages",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "how-do-you-do-it",
+    "title": "How Do You Do It?",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "common-sense",
+    "title": "Common Sense",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "40",
+  "date": "2003-04-17",
+  "articles": [
+   {
+    "id": "re-on-languages",
+    "title": "Re: On Languages",
+    "by": "Matthijs Hollemans"
+   },
+   {
+    "id": "the-art-of-locking",
+    "title": "The Art of Locking",
+    "by": "Ingo Weinhold"
+   },
+   {
+    "id": "document-management-as-the-killer-app",
+    "title": "Document Management as the Killer App",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "41",
+  "date": "2003-04-30",
+  "articles": [
+   {
+    "id": "the-art-of-jamming-part-2",
+    "title": "The Art of Jamming, Part 2",
+    "by": "Ryan Leavengood"
+   },
+   {
+    "id": "family-fun",
+    "title": "Family Fun",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "42",
+  "date": "2003-05-15",
+  "articles": [
+   {
+    "id": "the-seven-stages",
+    "title": "The Seven Stages",
+    "by": "Daniel Reinhold"
+   },
+   {
+    "id": "node-monitoring",
+    "title": "Node Monitoring",
+    "by": "Axel Dörfler"
+   },
+   {
+    "id": "leadership",
+    "title": "Leadership",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "43",
+  "date": "2003-06-02",
+  "articles": [
+   {
+    "id": "the-scientific-method",
+    "title": "The Scientific Method",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "the-content-co-op",
+    "title": "The Content Co-Op",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "44",
+  "date": "2003-06-18",
+  "articles": [
+   {
+    "id": "cvs-digest-for-15th-of-june-2003",
+    "title": "CVS digest for 15th of June 2003",
+    "by": "Niels Sascha Reedijk"
+   },
+   {
+    "id": "vm-file-caching-and-you",
+    "title": "VM, File Caching and You",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "open-standards-beos-and-you",
+    "title": "Open Standards, BeOS and You",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "45",
+  "date": "2003-07-02",
+  "articles": [
+   {
+    "id": "cvs-digest-for-29th-of-june-2003",
+    "title": "CVS digest for 29th of June, 2003",
+    "by": "Niels Sascha Reedijk"
+   },
+   {
+    "id": "designer-power-tools",
+    "title": "Designer Power Tools",
+    "by": "Dark Wyrm"
+   },
+   {
+    "id": "teleportation-panacea-or-overrated",
+    "title": "Teleportation - panacea or overrated?",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "46",
+  "date": "2003-07-17",
+  "articles": [
+   {
+    "id": "why-tablet-pcs-are-a-good-idea-after-all-why-no-one-notices-and-what-openbeos-has-got-to-do-with-that",
+    "title": "Why Tablet PCs are a good idea after all, why no one notices, and what OpenBeOS has got to do with that",
+    "by": "Jürgen Starek"
+   },
+   {
+    "id": "cvs-digest-of-the-13th-of-july",
+    "title": "CVS Digest of the 13th of July",
+    "by": "Niels Sascha Reedijk"
+   },
+   {
+    "id": "what-do-you-want-to-do-with-your-life",
+    "title": "What do you want to do with your life?",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "47",
+  "date": "2003-08-17",
+  "articles": [
+   {
+    "id": "an-editors-note-or-two",
+    "title": "An Editor's Note or Two",
+    "by": "Kevin Field"
+   },
+   {
+    "id": "a-deskbar-replicant",
+    "title": "A Deskbar Replicant",
+    "by": "Olivier Milla"
+   },
+   {
+    "id": "openbeos-cvs-digest-for-the-10th-of-august-2003",
+    "title": "OpenBeOS CVS digest for the 10th of August 2003",
+    "by": "Niels Sascha Reedijk"
+   },
+   {
+    "id": "money-free-stuff-and-fun-in-the-sun",
+    "title": "Money, Free Stuff and Fun in the Sun",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "48",
+  "date": "2003-09-10",
+  "articles": [
+   {
+    "id": "openbeos-cvs-digest-for-the-24th-of-august-2003",
+    "title": "OpenBeOS CVS digest for the 24th of August 2003",
+    "by": "Niels Sascha Reedijk"
+   },
+   {
+    "id": "openbeos-cvs-digest-for-7th-of-september",
+    "title": "OpenBeOS CVS digest for 7th of September",
+    "by": "Niels Sascha Reedijk"
+   },
+   {
+    "id": "what-are-you-looking-at",
+    "title": "What are You Looking At?",
+    "by": "DarkWyrm"
+   },
+   {
+    "id": "apps-o-lutely",
+    "title": "Apps-o-lutely",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "49",
+  "date": "2003-10-18",
+  "articles": [
+   {
+    "id": "status-report",
+    "title": "Status Report",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "its-all-about-people",
+    "title": "It's All About People",
+    "by": "DarkWyrm"
+   },
+   {
+    "id": "tractors-applications-and-ports",
+    "title": "Tractors, Applications and Ports",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "50",
+  "date": "2003-12-14",
+  "articles": [
+   {
+    "id": "editors-note",
+    "title": "Editor's Note",
+    "by": "Kevin Field"
+   },
+   {
+    "id": "system-logging",
+    "title": "System Logging",
+    "by": "Axel Dörfler"
+   },
+   {
+    "id": "the-virtualdrive-driver",
+    "title": "The \"virtualdrive\" driver",
+    "by": "Axel Dörfler"
+   },
+   {
+    "id": "total-user-experience",
+    "title": "Total User Experience",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "51",
+  "date": "2004-02-15",
+  "articles": [
+   {
+    "id": "obos-app-server-overview",
+    "title": "OBOS App_Server Overview",
+    "by": "DarkWyrm and Michael Phipps"
+   },
+   {
+    "id": "how-to-write-a-beos-r5-printer-driver",
+    "title": "How to Write a BeOS R5 Printer Driver",
+    "by": "Michael Pfeiffer"
+   },
+   {
+    "id": "against-directories",
+    "title": "Against Directories",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "52",
+  "date": "2004-03-25",
+  "articles": [
+   {
+    "id": "how-to-get-obos",
+    "title": "How to \"Get OBOS\"",
+    "by": "Sikosis"
+   },
+   {
+    "id": "round-rects-are-here",
+    "title": "Round Rects Are Here",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "the-best-things-in-life-are-free-or-close-to-it",
+    "title": "The Best Things in Life are Free (or close to it)",
+    "by": "Michael Phipps"
+   }
+  ]
+ },
+ {
+  "id": "53",
+  "date": "2004-05-10",
+  "articles": [
+   {
+    "id": "waltercon-is-coming",
+    "title": "WalterCon is coming!",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "replicants-more-application-than-an-application",
+    "title": "Replicants - More application than an application",
+    "by": "Michael Phipps"
+   },
+   {
+    "id": "communication-buildup",
+    "title": "Communication Buildup",
+    "by": "Michael Phipps"
+   }
+  ]
+ }
+]

@@ -1,0 +1,398 @@
+import Example from '@components/knowledge/Example.astro';
+import Note from '@components/knowledge/Note.astro';
+
+BeOS operating systems, while perhaps not as fully-featured as others, possess controls which are the bread and butter of working with GUI programs. Their basic usage is obvious to most, but for the sake of those not sure and for those who want their programs to be the very best, they are covered in detail from the basics to advanced details.
+
+## Buttons
+
+Buttons are all around us in the computer world and in the real one, too. A button is used to invoke a command or, much less often, show a window.
+
+<Example
+  of="buttons"
+  title="Save changes"
+  do={{
+    alt: "A question with three buttons of one size: Discard, Cancel and Save, the default",
+    list: [
+      "Use GetPreferredSize and ResizeToPreferred to reduce your work",
+      "Avoid using one button for opposite functions without appropriate feedback",
+      "Leave sufficient padding around them",
+    ],
+  }}
+  dont={{
+    alt: "The same question with a tiny blank button, one in large slanted letters, and a huge OK",
+    list: [
+      "Make them too small or ridiculously large – like 100 pixels square for the word “OK” when the font size is 10 point",
+      "Leave them blank",
+      "Show a menu with one",
+      "Use them for labels",
+      "Change the label font",
+    ],
+  }}
+/>
+
+<Note>
+
+Since this was written, Haiku’s `BButton` has gained a pop-up behaviour, for a button that does open a menu.
+
+</Note>
+
+## Checkboxes
+
+Checkboxes are like a light switch with a label attached to it. Aside from turning an option on or off, they can also be used for quickly choosing multiple selections in a list of choices.
+
+<Example
+  of="checkboxes"
+  title="Folders"
+  do={{
+    alt: "Three checkboxes, each for a choice of its own, two of them ticked",
+    list: [
+      "Label checkboxes so that the user understands ahead of time what clicking on it will do",
+      "Use care in calculating bounding boxes",
+      "Carefully choose label text",
+    ],
+  }}
+  dont={{
+    title: "Page setup",
+    alt: "Checkboxes for three paper sizes, of which only one can be chosen",
+    list: [
+      "Use them for choosing one item from a list. Use a group of radio buttons instead.",
+      "Use a checkbox in place of a button",
+      "Use a list of checkboxes as a progress indicator",
+    ],
+  }}
+/>
+
+## Radio buttons
+
+Radio buttons are used to choose an exclusive choice from a list of choices. They can also be used to turn an option on or off if you have plenty of space.
+
+<Example
+  of="radio-buttons"
+  title="Page setup"
+  do={{
+    alt: "Three paper sizes as radio buttons, A4 chosen",
+    list: [
+      "Label radio buttons so that the user understands ahead of time what clicking on one will do",
+      "Use care in calculating bounding boxes",
+      "Set a default value",
+      "Carefully choose label text",
+    ],
+  }}
+  dont={{
+    title: "Folders",
+    alt: "A radio button all by itself, for turning an option on",
+    list: [
+      "Use them individually or use them the same way as checkboxes",
+      "Use more than 5 or 6 in a group. Consider a list view instead.",
+    ],
+  }}
+/>
+
+## Control groups
+
+Control groups, namely, the BBox class, are often abused because they are not well-understood. Control groups are for visually associating different controls which work together for a common function. Unfortunately, they are most often used just for fluff.
+
+<Example
+  of="control-groups"
+  title="Time"
+  do={{
+    alt: "Two groups, Date and Clock, each with two choices",
+    list: [
+      "Label control group",
+      "Use control groups when there are lots of controls in window",
+    ],
+  }}
+  dont={{
+    alt: "A single checkbox inside three groups, one in another",
+    list: [
+      "Use a control group to label a single control",
+      "Nest control groups",
+      "Use a control group around all controls in a window",
+      "Mix control group border styles",
+    ],
+  }}
+/>
+
+## Sliders
+
+Sliders are a good way to allow a user to choose a value that must be within a certain range, especially if the effect isn’t exactly concrete or the value has no meaning to the user. Good uses for sliders include setting volume, mouse acceleration, and movie playback position.
+
+<Example
+  of="sliders"
+  title="Mouse"
+  do={{
+    alt: "A slider for the double-click speed, with tick marks, from Slow to Fast",
+    list: [
+      "Label the ends of the slider",
+      "Show tick marks for each value if your slider has distinct increments",
+      "Place the largest value at the right or top",
+      "Use the appropriate orientation",
+      "Label each slider position when the increment size changes, such as logarithmically",
+    ],
+  }}
+  dont={{
+    title: "Copying",
+    alt: "A slider used to show how far a copy has come",
+    list: [
+      "Use a slider for a progress indicator or scrollbar",
+      "Label each slider position for sliders with fixed increment sizes",
+    ],
+  }}
+/>
+
+## Labels
+
+Labels help the user know what a particular control is for. Most of the controls in the BeOS API include and handle their own labels. This section deals with both the labels included with controls and ones created on their own.
+
+<Example
+  of="labels"
+  title="New address"
+  do={{
+    alt: "Three fields, each with its label beside it",
+    list: [
+      "Label controls",
+      "Use a separate label when layout makes it hard to use a control’s built-in label",
+      "Use proximity to associate labels with their controls",
+    ],
+  }}
+  dont={{
+    alt: "Three fields with no labels, under a line that says what to enter",
+    list: [
+      "Use a label for large amounts of static text. Consider a read-only text view.",
+      "Use a separate label object for controls which have label functions built-in",
+    ],
+  }}
+/>
+
+## Text controls
+
+Text controls are one-line editable text boxes. They are useful for entering text into forms.
+
+<Example
+  of="text-controls"
+  title="New person"
+  do={{
+    alt: "A name and an email address, each in a field it fits",
+    list: [
+      "Disable characters you don’t want in the field",
+      "Try hard to validate text entered",
+      "Make them large enough to accommodate the length of common entries",
+      "Allow clipboard operations when possible",
+    ],
+  }}
+  dont={{
+    alt: "An email address cut off by a field too small for it, and a text control used for a notice",
+    list: [
+      "Use a text control for a label",
+      "Make them too small",
+      "Use them for static text",
+      "Arbitrarily limit the number of characters without a very good reason",
+    ],
+  }}
+/>
+
+## Text views
+
+Text views are multiline text controls. They also provide undo, styled text, and a number of other useful text functions.
+
+<Example
+  of="text-views"
+  title="New message"
+  do={{
+    alt: "A letter in a text view, with space round the words",
+    list: [
+      "Disable editing if you use one to display static text",
+      "Allow both undo and selection of text unless there is a good reason not to",
+      "Allow clipboard operations when possible",
+    ],
+  }}
+  dont={{
+    alt: "A subject of one line in a tall text view, its words against the edge",
+    list: [
+      "Use one for single-line input",
+      "Forget to pad the text rectangle inside the text view",
+    ],
+  }}
+/>
+
+## Lists
+
+Lists are used to display lots of individual items, possibly in a hierarchy. They can also allow multiple or single selections.
+
+<Example
+  of="lists"
+  title="Cities"
+  do={{
+    alt: "Cities in alphabetical order, five and a half of them in sight",
+    list: [
+      "Provide a way to select all items in multiple-selection lists",
+      "Sort your list",
+    ],
+  }}
+  dont={{
+    alt: "Cities in no order, in a list too low to show two",
+    list: [
+      "Use just enough space to display just a couple of items",
+      "Try to use it to select from hundreds of items. Use a search instead.",
+      "Use list items to toggle options like a list of checkboxes",
+    ],
+  }}
+/>
+
+## Tabs
+
+Tabs can be quite handy for displaying multiple views in a small space. Unfortunately, they seem to suffer from being too easy to abuse.
+
+<Example
+  of="tabs"
+  title="Mail settings"
+  do={{
+    alt: "Three tabs, with the buttons below them",
+    list: [
+      "Use tabs to manage and organize otherwise complex dialog windows",
+      "Use a list instead of tabs to manage large numbers of views",
+    ],
+  }}
+  dont={{
+    alt: "One tab all by itself, with Cancel and OK inside it",
+    list: [
+      "Use tabs to select a particular mode",
+      "Nest tab views",
+      "Use so many tabs that a scrolling is needed to see them all",
+      "Place confirm / cancel buttons inside tabs",
+      "Overlay toolbars by using tabs",
+      "Use vertical text with vertical tabs",
+      "Use tabs on more than one side at once",
+      "Use one tab all by itself",
+      "Use unlabelled icons for tab titles",
+      "Use a scrollbar to scroll a form inside a tab",
+    ],
+  }}
+/>
+
+## Scrollbars
+
+Scrollbars, unlike tabs, tend to not be abused. Use them to display more items than can fit on the screen, but don’t overuse them.
+
+<Example
+  of="scrollbars"
+  title="Letter"
+  do={{
+    alt: "A letter longer than its window, with a scrollbar",
+    list: [
+      "Adjust range and step size when their target view is resized",
+    ],
+  }}
+  dont={{
+    alt: "A form that has to be scrolled to be filled in",
+    list: [
+      "Scroll forms",
+      "Try to customize their look",
+      "Use them like a slider control",
+      "Nest BScrollViews",
+    ],
+  }}
+/>
+
+## Menu fields
+
+Menu fields are buttons which display a label and pop up a menu when clicked.
+
+<Example
+  of="menu-fields"
+  title="Page setup"
+  do={{
+    alt: "Two menu fields, for the paper size and the orientation",
+    list: [
+      "Use them in place of radio buttons when space is limited",
+      "Remember to follow the menu construction guidelines mentioned in Chapter 9",
+    ],
+  }}
+  dont={{
+    title: "Letter",
+    alt: "Menu fields for File, Edit and View in place of a menu bar",
+    list: [
+      "Use them instead of a menu bar for the main program menu",
+    ],
+  }}
+/>
+
+## Pop-up menus
+
+Pop-up menus differ from regular menus in that they can be invoked from anywhere on the screen.
+
+<Example
+  of="pop-up-menus"
+  title="Documents"
+  do={{
+    alt: "A context menu open over the document that was clicked",
+    list: [
+      "Make pop-up menus sticky",
+      "Use pop-up menus for context menus",
+    ],
+  }}
+  dont={{
+    alt: "A pop-up menu opened by a button named Actions",
+    list: [
+      "Show a pop-up menu by clicking on a button or do other similar nonsensical control daisy-chaining",
+      "Use a pop-up menu as a tooltip",
+      "Use the primary mouse button to show a context menu",
+    ],
+  }}
+/>
+
+## Progress meters
+
+BStatusBars are used to show progress in BeOS operating systems.
+
+<Example
+  of="progress-meters"
+  title="Copying"
+  do={{
+    alt: "A progress bar that says what is being copied, and that it is at 3 of 12",
+    list: [
+      "Choose a color carefully if you don’t use the default",
+      "Use them whenever an operation has the potential to take a while",
+      "Properly label the progress bar",
+    ],
+  }}
+  dont={{
+    alt: "A bright pink progress bar that says nothing",
+    list: [
+      "Use a slider or scrollbar for a progress bar",
+      "Use a progress bar as a control separator",
+    ],
+  }}
+/>
+
+## Toolbars
+
+Toolbars are little more than a collection of graphical buttons. They are used for providing fast access to commonly-used functions.
+
+<Example
+  of="toolbars"
+  title="Mail"
+  do={{
+    alt: "A toolbar of three buttons, New, Reply and Forward, each an icon with its name",
+    list: [
+      "Use them to speed up access to common functions",
+      "Use icons from the standard set if possible",
+      "Make the function of each button obvious from the icons used",
+      "Follow the specific icon guidelines for toolbar icons",
+    ],
+  }}
+  dont={{
+    alt: "Two toolbars of sixteen icons with no names",
+    list: [
+      "Add a toolbar just for looks",
+      "Scroll toolbars",
+      "Put too many buttons in a toolbar or have too many toolbars on the screen",
+    ],
+  }}
+/>
+
+<Note>
+
+The icon guidelines are [on Haiku’s site](https://www.haiku-os.org/development/icon-guidelines).
+
+</Note>
