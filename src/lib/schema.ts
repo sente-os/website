@@ -1,5 +1,5 @@
 import type { App } from "@content/apps";
-import { github, kofi } from "@content/site";
+import { github, kofi, x } from "@content/site";
 import { card } from "@lib/assets";
 import { summary } from "@lib/format";
 import { releases } from "@lib/releases";
@@ -12,7 +12,7 @@ const organization = {
   name: "Sente",
   url: at("/"),
   logo: at("/apple-touch-icon.png"),
-  sameAs: [github, kofi],
+  sameAs: [github, x, kofi],
 };
 const publisher = { "@id": organization["@id"] };
 
