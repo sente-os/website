@@ -15,13 +15,13 @@
     "@fontsource-variable/noto-sans-display": "^5.3.1",
     "astro": "^7.5.0",
     "pagefind": "^1.6.0",
+    "parse5": "^8.1.1",
     "shiki": "^4.8.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.5",
-    "parse5": "^8.1.1",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2"
