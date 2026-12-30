@@ -28,5 +28,5 @@ if (!text) throw new Error(`There is no text of issue ${issue.id}`);
   at="/knowledge/newsletters/"
   text={text}
 >
-  <Source href={`https://www.haiku-os.org/legacy-docs/benewsletter/Issue${issue.id}.html`} />
+  <Source issue={issue.id} />
 </Issue>

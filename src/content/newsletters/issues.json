@@ -559,19 +559,24 @@
   "date": "1996-05-15",
   "articles": [
    {
-    "id": "Engineering1-23",
-    "title": "Be Engineering Insights: Getting Mounted",
-    "by": "Robert Polic"
+    "id": "holes",
+    "title": "BE ENGINEERING INSIGHTS: Heap Holes and How to Cure Them",
+    "by": "Cyril Meurillon"
    },
    {
-    "id": "DevWorkshop1-23",
-    "title": "Developers' Workshop: MIDI Masterpieces",
+    "id": "moy",
+    "title": "BE DEVELOPER PROFILE: Jim B. Moy",
+    "by": ""
+   },
+   {
+    "id": "chrp",
+    "title": "Born-Again CHRP",
     "by": "Jean-Louis Gassée"
    },
    {
-    "id": "Gassee1-23",
-    "title": "Our New Developer Programs",
-    "by": "Jean-Louis Gassée"
+    "id": "dc",
+    "title": "Be Demo Tour: Washington DC Meeting Report",
+    "by": ""
    }
   ]
  },

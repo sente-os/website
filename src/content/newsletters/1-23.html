@@ -1,520 +1,302 @@
-<h2 id="Engineering1-23">Be Engineering Insights: Getting Mounted</h2><p class="by">By Robert Polic</p><p>
-Mounting a volume under the BeOS requires identifying and passing three
-parameters to the <code>mount()</code> function. The first parameter is the file
-system that the volume was initialized with (for the mount to succeed, a
-file system add-on of the same name must exist in the
-<code>/boot/beos/system/add-ons/kernel/file_systems</code>
-directory).
-</p><p>
-The second parameter is the mount point—the location that the newly
-mounted volume will be referenced from (typically this is at root level
-but in theory can be anywhere).
-</p><p>
-The last parameter is the device driver used to access the volume.
-</p><div>Note</div><div><p>
-I lied, there are actually *six* parameters defined for the <code>mount()</code>
-prototype in <code>/boot/develop/headers/posix/unistd.be.h</code>
-but the last three are currently not used and should be set to 0.
-</p></div><p>
-Device drivers for accessing volumes come in two flavors: physical and
-logical. A physical driver allows complete and total access to all blocks
-on the device. A physical driver can only be used to mount a device that
-does not contain a partition map or has multiple sessions. A logical
-driver allows only indirect access to a range of blocks on the device and
-is used for mounting individual partitions and sessions.
-</p><p>
-Physical (raw) drivers are installed by the system at boot time for all
-recognizable devices. To look for and install raw drivers for devices
-after boot, there are two "rescan" drivers,
-/dev/disk/scsi/rescan and
-/dev/disk/ide/rescan...
-</p><pre class="cpp">
-if ((dev = open("/dev/disk/ide/rescan",0)) &gt;=0) {
-  ioctl(dev, B_SCSI_SCAN_FOR_DEVICES);
-  close(dev);
-}
-</pre><p>
-Logical drivers are constructed by creating a new device and using an
-ioctl to set the range of accessible blocks...
-</p><pre class="cpp">
-char    path[256];
-char    tmp[256];
-int32   dev;
-partition_info partition;
+<h2 id="holes">BE ENGINEERING INSIGHTS: Heap
+         Holes and How to Cure Them</h2><p class="by">By Cyil Meurillon</p><p>Every application on the BeBox has access to
+         <code>malloc()</code>, the standard C library memory
+         allocator function. Programmers that have used C or C++
+         should be familiar with malloc's protocol: The function
+         takes an integer argument that declares the number of bytes
+         of memory that you want to allocate, and returns a pointer
+         to this memory. The memory is taken from your application's
+         heap; when you're done using the memory, you pass the
+         pointer to <code>free()</code>, thus freeing the memory for
+         re-use.</p><p>(Macintosh programmers have a similar mechanism called
+         <code>NewHandle()</code>. The only difference between the
+         two mechanisms is that a block of memory that's allocated
+         through <code>malloc()</code> can't be moved.)</p><p>The primary advantage of <code>malloc()</code> is that it's
+         very easy to use. But it does have some drawbacks. First of
+         all, it imposes a strict discipline upon the programmer:
+         Memory blocks that are allocated with <code>malloc()</code>
+         must be explicitly returned to the system with
+         <code>free()</code>. The BeBox doesn't provide a "garbage
+         collector" (a process that looks for and frees unreferenced
+         memory blocks), so programmers have to make sure that their
+         <code>malloc()</code> and free() calls are balanced. Failure
+         to do so results in a memory leak: Your application keeps
+         using more and more memory.</p><p>A more significant problem -- and one that can't be
+         corrected simply by adopting healthy programming practices
+         -- is that <code>malloc()</code> and <code>free()</code> can
+         create "holes" in your heap. When you call
+         <code>free()</code> the heap isn't "compacted": The
+         remaining allocated blocks aren't shifted to "squish" the
+         freed block. This can results in "heap fragmentation," a
+         situation in which free space is scattered throughout the
+         heap. Fragmentation is bad because the "holes" in the heap
+         actually consume physical memory, but they don't contain
+         useful data -- they're just wasted space. (A freed block can
+         be re-used in a subsequent <code>malloc()</code>, but only
+         if that <code>malloc()</code> requests a block of memory
+         that's no greater than the freed block.)</p><p>As the kernel swaps out untouched pages, the hole-ridden
+         sections of your heap will eventually move out of RAM, but
+         even this is a waste, since the VM system will write these
+         empty pages to a swap file on the disk.</p><p>In general, large blocks that are malloc'd and freed during
+         the life of an application are problematic because they can
+         leave large holes in the heap. <code>malloc()</code> isn't
+         the appropriate allocator for such objects. Fortunately, the
+         Be OS provides another level of memory allocation. With the
+         pair of system calls <code>create_area()</code> and
+         <code>delete_area()</code>, you can manage separate memory
+         segments -- or "areas" -- in a program's address space. A
+         large object can efficiently be allocated in an area because
+         all the RAM that's used by the object is returned to the
+         system when the object is deallocated and the area is
+         deleted. In other words, areas don't leave holes in the
+         heap.</p><p>Areas aren't as light-weight as blocks created by
+         <code>malloc()</code>. For one thing, the minimum size for
+         an area is 4K; also, <code>create_area()</code> isn't as
+         fast as <code>malloc()</code> for small blocks, so some
+         judgement is needed. What's the critical size beyond which
+         <code>create_area()</code> is more efficient than
+         <code>malloc()</code>? I would say that a block of memory
+         that's 100K or greater should certainly be allocated in an
+         area.</p><p>Let's consider a concrete example. An application programmer
+         wants to allocate a 100K memory block for each open
+         document. As these are large blocks that are dynamically
+         allocated, the programmer may want to use
+         <code>create_area()</code> instead of <code>malloc()</code>
+         to limit heap fragmentation. The header file OS.h specifies
+         the following prototype for <code>create_area()</code>:</p>
+<pre class="cpp">   area_id create_area(const char *name, 
+                        void **start_addr,
+                        ulong addr_spec, 
+                        long size, 
+                        ulong lock, 
+                        ulong protection);
+</pre>
+<p>The function and its arguments are thoroughly documented
+         in the Kernel Kit chapter of The Be Book; here, we'll
+         summarize the arguments:</p>
+<ul><li>"<code>name</code>" is a handle of your own
+            choosing.</li><li>"<code>start_addr</code>" and
+            "<code>addr_spec</code>" work together to let you specify
+            the location of the memory that you want to allocate.
+            Typically, you let the kernel choose the address for you
+            by setting "<code>addr_spec</code>" to B_ANY_ADDRESS. The
+            address that the kernel chooses will be passed back by
+            reference through <code>start_addr</code>.</li><li>"<code>size</code>" has to be a multiple of
+            B_PAGE_SIZE (4 K, or 4096 bytes).</li><li>"<code>lock</code>" specifies the allocation scheme
+            to use for the area's pages. B_NO_LOCK fits most cases.
+            It means that the pages are allocated on demand (when
+            accessed for the first time), and that pages may be
+            swapped out by the kernel if necessary. Other lock values
+            let you allocate pages and lock them into RAM
+            immediately, or lock them as they're paged in. Typically,
+            only real-time applications need to make such
+            demands.</li><li>Finally, the typical "<code>protection</code>" is
+            B_READ_AREA + B_WRITE_AREA; this declares that the memory
+            in the area is both readable and writable.</li></ul>
+<p>Here's the sample code:</p>
+<pre class="cpp">/* our structure that is 100K large */
+struct s {
+        ...
+};
 
-strncpy(tmp, DEVICE_PATH,
-  strlen(DEVICE_PATH) - strlen("/raw"));
-sprintf(path, "%s/%d_%d", tmp, session, partition);
+   area_id aid;
+   void *b;
+   struct s *p;
 
-if ((dev = create(path, 0666)) &gt;= 0) {
-  partition.offset = offset;
-    /* offset from start of physical device in bytes */
-  partition.size = size;
-    /* length of partition in bytes */
-  partition.logical_block_size = block_size;
-    /* physical block size*/
-  partition.session = session;      /* session ID */
-  partition.partition = partition;  /* partition ID */
-  strcpy(partition.device, DEVICE_PATH);
-  ioctl(dev, B_SET_PARTITION, &amp;partition);
-  close(dev);
-}
-else {
-  // error creating logical device
-}
-</pre><p>
-The BeOS comes with a number of add-ons to help determine session
-offsets, what type of partition map, if any, and what types of file
-systems exist on a device. These add-ons are located in the
-<code>/boot/beos/system/add-ons/drive_setup/</code>
-directory. To use these add-ons,
-you first need to determine if the device is a CD. To do this, use the
-<code>B_GET_GEOMETRY</code> ioctl call and test against <code>B_CD...</code>
-</p><pre class="cpp">
-bool    is_cd;
-int32   dev;
-device_geometry  geometry;
+   /* create the area */
+   aid = create_area("fred", &amp;b, 
+                B_ANY_ADDRESS, 
+                25*B_PAGE_SIZE,         
+                B_NO_LOCK,
+                B_READ_AREA | B_WRITE_AREA);
 
-if ((dev = open(DEVICE_PATH, 0)) &gt;= 0) {
-  if (ioctl(dev, B_GET_GEOMETRY, &amp;geometry) == B_NO_ERROR) {
-    is_cd = (geometry.device_type == B_CD);
-  }
-  else {
-    // media not loaded
-  }
-  close(dev);
-}
-else {
-  // error accessing device
-}
-</pre><p>
-If the device is indeed a CD, use the session add-on to locate the
-offset, length, and type of each session...
-</p><pre class="cpp">
-#define DS_SESSION_ADDONS   "drive_setup/session/"
-#define DS_GET_NTH_SESSION  "ds_get_nth_session"
+   /* check the error, and deal with it */
+   if (aid &lt; B_NO_ERROR) {
+      ...
+   }
 
-typedef struct {
-  uint64  offset;    /* in device blocks */
-  uint64  blocks;    /* number of blocks in session */
-  bool    data;      /* true: data session, session */
-} session_data;
+   /* create_area() returned the address in b 
+    * cast the address as a pointer to our structure
+    */
+   p = (struct s *) b;
 
-bool        have_session = false;
-int32       block_size;
-int32       dev;
-int32       index = 0;
-BDirectory  dir;
-BEntry      entry;
-BPath       path;
-device_geometry  geometry;
-image_id         image;
-session_data     session;
-status_t    (*ds_get_nth_session)(int32, int32, int32,
-  session_data*);
+   /* play with the structure */
+   ...
 
-if (ioctl(dev, B_GET_GEOMETRY, &amp;geometry) == B_NO_ERROR) {
-  block_size = geometry.bytes_per_sector;
-  find_directory(B_BEOS_ADDONS_DIRECTORY, &amp;path);
-  dir.SetTo(path.Path());
-  dir.FindEntry(DS_SESSION_ADDONS, &amp;entry);
-  dir.SetTo(&amp;entry);
-  if (dir.InitCheck() == B_NO_ERROR) {
-    dir.Rewind();
-    while (!have_session) {
-      /* try loading the next add-on */
-      if (dir.GetNextEntry(&amp;entry) &gt;= 0) {
-        entry.GetPath(&amp;path);
-        if ((image = load_add_on(path.Path())) &gt;= 0) {
-          if (get_image_symbol(image, DS_GET_NTH_SESSION,
-            B_SYMBOL_TYPE_TEXT, &amp;ds_get_nth_session) &gt;= 0) {
-            have_session = true;
-            while ((*ds_get_nth_session)(dev, index,
-              block_size, session) == B_NO_ERROR) {
-              ...
-              index++;
-            }
-          }
-          unload_add_on(image);
-        }
-      }
-      else
-        break;
-    }
-  }
-}
-</pre><p>
-If the device is not a CD or for each session of a multi-session CD, use
-the partition add-ons to determine if there is a partition map and, if
-so, the offset and length for each individual partition...
-</p><pre class="cpp">
-#define DS_PARTITION_ID    "ds_partition_id"
-#define DS_PARTITION_MAP   "ds_get_nth_map"
-
-typedef struct {
-  char    partition_name[B_FILE_NAME_LENGTH];
-  char    partition_type[B_FILE_NAME_LENGTH];
-  char    file_system_short_name[B_FILE_NAME_LENGTH];
-  char    file_system_long_name[B_FILE_NAME_LENGTH];
-  char    volume_name[B_FILE_NAME_LENGTH];
-  char    mounted_at[B_FILE_NAME_LENGTH];
-  uint32  logical_block_size;
-  uint64  offset;    /* in logical blocks from start of session */
-  uint64  blocks;    /* in logical blocks */
-  bool    hidden;    /* non-file system partition */
-  bool    reserved1;
-  uint32  reserved2;
-} partition_data;
-
-bool      have_map = false;
-bool      (*ds_partition_id)(uchar *, int32);
-uchar     *block;
-int32     index = 0;
-BDirectory  dir;
-BEntry      add_on;
-BEntry      entry;
-BPath       path;
-image_id    image;
-partition_data  partition;
-status_t    (*ds_get_nth_map)(int32, uchar*, uint64,
-  int32, int32, partition_data*);
-
-block = (uchar *)malloc(block_size);
-lseek(dev, session-&gt;offset * block_size, 0);
-if (read(dev, block, block_size) == block_size) {
-  find_directory(B_BEOS_ADDONS_DIRECTORY, &amp;path);
-  dir.SetTo(path.Path());
-  dir.FindEntry(DS_PART_ADDONS, &amp;entry);
-  dir.SetTo(&amp;entry);
-  if (dir.InitCheck() == B_NO_ERROR) {
-    dir.Rewind();
-    while (!have_map) {
-      /* try loading the next add-on */
-      if (dir.GetNextEntry(&amp;add_on) &gt;= 0) {
-        add_on.GetPath(&amp;path);
-        if ((image = load_add_on(path.Path())) &gt;= 0) {
-          if (get_image_symbol(image, DS_PARTITION_ID,
-            B_SYMBOL_TYPE_TEXT, &amp;ds_partition_id) &gt;= 0) {
-            /* add-on recognize this map? */
-            if ((*ds_partition_id)(block, block_size)) {
-              have_map = true;
-              if (get_image_symbol(image, DS_PARTITION_MAP,
-                B_SYMBOL_TYPE_TEXT, &amp;ds_get_nth_map) &gt;= 0) {
-                /* gather info about each partition */
-                while ((*ds_get_nth_map)(dev, block,
-                  session-&gt;offset, fBlockSize, index,
-                  &amp;partition) == B_NO_ERROR) {
-                  ...
-                  index++;
-                }
-              }
-            }
-          }
-        }
-        unload_add_on(image);
-      }
-      else
-        break;
-    }
-  }
-  free(block);
-}
-</pre><p>
-The file system add-ons are used to determine the type of file system a
-partition, session or raw device was initialized with...
-</p><pre class="cpp">
-#define DS_FS_ADDONS    "drive_setup/fs/"
-#define DS_FS_ID        "ds_fs_id"
-
-bool    (*ds_fs_id)(partition_data*, int32, uint64, int32);
-bool    have_fs = FALSE;
-BDirectory  dir;
-BEntry      entry;
-BPath       path;
-image_id    image;
-
-find_directory(B_BEOS_ADDONS_DIRECTORY, &amp;path);
-dir.SetTo(path.Path());
-dir.FindEntry(DS_FS_ADDONS, &amp;entry);
-dir.SetTo(&amp;entry);
-if (dir.InitCheck() == B_NO_ERROR) {
-  dir.Rewind();
-  while (!have_fs) {
-    /* try loading next add-on */
-    if (dir.GetNextEntry(&amp;entry) &gt;= 0) {
-      entry.GetPath(&amp;path);
-      if ((image = load_add_on(path.Path())) &gt;= 0) {
-        if (get_image_symbol(image, DS_FS_ID,
-          B_SYMBOL_TYPE_TEXT, &amp;ds_fs_id) = 0) {
-          /* add-on recognize this file system? */
-          if ((*ds_fs_id)(partition, dev, session-&gt;offset,
-            block_size)) {
-            ...
-            have_fs = TRUE;
-          }
-        }
-        unload_add_on(image);
-      }
-    }
-    else
-      break;
-  }
-}
-</pre><p>
-If the file system was successfully identified by the add-on, the
-file_system_short_name, file_system_long_name and volume_name fields of
-the partition_data structure will be filled in with the correct values.
-The volume name can be used to create the mount point and the
-file_system_short_name is used for the mount function...
-</p><pre class="cpp">
-char       mount_point[B_FILE_NAME_LENGTH];
-char       tmp[B_FILE_NAME_LENGTH];
-int32      index = 1;
-int32      loop;
-BDirectory directory;
-
-/* if there is no volume name, use a default */
-if (!strlen(partition.volume_name))
-  sprintf(tmp, "/disk");
-else {
-  /* create mount point at root */
-  sprintf(tmp, "/%s", partition.volume_name);
-  /* convert any forward slashes to ':' */
-  for (loop = 1;
-       loop &lt; strlen(partition.volume_name);
-       loop++)
-    if (tmp[loop] == '/')
-      tmp[loop] = ':';
-  }
-}
-/* make sure name is unique or if not unique, */
-/* make sure existing directory is empty */
-strcpy(mount_point, tmp);
-while (1) {
-  if (mkdir(mount_point, 0777) &gt;= 0)
-    break;
-  directory.SetTo(mount_point);
-  if ((!directory.InitCheck()) &amp;&amp;
-    (!directory.CountEntries()))
-    break;
-  sprintf(mount_point, "%s%d", tmp, index++);
-}
-/* try mounting */
-if (mount(partition.file_system_short_name, mount_point,
-  device_path, 0, NULL, 0) &lt; 0) {
-  /* error mounting device */
-}
-</pre><hr><h2 id="DevWorkshop1-23">Developers' Workshop: MIDI Masterpieces</h2><p class="by">By Jean-Louis Gassée</p><p>
-"Developers' Workshop" is a new weekly feature that provides answers to
-our developers' questions. Each week, a Be technical support or
-documentation professional will choose a question (or two) sent in by an
-actual developer and provide an answer.
-</p><p>
-We've created a new section on our web site. Please send us your
-Newsletter topic suggestions by visiting the web site at:
-http://www.be.com/developers/developers_test/suggestion_box.html.
-</p><p>
-Q: Having just read a book on baroque counterpoint I'm now ready to
-create masterpieces (in MIDI format) that are indistinguishable from
-those of Bach, Handel, and Cannabich (my favorite!). However, I can't
-play a musical instrument and I'm not that great at reading music,
-either. Can I create MIDI files by typing them in?—Dick "Really Scary
-Spice" Wagner, Bayreuth, Germany
-</p><p>
-A. Well, Dick, you've dropped in at the right moment. I just popped a
-little MIDI-generating language out of the oven. Mmmmm, smell the aroma
-of copy-and-paste composition churned out by tone-deaf hobbyists whose
-musical education ended right after they learned that tritones sound
-really creepy.
-</p><p>
-Before we go any further, let's do some weeding. If you don't need to
-generate MIDI, or if you'd rather use a GUI to enter data, leave the
-room. Or just skip down to the final paragraph where we pay our respects
-to one of the creators of the Headspace General MIDI synthesizer.
-</p><p>
-For the rest of you, you'll soon be generating chromatic scales as easily
-as...
-</p><pre class="cpp">
-Xchannel(1);
-Xvoice(B_BANJO);
-for (int i = 0; i &lt; 12; i++ ) {
-  Xnote(c4+1, 1.0, 0.5, 0.0);
-  Xinc(1.0);
-}
-</pre><p>
-Talk about fun. How about this:
-</p><pre class="cpp">
-Xchannel(1);
-Xvoice(B_OBOE);
-Xnote(c5, 4.0, 0.5, 0.0); // play a note
-XskewA(0.0);              // start a pitch bend trajectory
-XampA(1.0);               // start an amplitude trajectory
-Xinc(4.0);                // wait for beats
-XskewZ(-1.0);             // stop the pitch bend trajectory
-XampZ(0.0);               // stop the amplitude trajectory
-</pre><p>
-This generates an oboe tone on c5 (the c above middle c), and then, over
-the next four beats (seconds, by default) bends the note down to bf4 and
-fades the note out. One more; this produces a cloud of swirly metal for
-about 20 seconds:
-</p><pre class="cpp">
-Xvoice(B_REVERSE_CYMBAL);
-for (int i = 0; i &lt; 100; i++) {
-  Xabs(1.5);
-  Xinc((rand()%100)/5.0);
-  Xnote((rand()%30)+40, (rand()%100)/40.0+.2,
-    ((rand()%100)/200.0)+.3, 0.);
-}
-</pre><p>
-Everything you need to scare your dog is contained in this tar file:
-</p><p>
-ftp://ftp.be.com/pub/samples/r3/midi_kit/EdMidi.tar
-</p><p>
-When you unpack the tar file, it will create a directory called "EdMidi"
-that contains the following seven files in three parts:
-</p><ul><li><p>
-Part 1: edmidi.cpp, p2kn.h, axe_names.h These file create the
-"edmidi" application. Throw all three files into a new BeIDE project,
-add libmidi and libmedia, and compile the app.
-</p></li><li><p>
-Part 2: lbjtest.cpp, langMacros.h, pitches.h lbjtest.cpp is an
-example of a file that, when compiled and run, creates new data that
-you feed to edmidi (the reverse cymbal code above is taken from
-lbjtest.cpp). The file includes langMacros.h and pitches.h; the latter
-defines an array of human-parsable note names, such as c4 (middle c),
-cs4 (c-sharp above), bff3 (b double-flat below), and so on.
-</p></li><li><p>
-Part 3: edmidi.lang This is a text file that describes the data
-format that edmidi expects, and that explains the macros that are
-defined in langMacros.h. It's not the most robust documentation, but it
-will do for now.
-</p></li></ul><p>
-The process goes something like this:
-</p><ol><li><p>
-Copy and modify lbjtest.cpp, mixing and matching the Xmumble()
-macros that are listed in langMacros.h (and described in edmidi.lang).
-</p></li><li><p>
-Compile lbjtest.cpp as, say, LbjTest.
-</p></li><li><p>
-Run LbjTest and capture the output (for convenience, I use the
-extension ".lbj", but it isn't required): $ LbjTest &gt; test1.lbj
-</p></li><li><p>
-If you want, you can edit the test1.lbj file. You can even create
-such files by hand by using the language format described in Part 1 of
-edmidi.lang.
-</p></li><li><p>
-Pass test1.lbj to edmidi: $ edmidi test1.lbj
-edmidi will think for a little bit, and then will produce the file
-"test.midi" (the filename is declared in the lbjtest.cpp file). It
-will also play the file, spitting out statistics as it does, and
-prompting you to replay:
-</p><pre>
-$ edmidi test1.lbj
-Last timestamp: 23.225000
-Max notes: 74
-Writing midi test.midi
-Setting sampling rate 44100
-Replay [y]?
-</pre></li></ol><p>
-If you pass it a trailing "r" argument, edmidi will record the playback
-to a sound file:
-</p><pre>
-$ edmidi lbjtest.lbj r
-Recording to
-Last timestamp: 23.225000
-Max notes: 74
-Writing midi test.midi
-Writing sound lbjtest.snd
-Setting sampling rate 44100
-Replay [y]?
-</pre><p>
-edmidi will also let you mute and solo individual channels. It also has a
-number of other options that you can dump by typing 'edmidi' with no
-argument.
-</p><p>
-Now to the serious and unfortunate part of the column. Last Friday, Jim
-Nitchalls, one of the creators of the Headspace synthesizer, died. I met
-Jim eons ago when we both were working in or around Electronic Arts.
-Every couple of years since then, our paths would cross with us on them
-at the same time; one particularly cogent collision is when he called me
-up two years ago to see if Be could use a General MIDI synthesizer.
-</p><p>
-You may have seen Jim, possibly even chatted with him, at one of the Be
-Developer Conferences. If you've never actually used the Headspace
-synthesizer, you should try it sometime. Utter Jim's name and generate a
-burst of voice #126 (0-based).
-</p><hr><h2 id="Gassee1-23">Our New Developer Programs</h2><p class="by">By Jean-Louis Gassée</p><p>
-If you haven't already visited the Developer section of our Web site, I'd
-like to direct your attention to
-</p><p>
-http://www.be.com/developers/developer_program/devprogram_overview.html.
-As the end of the URL implies, it contains an overview of our new tiered
-developer programs, as well as pointers to more detailed information.
-</p><p>
-This should provide you with the information you need in order to decide
-which of the three programs is right for you. For my part, I'd like to
-review the philosophy behind these changes, as well as what we are trying
-to accomplish for the Be community.
-</p><p>
-As obvious as we think it is, it bears repeating that an operating system
-is useless in itself. Developers make it useful with the applications
-they build for it. Only after we have applications that proclaim the
-strengths of the BeOS (and we believe we have some already) can we think
-of the other constituencies in the Be community—our customers,
-shareholders, business partners, and employees.
-</p><p>
-So, why do we charge for developer programs if we believe developers are
-so important? Don't we risk turning away the next Mitch Kapor, or even
-the next Paul Allen?
-</p><p>
-As you'll see in looking through the new programs, we are trying to
-juggle a contradiction. We want to make sure enthusiasts can try their
-hand at writing code for the BeOS in the largest possible numbers at the
-least possible expense. That requires access to a computer and to a copy
-of the BeOS. There is no annual fee at this level. Our Web site and
-newsgroups provide technical documentation, and access to libraries and
-newsletters. Your creations will be featured in the BeWare section of our
-Web site.
-</p><p>
-For people or companies who make a business of writing BeOS commercial
-applications we want to offer more support. These developers get more
-technical and marketing assistance, their CodeWarrior tools are included
-in the $299 annual fee, and we'll enthusiastically distribute your
-commercial software through BeDepot.com.
-</p><p>
-Developers with a large organization can use the $599 Corporate program
-with even more technical and marketing support, along with one copy of
-the BeOS and all upgrades released during the subscription year, a copy
-of the current IDE, CodeWarrior, and PackageBuilder (which lets
-developers build packages that can be installed with SoftwareValet).
-Corporate developers can also buy additional seats (BeOS, CodeWarrior,
-and PackageBuilder tools) "wholesale" at $99 each.
-</p><p>
-Further provisions ease the transition for existing developers,
-especially CodeWarrior customers. It's that simple.
-</p><p>
-We've already received some feedback on the letter we sent to existing
-developers. One suggestion was to use Silver, Gold, and Platinum labels
-for the three tiers. Personally, I prefer the suggestion from a Be
-executive (who requested anonymity): Geek, Midnight Programmer, and
-Commercial, if I remember correctly.
-</p><p>
-Our hope is that the no-fee program will continue to attract individuals
-who are intrigued with the BeOS and want to try writing an application.
-If our product and our company do a good job for them, they'll go up one
-level, and make a business out of their experiment. If we all do what
-we're supposed to do, they'll go to the top—and us with them. Or else
-they'll happily make shareware because that's what they like to do.
-</p><p>
-We learned a long time ago it's not our place to tell a developer what to
-do. It works much better the other way around when programmers who
-actually struggle with the platform and the marketplace tell us what to
-do with our APIs and our marketing programs. Their suggestions are always
-colorful and useful.
-</p><p>
-Speaking of hue and abuse, we're off to NYC next week for PC Expo. If
-you're in town, look for us at the friendly Jacob Javits Convention
-Center. We'll see if New York City unions and waiters are a match for
-French ones. More exciting still, we'll be showing off the newest BeOS
-applications running on Release 3.1.
-</p>
+   /* dispose of the area 
+    * when you're done with the structure 
+    */
+   delete_area(aid);</pre>
+<p>In a future article, I will address interesting features
+         that areas and VM offer, such as memory sharing between
+         applications, lazy copying of segments, and file mapping.
+         For now, feel free to contact me by e-mail (at
+         <a href="mailto:cyril@be.com">cyril@be.com</a>) if you have
+         questions or comments regarding what has been discussed
+         here.</p>
+<h2 id="moy">BE DEVELOPER PROFILE: Jim B. Moy</h2><p>Jim B. Moy, a Be developer in Fort Collins, Colorado,
+         describes himself as "a jaded Macintosh programmer who
+         enjoys programming at the OS level." He just started
+         developing for the BeBox, and tells us, "The Be OS got me
+         excited about programming in ways I haven't felt in quite
+         awhile -- thanks!"</p><p>Jim has been developing software professionally on Macintosh
+         and UNIX platforms for more than 10 years. He's worked on a
+         number of scanning applications (DeskScan, Picture Place,
+         Picture Scan, and others) that Hewlett-Packard bundles with
+         its desktop scanner products, and developed the Macintosh
+         version of the TWAIN Adobe Photoshop plug-in that ships with
+         Photoshop.</p><p>Jim does his BeBox development mostly in the evenings after
+         his family is asleep. "I'm always thinking about what I'm
+         going to do next on my BeBox. Even when it looks like I'm
+         watching TV with my family, I'm really not; I'm thinking
+         about how I'm going to get something to compile."</p><p>Jim is particularly attracted by the BeBox's
+         price/performance ratio. "It's an incredibly robust box for
+         the price." That, combined with "a cool OS, a cool API, real
+         multiprocessing and multitasking," drew Jim to the BeBox. "I
+         hope the BeBox carves out a niche with a strong following,
+         then expands into other markets. I hope it kicks butt on
+         current PC operating systems!"</p><p>"What I'd really like is for the Be OS to become a real,
+         viable alternative to current OS choices," Jim says. "The Be
+         OS is way more fun to program than other operating systems.
+         The API is much simpler than the current Macintosh API, and
+         with the proper tools, I'll be able to turn my ideas into
+         reality more cleanly, and more quickly with the BeBox."</p><p>So what exactly are Jim's BeBox product ideas? He thinks
+         he'll start off developing a Kagi shareware registration
+         application. (Kagi is a shareware payment processing
+         service.) "A neat feature of the BeBox version of the
+         application is that it can connect directly to Kagi over the
+         Internet, making it easy for users to make shareware
+         payments." In addition, Jim has plans for a GUI resources
+         editor, and after that, a desktop scanner software
+         application (including drivers) with a TWAIN interface.</p><p>Speaking of TWAIN, Jim adds, "I'd like to see TWAIN adopted
+         as a standard interface for image acquisition devices on the
+         BeBox. This would allow developers to leverage their
+         programming investments so that software written to the
+         TWAIN standard on Macintosh and Windows could be easily
+         moved to the BeBox, thereby reducing the amount of effort
+         required to support more than one device." Toward that end,
+         Jim hopes to provide some layers of the TWAIN standard that
+         BeBox applications can easily integrate.</p><p>After he's delivered all that? "I'll develop where the
+         spirit moves me, where stuff is needed on the platform that
+         other people aren't working on yet." We can't wait to see
+         what he comes up with.</p><p>For more information, visit Jim's web site at
+         http://www.verinet.com/~jbm or send e-mail to
+         jbm@verinet.com.</p>
+<h2 id="chrp">Born-Again CHRP</h2><p class="by">By Jean-Louis Gassée</p><p>At the inauguration of the building bearing his name on
+         the Stanford campus last February, Bill Gates was asked to
+         comment on Apple's situation and strategy. He replied, in
+         substance, that Apple's problems were rooted in
+         implementation, not strategy -- they lacked determination,
+         not intellect.</p><p>Gil Amelio has the reputation of enforcing accountability
+         while giving clear direction and offering fairly wide
+         autonomy in meeting agreed-upon goals. This gives us hope
+         that under Gil's firm guidance, Apple will implement its
+         chosen strategies and bounce back to financial and spiritual
+         health.</p><p>Beyond the welfare of our many friends at Apple, we have a
+         vested interest in one of Apple's efforts, one in which Dr.
+         Amelio's thoughtful and disciplined approach is guaranteed
+         to bring results. I'm referring to the PPCP, nee and, we're
+         told this week, reborn CHRP. Never mind the name, the goal
+         is to give momentum to the PowerPC world by agreeing upon a
+         Common Hardware Reference Platform. Call it our PC/AT if you
+         will: A standard for a platform that will flourish in its
+         variations, extensions, perversions, for the benefit the
+         entire PPC commonwealth.</p><p>Standards are strange creatures. There's no blueprint for
+         creating a new one -- the rise to standardom is governed by
+         rules that can only be stated a posteriori. But if you
+         follow the trajectory back to the source, very often you'll
+         find a common element: A strong-willed individual who's
+         willing to steamroll the obstacles, and share the loot with
+         others.</p><p>Look at Java. Follow Java back to its roots and you'll find
+         OAK, a language developed by First Person, a Sun skunkworks,
+         for "home information terminals" (a/k/a set-top boxes). The
+         First Person project was given up for dead in early 1995 --
+         and all would have been forgotten, if not for the
+         determination of Jim Clark and Scott McNealy. They took a
+         considered, well-engineered but aimless language, pointed it
+         in a single direction, cleared the path, and then
+         pushed...hard.</p><p>I'm aware this is hindsight, and that while all steamrollers
+         flatten equally, they don't always head in the right
+         direction. Still, Gil Amelio's leadership, as analyzed in
+         his book, "Profit From Experience," will be much needed in
+         order to remove the obstacles in the way of a CHRP standard
+         for the PowerPC world.</p><p>The first obstacle, of course, is setting the terms so that
+         when we speak of a PowerPC motherboard, we know we will be
+         understood. The motherboard needs an assumed set of core
+         functions that will give it the sort of easy certainty that
+         we associate, today, with an Intel motherboard. Surely, the
+         Intel world isn't perfect -- but go to Fry's and pick out
+         any Intel motherboard. You stand a good chance of running
+         DOS, PC/DOS, OS/2, Windows 3.1, 95, NT, various flavors of
+         Unix and Linux, Geos and Microware's OS, perhaps NEXTSTEP
+         and GNUSTEP, and a few others I can't quite remember at the
+         moment. Such a bounty may be out of the PowerPC family's
+         reach, but we need to give wide currency to the PPCP or CHRP
+         motherboard token.</p><p>This week we show the BeBox at Apple's World Wide
+         Developer's Conference in San Jose. We're grateful for
+         Apple's gracious hospitality and, for our part, we're
+         restating our support for a PPC motherboard standard. We're
+         encouraged by CHRP demos at the conference and by various
+         announcements tying Apple, IBM, the PowerPC, and the MacOS
+         together. We hope their implementation will clear up
+         lingering questions, such as the full documentation of the
+         standard, the supply of MacOS-specific building blocks, the
+         availability of CHRP-compliant MacOS versions, the
+         unbundling of MacOS sales from hardware sales, and the
+         migration to 100% CHRP-based Apple hardware. This is a long
+         list and this is where Dr. Amelio's new regime of firm
+         direction and accountability can make a difference for all
+         of us in the PowerPC camp.</p><p>Already there have been more than enough comments on Dr.
+         Amelio's 100 days speech that he delivered to the Conference
+         on Monday. The usual suspects, from Peter Hartsook to Tim
+         Bajarin, have let oracular pronouncements fall from their
+         Delphic lips, and dutiful reporters have carefully spliced
+         the quotes into their guarded accounts of the event. If
+         we're not completely amnesic, we know the limits of such
+         speeches. They're a tradition that must be honored, but
+         unless you really kill -- or die -- the impact doesn't last
+         long.</p>
+<h2 id="dc">Be Demo Tour: Washington DC Meeting
+         Report</h2><p>(On May 11, Be's Dominic Giampaolo and Mark Gonzalez
+         demonstrated the BeBox to the May general meeting of the Mac
+         Users' Group at the Northern Virginia Community College in
+         Washington DC. The following is an impression of the demo,
+         excerpted from a larger report, as recorded by the meeting's
+         chairman, Don Essick.)</p><p>Mark and Dominic of Be were fantastic! Mark gave most of the
+         presentation while Dominic was the "designated mouser" and
+         fountain of technical knowledge. They both knew their
+         product inside and out.</p><p>It's the Be operating system that supplies the magic to the
+         BeBox. The Be OS is a real-time, preemptive multitasking,
+         multithreaded operating system with a built-in database.
+         Quite frankly, it blew my socks off! Fast, agile, and
+         powerful are words that come to mind. Some of this is
+         because Be doesn't have 10 years of "legacy compatibility"
+         code, (you know, the code that lets today's Mac run the
+         original MacWrite), but there are a lot of in-box
+         innovations that make this system unique. My personal
+         favorite was the "active window dragging" feature. When you
+         click on a window and drag it, the program in the window
+         just keeps on running: The 3-D rendering of the Be logo just
+         kept twirling away as Dominic moved the window around the
+         screen. There is none of that "clear and redraw" stuff that
+         happens on the Mac.</p><p>Mark and Dominic continued to show innovation after
+         innovation in the system. Not only can you use the system
+         database to store application data, it also manages the file
+         system (automatically). You can create "live" database
+         queries that monitor changes to the records in the database:
+         As values change, your application is automatically and
+         instantly informed. This type of message passing capability
+         is the wave of the future -- and available now from Be.</p><p>Following the demo, the presenters invited everyone down for
+         a look at the BeBox. The back of the machine is packed with
+         connectors of just about every flavor: A parallel port, four
+         serial ports, two MIDI in/out ports, four joystick ports,
+         stereo RCA line in/out jacks, microphone and headphone
+         jacks, three infrared controller ports -- there's even a
+         "GeekPort," Be's general-purpose,
+         connect-just-about-anything I/O port. It also ships with a
+         complete application development environment including an
+         the Metrowerks CodeWarrior IDE and a full set of code
+         libraries and documentation.</p><p>Everyone seemed quite impressed with the BeBox; many people
+         had glowing praise for the demo. I hope Be comes back in a
+         few months, when applications are shipping, to show us what
+         they and their development partners have been up to.</p>

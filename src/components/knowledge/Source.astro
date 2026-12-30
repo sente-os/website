@@ -1,14 +1,23 @@
 ---
-import { newsletters } from "@content/newsletters";
+import { lost, newsletters } from "@content/newsletters";
 
 interface Props {
-  /** The issue's own page on Haiku's site. */
-  href?: string;
+  /** The id of the issue it is said of, if of one. */
+  issue?: string;
 }
 
-const { href = newsletters.source } = Astro.props;
+const { issue } = Astro.props;
+const href = issue ? `https://www.haiku-os.org/legacy-docs/benewsletter/Issue${issue}.html` : newsletters.source;
 ---
 
-<p class="text-xs text-mute">
-  © ACCESS Co., Ltd., <a class="link" href={href} target="_blank">from haiku-os.org</a>, under <a class="link" href={newsletters.licence} target="_blank">CC BY-NC-ND 3.0</a>. The words are unchanged, and some links in them no longer work.
-</p>
+{
+  issue === lost.id ? (
+    <p class="text-xs text-mute">
+      © Be, Inc., <a class="link" href={lost.source} target="_blank">from a copy of be.com</a>, as Haiku’s archive has another issue in its place. The words are unchanged, and some links in them no longer work.
+    </p>
+  ) : (
+    <p class="text-xs text-mute">
+      © ACCESS Co., Ltd., <a class="link" href={href} target="_blank">from haiku-os.org</a>, under <a class="link" href={newsletters.licence} target="_blank">CC BY-NC-ND 3.0</a>. The words are unchanged, and some links in them no longer work.
+    </p>
+  )
+}

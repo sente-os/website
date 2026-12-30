@@ -16,6 +16,12 @@ export const newsletters = {
   licence: "https://creativecommons.org/licenses/by-nc-nd/3.0/",
 };
 
+/** The issue Haiku's archive has another's text in place of, and where ours is from. */
+export const lost = {
+  id: "1-23",
+  source: "https://asleson.org/public/mirrors/www-classic.be.com/aboutbe/benewsletter/Issue23.html",
+};
+
 /** Haiku's own, from when it was OpenBeOS. */
 export const openbeos = {
   title: "OpenBeOS Newsletters",

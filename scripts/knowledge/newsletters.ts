@@ -1,6 +1,7 @@
 /** Makes src/content/newsletters/ from a folder of the Be Newsletters' pages, as haiku-os.org has them.
     Their licence allows no changes: only the markup is made simpler, and an issue whose words come out
-    different is refused. */
+    different is refused. Haiku has the text of issue 3-23 as 1-23's too: the folder holds the real one as
+    well, Issue23.html, from a copy of be.com. */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { language } from "./language.ts";
@@ -86,8 +87,34 @@ function convert(source: string) {
   return out.join("").replace(/<p>\s*<\/p>/g, "").trim();
 }
 
-mkdirSync(to, { recursive: true });
-const issues = [...pages].map(([id, page]) => {
+/** The real issue 1-23, in the shape the others come out in. Its paragraphs are parted by two line breaks. */
+function lost(page: string) {
+  const text = page
+    .slice(page.indexOf("<H3>"), page.lastIndexOf("</TD></TR></TABLE>"))
+    .replace(/<[^>]+>/g, (tag) => tag.toLowerCase())
+    .replaceAll("&eacute;", "é")
+    .replaceAll("&nbsp;", "");
+  const paragraphs = (html: string) =>
+    html.split(/<p>|(?:<br>\s*){2}/).map((one) => one.replace(/^(\s|<br>)+|(\s|<br>)+$/g, "")).filter(Boolean).map((one) => `<p>${one}</p>`).join("");
+  const block = (html: string) => {
+    if (html.startsWith("<pre>")) return html.replace("<pre>", `<pre class="${language(plainLines(html))}">`);
+    if (!html.startsWith("<ul>")) return paragraphs(html);
+    return `<ul>${html.slice(4, -5).split("<li>").slice(1).map((item) => `<li>${item.replace(/(\s|<br>)+$/, "")}</li>`).join("")}</ul>`;
+  };
+  const articles = text.split("<h3><hr>").slice(1).map((article) => {
+    const [head, id, title, by] = article.match(/^<a name="(\w+)"><\/a>(.*?)<\/h3>\s*(?:<p><b>(By .*?)(?:<br>\s*)?<\/b>)?/s)!;
+    const body = article.slice(head.length).split(/(<pre>.*?<\/pre>|<ul>.*?<\/ul>)/s).map(block);
+    return `<h2 id="${id}">${title.trim()}</h2>${by ? `<p class="by">${by}</p>` : ""}${body.join("\n")}`;
+  });
+  const whole = articles.join("\n");
+  if (words(whole) !== words(text)) throw new Error("1-23 came out with other words");
+  return `<h2 id="Issue1-23">Issue 1-23, May 15, 1996</h2>${whole}`;
+}
+/** Its authors as its own contents name them: over his article, one's name is misspelt. */
+const authors = (page: string) =>
+  new Map([...page.matchAll(/<LI><A HREF="#(\w+)">[^<]*<\/A>, by ([^<]*)/gi)].map(([, id, by]) => [id.toLowerCase(), plain(by.replaceAll("&eacute;", "é"))]));
+
+function original(id: string, page: string) {
   const start = page.indexOf('<div class="article">');
   const end = page.indexOf('<div id="footer"');
   if (start < 0 || end < 0) throw new Error(`${id} has no article`);
@@ -95,13 +122,21 @@ const issues = [...pages].map(([id, page]) => {
   const source = page.slice(start, end).replace(/<img src="[^"]*callouts\/(\d)\.png"[^>]*>/g, "<sup>$1</sup>");
   const whole = convert(source);
   if (words(whole) !== words(source)) throw new Error(`${id} came out with other words`);
+  return whole;
+}
+
+mkdirSync(to, { recursive: true });
+const real = readFileSync(join(from, "Issue23.html"), "utf8");
+const named = authors(real);
+const issues = [...pages].map(([id, page]) => {
+  const whole = id === "1-23" ? lost(real) : original(id, page);
   const [heading, title] = whole.match(/^<h2 id="[^"]*">(.*?)<\/h2>/s)!;
   const [, date] = plain(title).match(/, (\w+ \d+, \d{4})$/) ?? [];
   if (!date) throw new Error(`${id} has no date: ${title}`);
   writeFileSync(join(to, `${id}.html`), `${whole.slice(heading.length).trim()}\n`);
   const articles = [...whole.matchAll(/<h2 id="([^"]*)">(.*?)<\/h2>\s*((?:<p class="by">.*?<\/p>\s*)*)/gs)]
     .slice(1)
-    .map(([, id, title, by]) => ({ id, title: plain(title), by: [...by.matchAll(/<p class="by">(.*?)<\/p>/gs)].map(([, one]) => plain(one).replace(/^By /, "")).join(" and ") }));
+    .map(([, id, title, by]) => ({ id, title: plain(title), by: named.get(id) ?? [...by.matchAll(/<p class="by">(.*?)<\/p>/gs)].map(([, one]) => plain(one).replace(/^By /, "")).join(" and ") }));
   const day = new Date(`${date} UTC`).toISOString().slice(0, 10);
   return { id, title: plain(title), date: day, articles };
 });
