@@ -1,0 +1,27 @@
+<svg viewBox="0 0 600 338" style="max-width: 600px; min-width: 480px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="17-inside-title 17-inside-desc">
+  <title id="17-inside-title">Inside the app_server</title>
+  <desc id="17-inside-desc">The Main Threads are connected to the Desktop, the ServerApp and the Graphics Module. The ServerApp is connected to the ServerWindow, and so is the Graphics Module, which is connected to the Decorator too. The Desktop and the ServerWindow are connected to the Layer, and the Layer to the Decorator.</desc>
+  <path d="M260 47 L75 190" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M300 47 L300 190" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M340 47 L449 100" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M449 124 L340 190" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M525 136 L450 290" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M75 237 L190 290" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M280 237 L230 290" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M285 313 L375 313" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <rect x="220" y="1" width="160" height="46" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="300.0" y="29.0" font-size="14" fill="#161412" text-anchor="middle">Main Threads</text>
+  <rect x="225" y="90" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="300.0" y="118.0" font-size="14" fill="#161412" text-anchor="middle">ServerApp</text>
+  <rect x="449" y="90" width="150" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="524.0" y="109.0" font-size="14" fill="#161412" text-anchor="middle">Graphics</text>
+  <text x="524.0" y="127.0" font-size="14" fill="#161412" text-anchor="middle">Module</text>
+  <rect x="1" y="190" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="76.0" y="218.0" font-size="14" fill="#161412" text-anchor="middle">Desktop</text>
+  <rect x="225" y="190" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="300.0" y="218.0" font-size="14" fill="#161412" text-anchor="middle">ServerWindow</text>
+  <rect x="135" y="290" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="318.0" font-size="14" fill="#161412" text-anchor="middle">Layer</text>
+  <rect x="375" y="290" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="450.0" y="318.0" font-size="14" fill="#161412" text-anchor="middle">Decorator</text>
+</svg>

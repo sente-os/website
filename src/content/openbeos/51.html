@@ -102,27 +102,33 @@ if (reader.InitCheck() == B_OK) {
   }
 }</pre></blockquote>
 <p>What the printer driver does with the data from the print job is printer dependent and is not within the scope of this article. Sample source code can be found in the OBOS source code repository. For raster printer drivers see OBOS printer drivers Canon LIPS, PCL5, or PCL6. For "vector" printer drivers see the OBOS PDF printer driver.</p>
-<table><tr><th>Print Job File Format</th></tr><tr><td><pre class="cpp">struct  print_file_header {
+<p>Print Job File Format</p>
+<pre class="cpp">struct  print_file_header {
   int32  version;
   int32  page_count;
   off_t  first_page;
   int32  _reserved_3_;
   int32  _reserved_4_;
   int32  _reserved_5_;
-};</pre></td></tr><tr><td>This is declared in <em>PrintJob.h</em>.  In the print job file, the header is followed by a flattened <code>BMessage</code> object containing the settings that are passed to <code>take_job()</code>.
+};</pre>
+<p>This is declared in <em>PrintJob.h</em>.  In the print job file, the header is followed by a flattened <code>BMessage</code> object containing the settings that are passed to <code>take_job()</code>.
 <br>
-The print job file contains <code>page_count</code> <em>page sections</em>. The first starts at file offset <code>first_page</code>.</td></tr></table>
-<table><tr><th>Page Section</th></tr><tr><td><pre class="cpp">struct  page_header {
+The print job file contains <code>page_count</code> <em>page sections</em>. The first starts at file offset <code>first_page</code>.</p>
+<p>Page Section</p>
+<pre class="cpp">struct  page_header {
   int32   picture_count;
   off_t   next_page;
   int32   _reserved[10];
-};</pre></td></tr><tr><td>This is followed by <code>picture_count</code> <em>picture sections</em>.
+};</pre>
+<p>This is followed by <code>picture_count</code> <em>picture sections</em>.
 <br>
-The next page section starts at file offset <code>next_page</code>.</td></tr></table>
-<table><tr><th>Picture Section</th></tr><tr><td><pre class="cpp">struct _picture_header_ {
+The next page section starts at file offset <code>next_page</code>.</p>
+<p>Picture Section</p>
+<pre class="cpp">struct _picture_header_ {
   BPoint  point;
   BRect  rect;
-};</pre></td></tr><tr><td>This is followed by a flattened <code>BPicture</code> object.</td></tr></table>
+};</pre>
+<p>This is followed by a flattened <code>BPicture</code> object.</p>
 <h4>Removing a Printer</h4>
 <p>With the Printers preference application a printer can be removed. This deletes the printer folder from <code>B_USER_PRINTERS_DIRECTORY</code> if no pending print jobs exist.</p>
 <h4>Uninstalling a Printer Driver</h4>

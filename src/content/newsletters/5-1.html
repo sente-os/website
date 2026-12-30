@@ -83,7 +83,7 @@ the converters, then measure the phase difference with an oscilloscope.
 Make sure that the period of the input signal is greater than the buffer
 playback time. A very simple loopback program is available at
 &lt;ftp://ftp.be.com/pub/samples /drivers/multiaudio_test.zip</p><hr><h2 id="DevWorkshop5-1">Developers' Workshop: BeOS Driver FAQs (Part 2)</h2><p class="by">By Michael Morrissey</p><p>You can find the first part of this article here:
-<a href="/knowledge/newsletters/4-51/#DevWorkshop4-51">Developers' Workshop: BeOS Driver FAQs (Part 1)</a></p><p>BeOS Driver FAQs Continued</p><table class="questions"><tbody><tr><td><h4 id="id446725">1. How do I write a driver for:</h4></td></tr><tr><td>Q:</td><td><p>a sound card?</p></td></tr><tr><td>A:</td><td><p>You need to write a kernel driver that implements one of Be's audio
+<a href="/knowledge/newsletters/4-51/#DevWorkshop4-51">Developers' Workshop: BeOS Driver FAQs (Part 1)</a></p><p>BeOS Driver FAQs Continued</p><table class="questions"><tbody><tr><td colspan="2"><h4 id="id446725">1. How do I write a driver for:</h4></td></tr><tr><td>Q:</td><td><p>a sound card?</p></td></tr><tr><td>A:</td><td><p>You need to write a kernel driver that implements one of Be's audio
 device ioctl opcode protocols. The protocol used up through R4.5.x is
 deprecated, but the preferred multichannel protocol (defined in
 <code>multi_audio.h</code>) is not
@@ -112,7 +112,7 @@ mathias@be.com.</p></td></tr><tr><td>Q:</td><td><p>a network interface card?</p>
 in this FAQ) and a user space add-on to the Net Server. Consult the
 EtherPCI sample code &lt;ftp://ftp.be.com/pub/samples/drivers/EtherPCI.zip&gt;,
 or <code>/boot/optional/sample-code/drivers/EtherPCI/</code>
-if you installed the optional sample code from the BeOS CD.</p></td></tr><tr><td><h4 id="id465257">2. File Systems</h4></td></tr><tr><td>Q:</td><td><p>What is a file system?</p></td></tr><tr><td>A:</td><td><p>A good general definition of a file system is found in Dominic's book
+if you installed the optional sample code from the BeOS CD.</p></td></tr><tr><td colspan="2"><h4 id="id465257">2. File Systems</h4></td></tr><tr><td>Q:</td><td><p>What is a file system?</p></td></tr><tr><td>A:</td><td><p>A good general definition of a file system is found in Dominic's book
 "Practical File System Design With the Be File System," on pg. 7:</p><p>A file system is a way to organize, store, retrieve, and manage
 information on a permanent storage medium such as a disk.</p><p>In BeOS parlance, a file system is a kernel add-on that can translate
 between the kernel's abstract notion of a file system and the
@@ -126,7 +126,7 @@ Being Paranoid</a>".</p></td></tr><tr><td>Q:</td><td><p>Where do file systems li
 File systems users add after installing BeOS should be placed in
 <code>/boot/home/config/add-ons/kernel/drivers/bin/</code> because the
 <code>/boot/beos/system/</code> hierarchy should not be modified.</p></td></tr><tr><td>Q:</td><td><p>Where can I find file system sample code?</p></td></tr><tr><td>A:</td><td><p>In optional/sample-code/add-ons/ if installed, or at
-&lt;ftp://ftp.be.com/pub/samples/add-ons/&gt;.</p></td></tr><tr><td><h4 id="id465357">3. Life in Kernel Space</h4></td></tr><tr><td>Q:</td><td><p>What is kernel space vs. user space?</p></td></tr><tr><td>A:</td><td><p>Kernel space refers to the runtime environment of the kernel,
+&lt;ftp://ftp.be.com/pub/samples/add-ons/&gt;.</p></td></tr><tr><td colspan="2"><h4 id="id465357">3. Life in Kernel Space</h4></td></tr><tr><td>Q:</td><td><p>What is kernel space vs. user space?</p></td></tr><tr><td>A:</td><td><p>Kernel space refers to the runtime environment of the kernel,
 particularly the fact that the CPU is in supervisor mode. Code running in
 supervisor mode can do things that can't be done from user mode, such as
 manage interrupts or access any virtual address. Since drivers, modules,

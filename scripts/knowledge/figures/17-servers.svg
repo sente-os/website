@@ -1,0 +1,26 @@
+<svg viewBox="0 0 600 314" style="max-width: 600px; min-width: 480px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="17-servers-title 17-servers-desc">
+  <title id="17-servers-title">The app_server and what it works with</title>
+  <desc id="17-servers-desc">BApplication is connected to BWindow and BView beside it, and to the Input Server, the app_server and the registrar below. BWindow and BView are connected to the app_server too. The app_server is connected to the Input Server and the registrar beside it, and to the Video Card below.</desc>
+  <path d="M151 31 L449 31" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M151 191 L449 191" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M300 56 L300 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M75 56 L260 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M525 56 L340 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M260 56 L75 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M340 56 L525 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M300 216 L300 266" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <rect x="1" y="8" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="76.0" y="36.0" font-size="14" fill="#161412" text-anchor="middle">BWindow</text>
+  <rect x="220" y="8" width="160" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="300.0" y="36.0" font-size="14" fill="#161412" text-anchor="middle">BApplication</text>
+  <rect x="449" y="8" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="524.0" y="36.0" font-size="14" fill="#161412" text-anchor="middle">BView</text>
+  <rect x="1" y="168" width="150" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="76.0" y="196.0" font-size="14" fill="#161412" text-anchor="middle">Input Server</text>
+  <rect x="220" y="168" width="160" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="300.0" y="196.0" font-size="14" fill="#161412" text-anchor="middle">app_server</text>
+  <rect x="449" y="168" width="150" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="524.0" y="196.0" font-size="14" fill="#161412" text-anchor="middle">registrar</text>
+  <rect x="225" y="266" width="150" height="46" rx="3" fill="#161412" stroke="#161412"/>
+  <text x="300.0" y="294.0" font-size="14" fill="#f7f2e8" text-anchor="middle">Video Card</text>
+</svg>

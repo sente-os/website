@@ -1,0 +1,45 @@
+<svg viewBox="0 0 672 310" style="max-width: 672px; min-width: 600px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="32-queue-title 32-queue-desc">
+  <title id="32-queue-title">The Thread Queue</title>
+  <desc id="32-queue-desc">The queue is an array of slots. After inserting the idle thread, the first slot holds &amp;idle, the rest are NULL, and ThreadNext points at the second. After inserting several more threads, the first three hold &amp;idle, &amp;thread1 and &amp;thread2, the rest are NULL, and ThreadNext points at the fourth.</desc>
+  <defs><marker id="32-b-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8f877b"/></marker></defs>
+  <text x="0" y="16" font-size="16" fill="#161412" font-weight="500">Thread Queue</text>
+  <text x="0" y="36" font-size="14" fill="#615a53">After inserting the idle thread</text>
+  <rect x="120" y="52" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="210.0" y="71.5" font-size="14" fill="#161412" text-anchor="middle">&amp;idle</text>
+  <rect x="120" y="84" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="103.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="116" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="135.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="148" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="167.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="180" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="199.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="212" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="231.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="244" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="263.5" font-size="14" fill="#615a53" text-anchor="middle">. . .</text>
+  <rect x="120" y="276" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="295.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <text x="0" y="103.5" font-size="14" fill="#161412">ThreadNext</text>
+  <path d="M78 98.5 L115 98.5" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#32-b-head)"/>
+  <text x="370" y="16" font-size="16" fill="#161412" font-weight="500">Thread Queue</text>
+  <text x="370" y="36" font-size="14" fill="#615a53">After inserting several more threads</text>
+  <rect x="490" y="52" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="580.0" y="71.5" font-size="14" fill="#161412" text-anchor="middle">&amp;idle</text>
+  <rect x="490" y="84" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="580.0" y="103.5" font-size="14" fill="#161412" text-anchor="middle">&amp;thread1</text>
+  <rect x="490" y="116" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="580.0" y="135.5" font-size="14" fill="#161412" text-anchor="middle">&amp;thread2</text>
+  <rect x="490" y="148" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="167.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="490" y="180" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="199.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="490" y="212" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="231.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="490" y="244" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="263.5" font-size="14" fill="#615a53" text-anchor="middle">. . .</text>
+  <rect x="490" y="276" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="295.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <text x="370" y="167.5" font-size="14" fill="#161412">ThreadNext</text>
+  <path d="M448 162.5 L485 162.5" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#32-b-head)"/>
+</svg>

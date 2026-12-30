@@ -1,8 +1,6 @@
 <h2 id="re-on-languages">Re: On Languages</h2><p class="by">By Matthijs Hollemans</p>
 <blockquote><pre>&gt; [...] I came to the conclusion that we needed to build
-
 &gt; a language that was different. [...] The first criteria
-
 &gt; is that it can not be tied only to text files.</pre></blockquote>
 <p>I quoted the above from one of Michael Phipps's recent newsletter articles.
 
@@ -41,29 +39,17 @@ C++ snippet looks like this:</p>
 
 of the expression, rendered in fine ASCII art for your viewing pleasure:</p>
 <blockquote><pre>       +----------+
-
        |  assign  |
-
        +----------+
-
         /        \
-
        /          \
-
 +------------+   +----------+
-
 | variable a |   | multiply |
-
 +------------+   +----------+
-
                   /        \
-
                  /          \
-
         +------------+   +------------+
-
         | variable b |   | constant 4 |
-
         +------------+   +------------+</pre></blockquote>
 <p>When you compile the C++ snippet above, the compiler first parses your
 
@@ -177,25 +163,15 @@ anything. Eidola doesn't care whether you write a conditional construct as:</p>
 <blockquote><pre>IF a &lt;&gt; b THEN ...</pre></blockquote>
 <p>...or:</p>
 <blockquote><pre>              |
-
               |
-
      +----------------+
-
     /                  \   no
-
    &lt;  a not equal to b  &gt;------ ...
-
     \                  /
-
      +----------------+
-
              |
-
              | yes
-
              |
-
             ...</pre></blockquote>
 <p>All Eidola needs is a compatible "notation". Think of notations as plug-ins
 
@@ -218,9 +194,7 @@ of those--are easiest to type in as:</p>
 <blockquote><pre class="cpp">a = 2 * 3.14 / b;</pre></blockquote>
 <p>...but are more readable as:</p>
 <blockquote><pre>     2 * 3.14
-
 a = ----------
-
         b</pre></blockquote>
 <p>Each notation plug-in allows you to view and edit the source code in a
 

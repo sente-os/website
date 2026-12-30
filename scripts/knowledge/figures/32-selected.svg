@@ -1,0 +1,31 @@
+<svg viewBox="0 0 528 96" style="max-width: 528px; min-width: 440px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="32-selected-title 32-selected-desc">
+  <title id="32-selected-title">One thread is selected to run</title>
+  <desc id="32-selected-desc">The threads in a row, A, B, C, D and so on to Z. An arrow points at D: thread D is selected to run.</desc>
+  <defs><marker id="32-a-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8f877b"/></marker></defs>
+  <rect x="1" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="21.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">A</text>
+  <rect x="45" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="65.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">B</text>
+  <rect x="89" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="109.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">C</text>
+  <rect x="133" y="1" width="40" height="36" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="153.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">D</text>
+  <rect x="177" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="197.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="221" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="241.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="265" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="285.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="309" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="329.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="353" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="373.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="397" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="417.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="441" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="461.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="485" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="505.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">Z</text>
+  <path d="M153 68 L153 42" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#32-a-head)"/>
+  <text x="133" y="88" font-size="14" fill="#161412">(Thread 'D' is selected to run)</text>
+</svg>

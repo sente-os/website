@@ -584,7 +584,17 @@
     & pre a {
       color: inherit;
     }
-    & > table {
+    /* A drawing shrinks until its words would be too small, then scrolls. */
+    & .drawing {
+      margin-block: 8px;
+      overflow-x: auto;
+      & svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    }
+    & table {
       width: 100%;
       font-size: 14px;
       & :is(th, td) {
@@ -666,6 +676,21 @@
     & :is(li, td) :is(ul, ol) {
       padding-left: 24px;
       list-style: disc;
+    }
+    /* A quotation, over whose words it is. */
+    & .quote {
+      display: table;
+      border-collapse: separate;
+      font-size: inherit;
+      padding-left: 16px;
+      border-left: 1px solid var(--rule);
+    }
+    & .quote :is(td, td:first-child) {
+      width: auto;
+      padding-block: 0;
+      border: 0;
+      font-size: inherit;
+      color: inherit;
     }
     & .questions :is(td, td:first-child) {
       border: 0;

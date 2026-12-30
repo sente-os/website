@@ -22,7 +22,49 @@ Currently, there still are some limitations, which are:</p>
 <h3>The code</h3>
 <p>Ffmpeg is coded in C, but the code has some object-oriented aspects within that makes it a pleasure, to an extent.
 The project is devided into several parts, as shown here:</p>
-<table><tr><td>specific handlers<br>(contained in libs)</td><td>audio<br>grab</td><td>video<br>grab</td><td>protocol<br>handler</td><td></td><td>mux /<br>demux</td><td>...</td><td></td><td>mpeg1<br>codec</td><td>mpeg4<br>codec</td><td>AC3<br>codec</td><td>...</td><td></td></tr><tr><td>libraries</td><td>libav</td><td>libavcodec</td></tr><tr><td></td></tr><tr><td>binaries</td><td></td><td>ffmpeg</td></tr><tr><td>ffserver</td><td></td></tr></table>
+<figure class="drawing" tabindex="0">
+<svg viewBox="0 0 720 188" style="max-width: 720px; min-width: 600px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="16-ffmpeg-title 16-ffmpeg-desc">
+  <title id="16-ffmpeg-title">ffmpeg architecture</title>
+  <desc id="16-ffmpeg-desc">Two libraries hold the specific handlers. libav has audio grab, video grab, the protocol handler, mux and demux, and more; libavcodec has the mpeg1, mpeg4 and AC3 codecs, and more. The binary ffmpeg uses libavcodec and libav from part of the protocol handlers on; ffserver uses all of libav and the mpeg1 codec.</desc>
+  <text x="0" y="24" font-size="14" fill="#615a53">specific handlers</text>
+  <text x="0" y="42" font-size="14" fill="#615a53">(contained in libs)</text>
+  <text x="0" y="89" font-size="14" fill="#615a53">libraries</text>
+  <text x="0" y="158" font-size="14" fill="#615a53">binaries</text>
+  <rect x="131" y="1" width="59" height="56" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="160.5" y="25.0" font-size="14" fill="#161412" text-anchor="middle">audio</text>
+  <text x="160.5" y="43.0" font-size="14" fill="#161412" text-anchor="middle">grab</text>
+  <rect x="193" y="1" width="59" height="56" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="222.5" y="25.0" font-size="14" fill="#161412" text-anchor="middle">video</text>
+  <text x="222.5" y="43.0" font-size="14" fill="#161412" text-anchor="middle">grab</text>
+  <rect x="255" y="1" width="95" height="56" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="302.5" y="25.0" font-size="14" fill="#161412" text-anchor="middle">protocol</text>
+  <text x="302.5" y="43.0" font-size="14" fill="#161412" text-anchor="middle">handler</text>
+  <rect x="353" y="1" width="71" height="56" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="388.5" y="25.0" font-size="14" fill="#161412" text-anchor="middle">mux /</text>
+  <text x="388.5" y="43.0" font-size="14" fill="#161412" text-anchor="middle">demux</text>
+  <rect x="427" y="1" width="33" height="56" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="443.5" y="34.0" font-size="14" fill="#161412" text-anchor="middle">...</text>
+  <rect x="463" y="1" width="67" height="56" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="496.5" y="25.0" font-size="14" fill="#161412" text-anchor="middle">mpeg1</text>
+  <text x="496.5" y="43.0" font-size="14" fill="#161412" text-anchor="middle">codec</text>
+  <rect x="533" y="1" width="67" height="56" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="566.5" y="25.0" font-size="14" fill="#161412" text-anchor="middle">mpeg4</text>
+  <text x="566.5" y="43.0" font-size="14" fill="#161412" text-anchor="middle">codec</text>
+  <rect x="603" y="1" width="67" height="56" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="636.5" y="25.0" font-size="14" fill="#161412" text-anchor="middle">AC3</text>
+  <text x="636.5" y="43.0" font-size="14" fill="#161412" text-anchor="middle">codec</text>
+  <rect x="673" y="1" width="44" height="56" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="695.0" y="34.0" font-size="14" fill="#161412" text-anchor="middle">...</text>
+  <rect x="131" y="61" width="328" height="46" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="295.0" y="89.0" font-size="14" fill="#161412" text-anchor="middle">libav</text>
+  <rect x="463" y="61" width="254" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="590.0" y="89.0" font-size="14" fill="#161412" text-anchor="middle">libavcodec</text>
+  <rect x="338" y="119" width="379" height="32" rx="3" fill="#161412" stroke="#161412"/>
+  <text x="527.5" y="140.0" font-size="14" fill="#f7f2e8" text-anchor="middle">ffmpeg</text>
+  <rect x="131" y="155" width="398" height="32" rx="3" fill="#161412" stroke="#161412"/>
+  <text x="330.0" y="176.0" font-size="14" fill="#f7f2e8" text-anchor="middle">ffserver</text>
+</svg>
+</figure>
 <h3>Figure: ffmpeg architecture</h3>
 <p>Each library defines a set of C structures that a handler may fill with names, mime types it supports,
 and functions it provides to open, close... read, write, or decode and encode.

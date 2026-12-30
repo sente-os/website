@@ -27,6 +27,7 @@ The scripts are TypeScript, which Node runs as it is, but for `cards.sh`:
 | the logo | `node scripts/logo.ts` |
 | the Be Newsletters, from a folder of their pages on haiku-os.org | `node scripts/knowledge/newsletters.ts <folder>` |
 | the OpenBeOS Newsletters, from a folder of their pages on haiku-os.org | `node scripts/knowledge/openbeos.ts <folder>` |
+| a diagram of the OpenBeOS Newsletters, `scripts/knowledge/figures/*.svg` | the same `openbeos.ts`, which puts it in its issue |
 | the examples in Knowledge, `scripts/knowledge/examples.cpp` | `scripts/knowledge/examples.sh`, with the workbench's guest and the screenshots guest up |
 | an app's name, line, icon or hero, or the logo | `scripts/cards.sh` |
 
@@ -42,7 +43,7 @@ picture of it, is taken again.
 | `src/content/` | all that is written once: `apps.ts`, `shots.ts` (each picture's title and description), `credits.ts`, `site.ts` |
 | `src/content/newsletters.ts`, `src/content/newsletters/` | the guide to the Be Newsletters; the issues, made by the script and never edited: their licence allows no change to a word, and no use for money, so nothing on their pages asks for any |
 | `src/content/resources.ts` | the links on Knowledge's *Resources*; one that is dead or no longer kept up is taken out, and `checked` is the day all were last opened |
-| `src/content/openbeos/` | the OpenBeOS Newsletters, made by their script and never edited; Haiku states no licence for them, so each page credits Haiku, Inc. and the authors and links to the original. Haiku last changed them in September 2021 |
+| `src/content/openbeos/` | the OpenBeOS Newsletters, made by their script and never edited; a diagram the original made of table cells or characters is drawn again, in SVG, but a Be Newsletter’s never is, by its licence; Haiku states no licence for them, so each page credits Haiku, Inc. and the authors and links to the original. Haiku last changed them in September 2021 |
 | `src/content/knowledge.ts`, `src/content/knowledge/` | Knowledge's documents and the order of their chapters; each chapter's text, in MDX |
 | `src/lib/` | `releases.ts` reads each app's release from GitHub, `schema.ts` tells search engines what a page is, `search.ts` writes the index the finder searches in Knowledge, with Pagefind, from the built pages: `make dev` has none, so try it with `make serve`. A page is in it once its text has `data-document` |
 | `src/styles/site.css` | the tokens, the type and the two splits; and, drawn whole, what is Haiku's or Sente's own, as a window or a fan |

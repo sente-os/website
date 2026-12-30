@@ -140,7 +140,39 @@ Since computers can switch between threads very quickly, it gives the impression
 static individual frames). Hopefully, the selection method results in all the threads being allowed their "fair share"
 of the CPU (whatever that means).</p>
 <blockquote><h4>Pool of Waiting Threads</h4>
-<table><tr><td><table><tr><th>A</th><th>B</th><th>C</th><th>D</th><th>.</th><th>.</th><th>.</th><th>.</th><th>.</th><th>.</th><th>.</th><th>Z</th></tr></table></td></tr><tr><td><table><tr><th></th><th></th><th></th><th>^</th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th></tr></table></td></tr><tr><td><table><tr><th></th><th></th><th>(Thread 'D' is selected to run)</th></tr></table></td></tr></table></blockquote>
+<figure class="drawing" tabindex="0">
+<svg viewBox="0 0 528 96" style="max-width: 528px; min-width: 440px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="32-selected-title 32-selected-desc">
+  <title id="32-selected-title">One thread is selected to run</title>
+  <desc id="32-selected-desc">The threads in a row, A, B, C, D and so on to Z. An arrow points at D: thread D is selected to run.</desc>
+  <defs><marker id="32-a-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8f877b"/></marker></defs>
+  <rect x="1" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="21.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">A</text>
+  <rect x="45" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="65.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">B</text>
+  <rect x="89" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="109.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">C</text>
+  <rect x="133" y="1" width="40" height="36" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="153.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">D</text>
+  <rect x="177" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="197.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="221" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="241.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="265" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="285.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="309" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="329.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="353" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="373.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="397" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="417.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="441" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="461.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">.</text>
+  <rect x="485" y="1" width="40" height="36" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="505.0" y="24.0" font-size="14" fill="#161412" text-anchor="middle">Z</text>
+  <path d="M153 68 L153 42" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#32-a-head)"/>
+  <text x="133" y="88" font-size="14" fill="#161412">(Thread 'D' is selected to run)</text>
+</svg>
+</figure></blockquote>
 <p>Once you try to start filling in the details for this basic idea, however, things get complicated very quickly.
 Which threads get to go first (i.e. how should they be ordered)?
 How long should each run last? Do some threads need to run longer or more often than others?
@@ -290,11 +322,53 @@ the idle thread is created and inserted, so at least that pointer will always be
 <p>A global index called 'ThreadNext' is used to keep track of the location in the queue. As each thread
 is scheduled, the index is incremented. When it hits the maximum array slot, it just wraps around to index 0.
 This makes the array behave as a circular queue.</p>
-<table><tr><td><h3>Thread Queue</h3>
-<h4>After inserting the idle thread</h4>
-<table><tr><td><table><tr><td></td></tr><tr><td><strong>ThreadNext -&gt;</strong></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr></table></td><td><table><tr><td><strong>   &amp;idle</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>. . .</strong></td></tr><tr><td><strong>   NULL</strong></td></tr></table></td></tr></table></td><td></td><td><h3>Thread Queue</h3>
-<h4>After inserting several more threads</h4>
-<table><tr><td><table><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td><strong>ThreadNext -&gt;</strong></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr></table></td><td><table><tr><td><strong>   &amp;idle</strong></td></tr><tr><td><strong>   &amp;thread1</strong></td></tr><tr><td><strong>   &amp;thread2</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>   NULL</strong></td></tr><tr><td><strong>. . .</strong></td></tr><tr><td><strong>   NULL</strong></td></tr></table></td></tr></table></td></tr></table>
+<figure class="drawing" tabindex="0">
+<svg viewBox="0 0 672 310" style="max-width: 672px; min-width: 600px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="32-queue-title 32-queue-desc">
+  <title id="32-queue-title">The Thread Queue</title>
+  <desc id="32-queue-desc">The queue is an array of slots. After inserting the idle thread, the first slot holds &amp;idle, the rest are NULL, and ThreadNext points at the second. After inserting several more threads, the first three hold &amp;idle, &amp;thread1 and &amp;thread2, the rest are NULL, and ThreadNext points at the fourth.</desc>
+  <defs><marker id="32-b-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8f877b"/></marker></defs>
+  <text x="0" y="16" font-size="16" fill="#161412" font-weight="500">Thread Queue</text>
+  <text x="0" y="36" font-size="14" fill="#615a53">After inserting the idle thread</text>
+  <rect x="120" y="52" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="210.0" y="71.5" font-size="14" fill="#161412" text-anchor="middle">&amp;idle</text>
+  <rect x="120" y="84" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="103.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="116" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="135.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="148" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="167.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="180" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="199.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="212" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="231.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="120" y="244" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="263.5" font-size="14" fill="#615a53" text-anchor="middle">. . .</text>
+  <rect x="120" y="276" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="295.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <text x="0" y="103.5" font-size="14" fill="#161412">ThreadNext</text>
+  <path d="M78 98.5 L115 98.5" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#32-b-head)"/>
+  <text x="370" y="16" font-size="16" fill="#161412" font-weight="500">Thread Queue</text>
+  <text x="370" y="36" font-size="14" fill="#615a53">After inserting several more threads</text>
+  <rect x="490" y="52" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="580.0" y="71.5" font-size="14" fill="#161412" text-anchor="middle">&amp;idle</text>
+  <rect x="490" y="84" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="580.0" y="103.5" font-size="14" fill="#161412" text-anchor="middle">&amp;thread1</text>
+  <rect x="490" y="116" width="180" height="29" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="580.0" y="135.5" font-size="14" fill="#161412" text-anchor="middle">&amp;thread2</text>
+  <rect x="490" y="148" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="167.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="490" y="180" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="199.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="490" y="212" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="231.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <rect x="490" y="244" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="263.5" font-size="14" fill="#615a53" text-anchor="middle">. . .</text>
+  <rect x="490" y="276" width="180" height="29" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="580.0" y="295.5" font-size="14" fill="#615a53" text-anchor="middle">NULL</text>
+  <text x="370" y="167.5" font-size="14" fill="#161412">ThreadNext</text>
+  <path d="M448 162.5 L485 162.5" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#32-b-head)"/>
+</svg>
+</figure>
 <h3>The Scheduler</h3>
 <p>The scheduler is invoked regularly, via a timer interrupt. At that point (except for the very first schedule call),
 there will be a currently running thread. This thread must be stopped, and another thread selected to run (altho,

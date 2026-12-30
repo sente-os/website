@@ -71,7 +71,9 @@ function convert(source: string) {
       [start, close] = [lang ? `<pre class="${lang}">` : "<pre>", "</pre>"];
     } else if (kept.has(tag) && !(tag === "code" && (inside("code") || inside("pre")))) {
       const questions = tag === "table" && attribute(token, "summary") === "Q and A Set";
-      [start, close] = [questions ? '<table class="questions">' : `<${tag}>`, single.has(tag) ? "" : `</${tag}>`];
+      const quote = tag === "table" && name === "blockquote";
+      const span = attribute(token, "colspan");
+      [start, close] = [questions ? '<table class="questions">' : quote ? '<table class="quote">' : span ? `<${tag} colspan="${span}">` : `<${tag}>`, single.has(tag) ? "" : `</${tag}>`];
     }
     out.push(start);
     if (!token.endsWith("/>") && !single.has(tag)) open.push({ tag, close });

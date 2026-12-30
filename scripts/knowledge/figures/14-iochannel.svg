@@ -1,0 +1,18 @@
+<svg viewBox="0 0 600 172" style="max-width: 600px; min-width: 440px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="14-iochannel-title 14-iochannel-desc">
+  <title id="14-iochannel-title">An iochannel</title>
+  <desc id="14-iochannel-desc">The client's output is connected to the server's input, and the server's output to the client's input, as if by a pair of crossed wires.</desc>
+  <defs><marker id="14-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8f877b"/></marker></defs>
+  <text x="61" y="14" font-size="14" fill="#615a53" text-anchor="middle">client side</text>
+  <text x="539" y="14" font-size="14" fill="#615a53" text-anchor="middle">server side</text>
+  <path d="M121 56 L230 56 L370 146 L473 146" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#14-head)"/>
+  <path d="M479 56 L370 56 L230 146 L127 146" fill="none" stroke="#f7f2e8" stroke-width="7"/>
+  <path d="M479 56 L370 56 L230 146 L127 146" fill="none" stroke="#8f877b" stroke-width="1.5" marker-end="url(#14-head)"/>
+  <rect x="1" y="32" width="120" height="48" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="61.0" y="61.0" font-size="14" fill="#161412" text-anchor="middle">output</text>
+  <rect x="1" y="122" width="120" height="48" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="61.0" y="151.0" font-size="14" fill="#161412" text-anchor="middle">input</text>
+  <rect x="479" y="32" width="120" height="48" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="539.0" y="61.0" font-size="14" fill="#161412" text-anchor="middle">output</text>
+  <rect x="479" y="122" width="120" height="48" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="539.0" y="151.0" font-size="14" fill="#161412" text-anchor="middle">input</text>
+</svg>

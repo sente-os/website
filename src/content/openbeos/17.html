@@ -19,34 +19,34 @@ Imagine the mess there'd be if every running application were attempting to writ
 Even with semaphores, it wouldn't be pretty. The only bigger mess would probably be the general Windows API, but I digress.</p>
 <p>Knowing who actually needs the app_server better helps us understand how it works.
 Below is an illustration of who actually needs to talk to the server:</p>
-<pre>                        ___________________
-      ______________   |                   |   ______________ 
-     |              |  |                   |  |              |
-     |   BWindow    |--|   BApplication    |--|    BView     |
-     |______________|  |                   |  |______________|
-                \      |___________________|      /
-                 \      /        |        \      /
-                  \    /         |         \    /
-                   \  /          |          \  /
-                    \/           |           \/
-                    /\           |           /\
-                   /  \          |          /  \
-                  /    \         |         /    \ 
-                 /      \        |        /      \ 
-                /       _\_______|_______/_       \
-      _________/____   |                   |   ____\_________
-     |              |  |                   |  |              |
-     | Input Server |--|    app_server     |--|  registrar   |
-     |______________|  |                   |  |______________|
-                       |___________________|
-                                 |
-                                 |
-                                 |
-                                 |
-                          _______|_______
-                         |               |
-                         |  Video Card   |
-                         |_______________|</pre>
+<figure class="drawing" tabindex="0">
+<svg viewBox="0 0 600 314" style="max-width: 600px; min-width: 480px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="17-servers-title 17-servers-desc">
+  <title id="17-servers-title">The app_server and what it works with</title>
+  <desc id="17-servers-desc">BApplication is connected to BWindow and BView beside it, and to the Input Server, the app_server and the registrar below. BWindow and BView are connected to the app_server too. The app_server is connected to the Input Server and the registrar beside it, and to the Video Card below.</desc>
+  <path d="M151 31 L449 31" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M151 191 L449 191" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M300 56 L300 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M75 56 L260 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M525 56 L340 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M260 56 L75 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M340 56 L525 166" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M300 216 L300 266" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <rect x="1" y="8" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="76.0" y="36.0" font-size="14" fill="#161412" text-anchor="middle">BWindow</text>
+  <rect x="220" y="8" width="160" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="300.0" y="36.0" font-size="14" fill="#161412" text-anchor="middle">BApplication</text>
+  <rect x="449" y="8" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="524.0" y="36.0" font-size="14" fill="#161412" text-anchor="middle">BView</text>
+  <rect x="1" y="168" width="150" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="76.0" y="196.0" font-size="14" fill="#161412" text-anchor="middle">Input Server</text>
+  <rect x="220" y="168" width="160" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="300.0" y="196.0" font-size="14" fill="#161412" text-anchor="middle">app_server</text>
+  <rect x="449" y="168" width="150" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="524.0" y="196.0" font-size="14" fill="#161412" text-anchor="middle">registrar</text>
+  <rect x="225" y="266" width="150" height="46" rx="3" fill="#161412" stroke="#161412"/>
+  <text x="300.0" y="294.0" font-size="14" fill="#f7f2e8" text-anchor="middle">Video Card</text>
+</svg>
+</figure>
 <p><em>Hey, what's that "registrar" thingy?</em>
 More perceptive readers may have noticed a part in the diagram which has had pretty much no documentation or discussion: the registrar.
 In fact, the only way you can even know that it is even running is by a ps command under the Terminal.</p>
@@ -55,34 +55,35 @@ If the app_server crashes, the registrar will be the only program left.
 It handles the MIME database, maintains a list of running applications, broadcasts system messages, does shutdown procedures, etc.</p>
 <h3>A Well-Oiled Machine</h3>
 <p>The figure below depicts the major parts of the server and which interacts with which.</p>
-<pre>                         _________________ 
-                        |                 |
-                        |  Main Threads   |
-                        |_________________|
-                           /     |     \ 
-                          /      |      \
-                         /       |       \
-                        /  ______|______  \   _____________ 
-                       /  |             |  \ |             |
-                      /   |  ServerApp  |   \|  Graphics   | 
-                     /    |_____________|   /|   Module    |
-                    /            |         / |_____________|
-                   /             |        /          /
-         _________/____          |       /          /
-        |              |         |      /          /
-        |   Desktop    |         |     /          /
-        |______________|  _______|____/__        /
-                 \       |               |      /
-                  \      | ServerWindow  |     /
-                   \     |_______________|    /
-                    \        /               /
-                     \      /               /
-                      \    /               /
-                       \  /               /
-                  ______\/_____       ___/__________
-                 |             |     |              |
-                 |   Layer     |-----|  Decorator   |
-                 |_____________|     |______________|</pre>
+<figure class="drawing" tabindex="0">
+<svg viewBox="0 0 600 338" style="max-width: 600px; min-width: 480px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="17-inside-title 17-inside-desc">
+  <title id="17-inside-title">Inside the app_server</title>
+  <desc id="17-inside-desc">The Main Threads are connected to the Desktop, the ServerApp and the Graphics Module. The ServerApp is connected to the ServerWindow, and so is the Graphics Module, which is connected to the Decorator too. The Desktop and the ServerWindow are connected to the Layer, and the Layer to the Decorator.</desc>
+  <path d="M260 47 L75 190" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M300 47 L300 190" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M340 47 L449 100" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M449 124 L340 190" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M525 136 L450 290" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M75 237 L190 290" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M280 237 L230 290" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <path d="M285 313 L375 313" fill="none" stroke="#8f877b" stroke-width="1.5"/>
+  <rect x="220" y="1" width="160" height="46" rx="3" fill="#f1dfb4" stroke="#d9bb74"/>
+  <text x="300.0" y="29.0" font-size="14" fill="#161412" text-anchor="middle">Main Threads</text>
+  <rect x="225" y="90" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="300.0" y="118.0" font-size="14" fill="#161412" text-anchor="middle">ServerApp</text>
+  <rect x="449" y="90" width="150" height="46" rx="3" fill="#d3dde5" stroke="#9fb5c8"/>
+  <text x="524.0" y="109.0" font-size="14" fill="#161412" text-anchor="middle">Graphics</text>
+  <text x="524.0" y="127.0" font-size="14" fill="#161412" text-anchor="middle">Module</text>
+  <rect x="1" y="190" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="76.0" y="218.0" font-size="14" fill="#161412" text-anchor="middle">Desktop</text>
+  <rect x="225" y="190" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="300.0" y="218.0" font-size="14" fill="#161412" text-anchor="middle">ServerWindow</text>
+  <rect x="135" y="290" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="210.0" y="318.0" font-size="14" fill="#161412" text-anchor="middle">Layer</text>
+  <rect x="375" y="290" width="150" height="46" rx="3" fill="#ebe5d9" stroke="#cfc7b9"/>
+  <text x="450.0" y="318.0" font-size="14" fill="#161412" text-anchor="middle">Decorator</text>
+</svg>
+</figure>
 <p>Notice that Windows and Applications have a counterpart in the server.
 Views, such as Buttons, Checkboxes, etc. have a counterpart in the Layer object.
 Each has a distinct resemblance to the "regular" version, but with significant changes to learn how to play nice-nice with each other.</p>

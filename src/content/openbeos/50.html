@@ -58,8 +58,10 @@
 <p>Sends a message of the specified priority to the syslog daemon.</p></li><li><code>int setlogmask_team(int priorityMask)</code>
 <p>Use the LOG_MASK() macro to build a mask of priorities to show. All 
                         messages of other priorities will be discarded. Example uses:</p>
-<table><tr><td></td><td><code>setlogmask_team(LOG_MASK(LOG_WARNING));</code></td></tr><tr><td></td><td></td><td><em>// all messages of priority LOG_WARNING will be shown</em></td></tr></table>
-<table><tr><td></td><td><code>setlogmask_team(LOG_MASK(LOG_ERR + 1) - 1);</code></td></tr><tr><td></td><td></td><td><em>// all messages with a priority level higher than LOG_ERR will be shown</em></td></tr></table></li></ul>
+<p><code>setlogmask_team(LOG_MASK(LOG_WARNING));</code></p>
+<p><em>// all messages of priority LOG_WARNING will be shown</em></p>
+<p><code>setlogmask_team(LOG_MASK(LOG_ERR + 1) - 1);</code></p>
+<p><em>// all messages with a priority level higher than LOG_ERR will be shown</em></p></li></ul>
 <h4>Thread functions</h4>
 <p>The POSIX API and the thread specific Be API behave exactly in the same way; 
         the <code>*_thread()</code> functions just clobber the global namespace :). 
