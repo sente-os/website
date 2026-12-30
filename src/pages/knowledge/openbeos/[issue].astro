@@ -22,7 +22,6 @@ if (!text) throw new Error(`There is no text of issue ${issue.id}`);
 <Issue
   {...Astro.props}
   name="OpenBeOS Newsletter"
-  says={`Issue ${issue.id}.`}
   list={{ title: openbeos.title, href: "/knowledge/openbeos/" }}
   at="/knowledge/openbeos/"
   text={text}
