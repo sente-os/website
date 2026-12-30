@@ -17,7 +17,9 @@ await Promise.all(
         .extract({ left, top, width, height }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       // One cut with its frame has the wall beside its tab, which is not its own.
       if (rest[4] === "wall") for (let i = 0; i < data.length; i += 4) if (wall.every((c, n) => data[i + n] === c)) data[i + 3] = 0;
-      await sharp(data, { raw: info }).png({ compressionLevel: 9 }).toFile(join(to, `${name}.png`));
+      const cut = sharp(data, { raw: info });
+      // A cursor's hot spot is not its middle: only the cursor is kept, for the page to centre.
+      await (name.startsWith("cursor-") ? cut.trim() : cut).png({ compressionLevel: 9 }).toFile(join(to, `${name}.png`));
     }),
   ),
 );

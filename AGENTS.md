@@ -28,7 +28,7 @@ The scripts are TypeScript, which Node runs as it is, but for `cards.sh`:
 | the Be Newsletters, from a folder of their pages on haiku-os.org, and `Issue23.html` from the copy of be.com that `lost` names in `newsletters.ts` | `node scripts/knowledge/newsletters.ts <folder>` |
 | the OpenBeOS Newsletters, from a folder of their pages on haiku-os.org | `node scripts/knowledge/openbeos.ts <folder>` |
 | a diagram of the OpenBeOS Newsletters, `scripts/knowledge/figures/*.svg` | the same `openbeos.ts`, which puts it in its issue |
-| the examples in Knowledge, `scripts/knowledge/examples.cpp` | `scripts/knowledge/examples.sh`, with the workbench's guest and the screenshots guest up |
+| the examples in Knowledge, `scripts/knowledge/examples.cpp` | `scripts/knowledge/examples.sh`, with the workbench's guest and the screenshots guest up; those of Haiku's own programs, as Deskbar, Tracker and Terminal, are taken by hand in the screenshots guest, with none of our apps in sight |
 | an app's name, line, icon or hero, or the logo | `scripts/cards.sh` |
 
 What they write is never edited by hand.

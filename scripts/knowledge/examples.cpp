@@ -13,6 +13,9 @@
 #include <Button.h>
 #include <CheckBox.h>
 #include <LayoutBuilder.h>
+#include <BitmapStream.h>
+#include <private/interface/ColumnListView.h>
+#include <private/interface/ColumnTypes.h>
 #include <ListView.h>
 #include <MenuBar.h>
 #include <MenuField.h>
@@ -34,11 +37,14 @@
 #include <Resources.h>
 #include <File.h>
 #include <Roster.h>
+#include <TranslatorRoster.h>
+#include <fs_attr.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <algorithm>
 #include <functional>
+#include <string>
 #include <vector>
 
 static const float kWidth = 340;
@@ -213,7 +219,7 @@ static BView* Tabs(bool good)
 }
 
 /* An alert's words, wrapped, over its buttons. */
-static BView* Saying(const char* text, std::initializer_list<BView*> buttons)
+static BView* Saying(const char* text, std::initializer_list<BView*> buttons, float height = 60)
 {
 	return Stack([&](Column& c) {
 		BTextView* words = new BTextView("words");
@@ -222,8 +228,8 @@ static BView* Saying(const char* text, std::initializer_list<BView*> buttons)
 		words->SetLowUIColor(B_PANEL_BACKGROUND_COLOR);
 		words->MakeEditable(false);
 		words->MakeSelectable(false);
-		words->SetExplicitMinSize(BSize(300, 60));
-		words->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, 60));
+		words->SetExplicitMinSize(BSize(300, height));
+		words->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, height));
 		c.Add(words);
 		c.Add(Row(buttons));
 	});
@@ -243,7 +249,7 @@ static BButton* Disabled(BButton* button)
 }
 
 /* One with no label is a separator. */
-struct Item { const char* label; char key; uint32 modifiers; bool marked; };
+struct Item { const char* label; char key; uint32 modifiers; bool marked; bool opens; };
 
 static BMenuItem* gOpen;
 
@@ -262,7 +268,8 @@ static BView* WithMenu(std::initializer_list<const char*> names, const char* ope
 					menu->AddSeparatorItem();
 					continue;
 				}
-				BMenuItem* one = new BMenuItem(item.label, Msg(), item.key, item.modifiers);
+				BMenuItem* one = item.opens ? new BMenuItem(new BMenu(item.label))
+					: new BMenuItem(item.label, Msg(), item.key, item.modifiers);
 				one->SetMarked(item.marked);
 				menu->AddItem(one);
 			}
@@ -290,6 +297,37 @@ public:
 private:
 	BCursor* fCursor;
 };
+
+/* A form for a transaction over those of the account. */
+static BView* Transactions()
+{
+	return Stack([](Column& c) {
+		BGridView* form = new BGridView();
+		const char* fields[][2] = { { "Payee:", "Garden centre" }, { "Amount:", "42.50" }, { "Check number:", "1043" } };
+		int32 row = 0;
+		for (auto& field : fields) {
+			BTextControl* control = new BTextControl(field[0], field[1], Msg());
+			form->GridLayout()->AddItem(control->CreateLabelLayoutItem(), 0, row);
+			form->GridLayout()->AddItem(control->CreateTextViewLayoutItem(), 1, row++);
+		}
+		c.Add(form);
+		c.Add(Row({ Default("Add") }));
+		BColumnListView* list = new BColumnListView("list", 0, B_FANCY_BORDER, false);
+		list->AddColumn(new BStringColumn("Payee", 130, 50, 500, B_TRUNCATE_END), 0);
+		list->AddColumn(new BStringColumn("Check", 60, 40, 200, B_TRUNCATE_END), 1);
+		list->AddColumn(new BStringColumn("Amount", 80, 40, 200, B_TRUNCATE_END, B_ALIGN_RIGHT), 2);
+		const char* paid[][3] = { { "Water company", "1042", "38.20" }, { "Bookshop", "1041", "17.99" },
+			{ "Train tickets", "1040", "64.00" }, { "Dentist", "1039", "55.00" } };
+		for (auto& each : paid) {
+			BRow* line = new BRow();
+			for (int32 i = 0; i < 3; i++)
+				line->SetField(new BStringField(each[i]), i);
+			list->AddRow(line);
+		}
+		list->SetExplicitMinSize(BSize(280, 120));
+		c.Add(list, 100);
+	});
+}
 
 static BPopUpMenu* gMenu;
 static BView* gUnder;
@@ -543,6 +581,18 @@ static std::vector<Example> Page(const char* page)
 		{ "Choose font and size…" }, {}, { "Normal", 0, 0, true }, { "Bold" }, { "Italics" }, { "Bold italics" }, { "Strikeout" }, { "Underline" } }, 175); } } };
 	if (strcmp(page, "menu-ellipsis") == 0) return { { page, [] { return WithMenu({ "File", "Edit" }, "File", {
 		{ "New", 'N' }, { "Open…", 'O' }, {}, { "Save", 'S' }, { "Save as…", 'S', B_SHIFT_KEY }, {}, { "Close", 'W' } }, 165); } } };
+	if (strcmp(page, "menu-program") == 0) return { { page, [] { return WithMenu({ "Program", "File", "Edit" }, "Program", {
+		{ "About MyApp…" }, { "Settings…" }, {}, { "Quit", 'Q' } }, 110); } } };
+	if (strcmp(page, "menu-file") == 0) return { { page, [] { return WithMenu({ "Program", "File", "Edit" }, "File", {
+		{ "New", 'N' }, { "Open…", 'O' }, { "Open recent", 0, 0, false, true }, { "Close", 'W' }, {},
+		{ "Save", 'S' }, { "Save as…", 'S', B_SHIFT_KEY }, { "Save all" }, { "Revert" }, {},
+		{ "Import from…" }, { "Export to…" }, {}, { "Page setup…" }, { "Print…", 'P' } }, 295); } } };
+	if (strcmp(page, "transactions") == 0) return { { page, Transactions } };
+	if (strcmp(page, "errors") == 0) return {
+		{ "error-good", [] { return Saying("MyApp can’t copy your file to the disk because there isn’t enough space for it. "
+			"If you would like to copy it, move or delete files on the destination disk and try again.", { Default("OK") }, 76); } },
+		{ "error-bad", [] { return Saying("Wrong Button! This button doesn’t work. Solution: Try another.", { Default("OK") }, 76); } },
+	};
 	/* A menu is open in each: one at a time. */
 	bool good = strcmp(page, "3") == 0;
 	return { { good ? "pop-up-menus-do" : "pop-up-menus-dont", [good] { return Stack([good](Column& c) {
@@ -562,39 +612,137 @@ static std::vector<Example> Page(const char* page)
 	}); } } };
 }
 
-/* A window of each look, printed with its frame. */
+/* Shows a window there, and says where all of it is. */
+static BRect Shown(BWindow* window, BPoint at)
+{
+	window->MoveTo(at);
+	window->Show();
+	snooze(100000);
+	window->Lock();
+	BRect all = window->DecoratorFrame();
+	window->Unlock();
+	return all;
+}
+
+static void Print(const char* name, BRect all)
+{
+	printf("%s %d %d %d %d wall\n", name, (int)all.left, (int)all.top, all.IntegerWidth() + 1, all.IntegerHeight() + 1);
+}
+
+static BWindow* Holding(const char* title, window_look look, window_feel feel, BSize size, BView* inside)
+{
+	BWindow* window = new BWindow(BRect(0, 0, size.width, size.height), title, look, feel,
+		B_QUIT_ON_WINDOW_CLOSE | (feel == B_NORMAL_WINDOW_FEEL ? 0 : B_NOT_RESIZABLE));
+	window->SetLayout(new BGroupLayout(B_VERTICAL, 0));
+	window->AddChild(inside);
+	return window;
+}
+
+static BView* Paper(const char* words)
+{
+	BTextView* text = Prose(words, 8);
+	text->SetExplicitMinSize(BSize(60, 60));
+	return new BScrollView("scroll", text, 0, true, true, B_NO_BORDER);
+}
+
+/* What a program shows as it starts. */
+static BView* Splash()
+{
+	return Stack([](Column& c) {
+		BStringView* name = Text("Garden Planner");
+		BFont font(be_bold_font);
+		font.SetSize(be_plain_font->Size() * 1.4);
+		name->SetFont(&font);
+		BStringView* line = Text("Loading…");
+		for (BStringView* each : { name, line }) {
+			each->SetAlignment(B_ALIGN_CENTER);
+			each->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+		}
+		c.AddGlue().Add(name).Add(line);
+	});
+}
+
+/* A window of each look, doing what the look is for. */
 static void Looks()
 {
-	struct { const char* name; window_look look; const char* says; } looks[] = {
-		{ "look-document", B_DOCUMENT_WINDOW_LOOK, "Document" },
-		{ "look-titled", B_TITLED_WINDOW_LOOK, "Titled" },
-		{ "look-floating", B_FLOATING_WINDOW_LOOK, "Floating" },
-		{ "look-modal", B_MODAL_WINDOW_LOOK, "Modal" },
-		{ "look-bordered", B_BORDERED_WINDOW_LOOK, "Bordered" },
-		{ "look-borderless", B_NO_BORDER_WINDOW_LOOK, "Borderless" },
+	BGroupView* tools = new BGroupView(B_VERTICAL, 0);
+	for (auto& row : { std::vector<int32>{ 301, 302, 303, 304, 305, 306 }, { 307, 308, 309, 310, 311, 312 }, { 313, 314, 315, 316, 317, 318 } }) {
+		BToolBar* bar = new BToolBar();
+		for (int32 id : row)
+			bar->AddAction(Msg(), tools, Icon(id), NULL, NULL, false);
+		bar->AddGlue();
+		tools->AddChild(bar);
+	}
+	tools->GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
+	struct { const char* name; const char* title; window_look look; BView* inside; } looks[] = {
+		{ "look-document", "Letter", B_DOCUMENT_WINDOW_LOOK, Paper(kLetter) },
+		{ "look-titled", "Mail", B_TITLED_WINDOW_LOOK, Stack([](Column& c) {
+			c.Add(Check("Check at startup", true)).Add(Check("Play a sound", false)).Add(Check("Show in Deskbar", true)); }) },
+		{ "look-floating", "Tools", B_FLOATING_WINDOW_LOOK, tools },
+		{ "look-modal", "Rename", B_MODAL_WINDOW_LOOK, Stack([](Column& c) {
+			c.Add(new BTextControl("Name:", "Garden", Msg())).AddGlue(1000);
+			c.Add(Row({ Button("Cancel"), Default("Rename") })); }) },
+		{ "look-bordered", "Alert", B_BORDERED_WINDOW_LOOK, Stack([](Column& c) {
+			c.Add(Text("The disk “Photos” is full.")).AddGlue(1000).Add(Row({ Default("OK") })); }) },
+		{ "look-borderless", "Splash", B_NO_BORDER_WINDOW_LOOK, Splash() },
 	};
-	float x = 700;
+	int n = 0;
 	for (auto& each : looks) {
-		BWindow* window = new BWindow(BRect(x, 300, x + 149, 389), each.says, each.look, B_NORMAL_WINDOW_FEEL,
-			B_QUIT_ON_WINDOW_CLOSE | B_AVOID_FOCUS);
-		window->SetLayout(new BGroupLayout(B_VERTICAL, 0));
-		BGroupView* inside = new BGroupView(B_VERTICAL);
-		inside->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
-		BStringView* says = Text(each.says);
-		says->SetExplicitAlignment(BAlignment(B_ALIGN_HORIZONTAL_CENTER, B_ALIGN_VERTICAL_CENTER));
-		BLayoutBuilder::Group<>(inside).AddGlue().Add(says).AddGlue();
-		if (each.look == B_DOCUMENT_WINDOW_LOOK)
-			window->AddChild(new BScrollView("scroll", inside, 0, true, true, B_NO_BORDER));
-		else
-			window->AddChild(inside);
-		window->Show();
-		snooze(100000);
-		window->Lock();
-		BRect all = window->DecoratorFrame();
-		window->Unlock();
-		printf("%s %d %d %d %d wall\n", each.name, (int)all.left, (int)all.top, all.IntegerWidth() + 1,
-			all.IntegerHeight() + 1);
-		x += 180;
+		BWindow* window = Holding(each.title, each.look, B_NORMAL_WINDOW_FEEL, BSize(238, 140), each.inside);
+		Print(each.name, Shown(window, BPoint(400 + n % 3 * 300, 200 + n / 3 * 220)));
+		n++;
+	}
+}
+
+/* New documents, each a tab's height from the last. */
+static void Cascade()
+{
+	BRect all;
+	BPoint at(500, 300);
+	for (const char* title : { "Untitled", "Untitled 2", "Untitled 3" }) {
+		BRect one = Shown(Holding(title, B_DOCUMENT_WINDOW_LOOK, B_NORMAL_WINDOW_FEEL, BSize(330, 170), Paper("")), at);
+		all = all.IsValid() ? all | one : one;
+		at += BPoint(28, 28);
+	}
+	Print("cascade", all);
+}
+
+/* A document that waits for an answer. */
+static void Modal()
+{
+	BRect all = Shown(Holding("Letter", B_DOCUMENT_WINDOW_LOOK, B_NORMAL_WINDOW_FEEL, BSize(420, 230), Paper(kLetter)), BPoint(500, 300));
+	Shown(Holding("Save", B_MODAL_WINDOW_LOOK, B_MODAL_APP_WINDOW_FEEL, BSize(320, 90), Stack([](Column& c) {
+		c.Add(Text("Save the changes to “Letter”?")).AddGlue(1000);
+		c.Add(Row({ Button("Discard"), Button("Cancel"), Default("Save") }));
+	})), BPoint(550, 370));
+	Print("modal", all);
+}
+
+/* Haiku's icons, drawn with no ground at two pixels a point: written to /tmp. */
+static void Icons()
+{
+	struct { const char* name; const char* file; int points; } icons[] = {
+		{ "icon-locale", "preferences/Locale", 72 }, { "icon-sounds", "preferences/Sounds", 72 },
+		{ "icon-kernel", "kernel_arm64", 72 }, { "icon-chart", "demos/Chart", 72 },
+		{ "icon-time", "preferences/Time", 72 }, { "icon-terminal", "apps/Terminal", 72 },
+		{ "icon-expander", "apps/Expander", 72 }, { "icon-midiplayer", "apps/MidiPlayer", 72 },
+		{ "icon-64", "apps/StyledEdit", 64 }, { "icon-32", "apps/StyledEdit", 32 }, { "icon-16", "apps/StyledEdit", 16 },
+	};
+	for (auto& each : icons) {
+		BNode node((std::string("/boot/system/") + each.file).c_str());
+		attr_info info;
+		if (node.GetAttrInfo("BEOS:ICON", &info) != B_OK) {
+			fprintf(stderr, "no icon in %s\n", each.file);
+			continue;
+		}
+		std::vector<uint8> data(info.size);
+		node.ReadAttr("BEOS:ICON", B_VECTOR_ICON_TYPE, 0, data.data(), info.size);
+		int side = each.points * 2 - 1;
+		BBitmap* icon = new BBitmap(BRect(0, 0, side, side), B_RGBA32);
+		BIconUtils::GetVectorIcon(data.data(), data.size(), icon);
+		BBitmapStream stream(icon);
+		BFile file((std::string("/tmp/") + each.name + ".png").c_str(), B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
+		BTranslatorRoster::Default()->Translate(&stream, NULL, NULL, &file, 'PNG ');
 	}
 }
 
@@ -621,6 +769,8 @@ static void Cursors()
 		{ "cursor-link", B_CURSOR_ID_FOLLOW_LINK },
 		{ "cursor-grab", B_CURSOR_ID_GRAB }, { "cursor-not-allowed", B_CURSOR_ID_NOT_ALLOWED },
 		{ "cursor-cross", B_CURSOR_ID_CROSS_HAIR }, { "cursor-progress", B_CURSOR_ID_PROGRESS },
+		{ "cursor-resize", B_CURSOR_ID_RESIZE_NORTH_WEST_SOUTH_EAST }, { "cursor-move", B_CURSOR_ID_MOVE },
+		{ "cursor-zoom", B_CURSOR_ID_ZOOM_IN },
 	};
 	BWindow* window = new BWindow(BRect(700, 300, 1200, 400), "Cursors", B_TITLED_WINDOW,
 		B_QUIT_ON_WINDOW_CLOSE | B_AUTO_UPDATE_SIZE_LIMITS);
@@ -643,7 +793,8 @@ static void Cursors()
 int main(int argc, char** argv)
 {
 	BApplication app("application/x-vnd.sente-knowledge-examples");
-	struct { const char* name; void (*open)(); } alone[] = { { "looks", Looks }, { "about", About }, { "cursors", Cursors } };
+	struct { const char* name; void (*open)(); } alone[] = { { "looks", Looks }, { "cascade", Cascade },
+		{ "modal", Modal }, { "about", About }, { "cursors", Cursors } };
 	for (auto& page : alone) {
 		if (argc > 1 && strcmp(argv[1], page.name) == 0) {
 			page.open();
@@ -651,6 +802,10 @@ int main(int argc, char** argv)
 			app.Run();
 			return 0;
 		}
+	}
+	if (argc > 1 && strcmp(argv[1], "icons") == 0) {
+		Icons();
+		return 0;
 	}
 	std::vector<Example> examples = Page(argc > 1 ? argv[1] : "1");
 	float x = 20, y = 90, tallest = 0;

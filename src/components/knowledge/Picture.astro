@@ -1,0 +1,21 @@
+---
+import { Image } from "astro:assets";
+import { example } from "@lib/assets";
+
+interface Props {
+  /** The picture is <of>.png, shown at the size it has on the screen. */
+  of: string;
+  /** What it shows. */
+  alt: string;
+  /** What is said under it. */
+  says?: string;
+}
+
+const { of, alt, says } = Astro.props;
+const src = example(of);
+---
+
+<figure class="grid justify-items-start gap-2">
+  <Image src={src} alt={alt} width={Math.round(src.width / 2)} densities={[1, 2]} />
+  {says && <figcaption class="text-sm text-body">{says}</figcaption>}
+</figure>

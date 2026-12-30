@@ -1,11 +1,11 @@
 import Note from '@components/knowledge/Note.astro';
-import Row from '@components/knowledge/Row.astro';
+import Tiles from '@components/knowledge/Tiles.astro';
 
 ## Predefined cursors and their uses
 
 There are predefined cursor icons in Haiku for a variety of uses, including text selection, hyperlinks, resizing, and the default hand used for anything else.
 
-<Row
+<Tiles
   of={[
     { of: "cursor-default", alt: "A pointing hand", says: "Default" },
     { of: "cursor-text", alt: "An I-beam", says: "Text" },
@@ -14,6 +14,9 @@ There are predefined cursor icons in Haiku for a variety of uses, including text
     { of: "cursor-not-allowed", alt: "A crossed circle", says: "Not allowed" },
     { of: "cursor-cross", alt: "Four marks around a point", says: "Cross hair" },
     { of: "cursor-progress", alt: "A stopwatch", says: "Progress" },
+    { of: "cursor-resize", alt: "Two arrows pointing to opposite corners", says: "Resize" },
+    { of: "cursor-move", alt: "Four arrows pointing outwards", says: "Move" },
+    { of: "cursor-zoom", alt: "A magnifying glass with a plus", says: "Zoom in" },
   ]}
 />
 

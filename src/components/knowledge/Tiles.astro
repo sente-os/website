@@ -1,0 +1,30 @@
+---
+import { Image } from "astro:assets";
+import { example } from "@lib/assets";
+
+interface Props {
+  /** What the tiles have in common. */
+  title?: string;
+  /** Icons or cursors, each <of>.png, with its name. */
+  of: { of: string; alt: string; says: string }[];
+}
+
+const { title, of } = Astro.props;
+const shown = of.map(({ of, ...said }) => ({ ...said, src: example(of) }));
+---
+
+<div class="mt-2 grid gap-4">
+  {title && <p class="font-medium text-heading">{title}</p>}
+  <div class="grid gap-x-4 gap-y-6" style={`grid-template-columns: repeat(${Math.min(of.length, 5)}, minmax(0, 6rem))`}>
+    {
+      shown.map(({ src, alt, says }) => (
+        <figure class="grid grid-cols-1 content-start gap-2">
+          <div class="grid aspect-square place-items-center bg-white">
+            <Image src={src} alt={alt} width={Math.round(src.width / 2)} densities={[1, 2]} class="max-w-3/4" />
+          </div>
+          <figcaption class="text-center text-sm text-body">{says}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</div>

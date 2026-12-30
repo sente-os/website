@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { example, sizes, widest } from "@lib/assets";
+import { example, widest } from "@lib/assets";
 import Window from "@components/Window.astro";
 
 interface Props {
@@ -18,5 +18,5 @@ const src = example(of);
 ---
 
 <Window title={title} pixels={src.width} active={active} fixed style={`max-width: ${widest(src)}px`}>
-  <Image src={src} alt={alt} sizes={sizes.four} widths={[480, src.width]} />
+  <Image src={src} alt={alt} sizes={`min(92vw, ${widest(src)}px)`} widths={[480, src.width]} />
 </Window>

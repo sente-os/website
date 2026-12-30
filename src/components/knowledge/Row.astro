@@ -1,22 +1,11 @@
 ---
-import { Image } from "astro:assets";
-import { example } from "@lib/assets";
+import Picture from "@components/knowledge/Picture.astro";
 
 interface Props {
-  /** Pictures at the size they have on the screen, each <of>.png, with what is said under it. */
-  of: { of: string; alt: string; says?: string }[];
+  of: { of: string; alt: string; says: string }[];
 }
-
-const shown = Astro.props.of.map(({ of, ...said }) => ({ ...said, src: example(of) }));
 ---
 
-<div class="mt-2 flex flex-wrap items-end gap-x-(--gutter) gap-y-6">
-  {
-    shown.map(({ src, alt, says }) => (
-      <figure class="grid justify-items-start gap-2">
-        <Image src={src} alt={alt} width={Math.round(src.width / 2)} densities={[1, 2]} />
-        {says && <figcaption class="text-sm text-body">{says}</figcaption>}
-      </figure>
-    ))
-  }
+<div class="mt-2 grid grid-cols-2 items-end gap-x-(--gutter) gap-y-8 sm:grid-cols-3">
+  {Astro.props.of.map((picture) => <Picture {...picture} />)}
 </div>

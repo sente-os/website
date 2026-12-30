@@ -1,3 +1,4 @@
+import Picture from '@components/knowledge/Picture.astro';
 import Row from '@components/knowledge/Row.astro';
 
 ## You need the basics
@@ -10,12 +11,12 @@ Haiku allows you to specify the look and feel when creating a window. Setting th
 
 <Row
   of={[
-    { of: "look-document", alt: "A window with the Document look", says: "Document" },
-    { of: "look-titled", alt: "A window with the Titled look", says: "Titled" },
-    { of: "look-floating", alt: "A window with the Floating look", says: "Floating" },
-    { of: "look-modal", alt: "A window with the Modal look", says: "Modal" },
-    { of: "look-bordered", alt: "A window with the Bordered look", says: "Bordered" },
-    { of: "look-borderless", alt: "A window with the Borderless look", says: "Borderless" },
+    { of: "look-document", alt: "A letter, with scroll bars and a corner to resize it by", says: "Document" },
+    { of: "look-titled", alt: "A window of settings, with a full tab", says: "Titled" },
+    { of: "look-floating", alt: "A window of tools, with a small tab", says: "Floating" },
+    { of: "look-modal", alt: "A window that asks for a new name, with a border and no tab", says: "Modal" },
+    { of: "look-bordered", alt: "An alert that a disk is full, with a thin line round it", says: "Bordered" },
+    { of: "look-borderless", alt: "The name of a program as it loads, with no line round it", says: "Borderless" },
   ]}
 />
 
@@ -60,6 +61,8 @@ Zooming is similar to resizing, but there are differences in which should permit
 
 The placement of a window on the screen also varies depending on its usage. Program windows should initially either show themselves in the center of the screen or just a little above it (use BWindow::CenterOnScreen). The same goes for the initial placement of a document window. Additional document windows should duplicate the most recent document window’s frame offset by the window tab height in both directions. As with size, a program should generally remember the screen placement of the windows and movement should not be restricted unless there is a good reason for it.
 
+<Picture of="cascade" alt="Three new documents, Untitled, Untitled 2 and Untitled 3, each lower and further right than the last by the height of a tab" />
+
 A window need not always be visible. Duh. Considering that it can be hidden or closed altogether may be a bit confusing. Generally, a document should allow minimizing to make it possible for the user to get the document “out of the way” for a moment without having to close it entirely. Utility windows and program windows which are not the main window should normally not permit minimizing and just allow closing. The main window should allow minimizing. Note that when a program is not the focus, utility windows with the Floating:Subset and Floating:App behaviors will be hidden. Windows should normally be allowed to close unless there is a very good reason for it.
 
 A number of times in this document it has been mentioned that you should not prevent something unless there is sufficient reason to do so. Particularly on other platforms, developers have been known to just disallow resizing because they didn’t want to bother themselves with writing handler code. There are other instances where, for example, a window could not be closed because the code had a design flaw which would cause a crash if the window were closed. Remember: the more work you do in making your program helpful means the less work the user has to do, which means that your program is easier to use.
@@ -71,3 +74,5 @@ In MacOS X, the feature this flag enables is called click-through. It means that
 ## Modality
 
 By default, windows in BeOS operating systems are modeless, meaning that you can click on other windows besides the one with the focus. Occasionally, there is a need to force the user to make a decision before moving on. This is an appropriate time to use a modal window. The need is far less often than what many would believe, however. Most of the time the only reason to use a modal window would be if not doing so would make potential for the user to lose data and there is nothing that can be done to the code architecture to prevent it. This follows the “no restrictions for no good reason” way of thinking mentioned above – modal windows place restrictions on what windows he can or can’t click on.
+
+<Picture of="modal" alt="A letter, with a modal window over it that asks whether to save the changes" />

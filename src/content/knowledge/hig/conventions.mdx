@@ -1,5 +1,5 @@
 import Note from '@components/knowledge/Note.astro';
-import Row from '@components/knowledge/Row.astro';
+import Picture from '@components/knowledge/Picture.astro';
 import Shot from '@components/knowledge/Shot.astro';
 
 Just as a person generally doesn’t go barging into a stranger’s home and start redecorating and otherwise making himself at home merely because the owner does not own a shotgun, your program needs to have good manners in getting along with both the operating system and the other programs the user has installed on the system. Some of these are merely good coding practices meant to make your job easier and others are for ensuring that your program can be more easily maintained. None of them are difficult or much work, so there. Now you have no choice but to follow them. :D
@@ -56,21 +56,19 @@ The filesystem that Be created was nothing short of amazing in the 1990s. Even w
 
 <Shot of="attributes" title="Music" alt="A folder of music in Tracker, with each file’s album and artist, which are its attributes, in columns" />
 
+<Shot of="query" title="Name = Letter" alt="What a query found by name: five files and folders, from three places on the disk" />
+
 Although both attributes and queries are very powerful, use good sense. It takes quite a while to read a large number of attributes from a file, so you may wish to cache them if you are writing a program which will need to read more than just a few of them. Queries can only make use of attributes which are indexed, and their speed goes down as more and more attributes are indexed.
 
 ## The system tray: it’s not just for dinner anymore
 
 Because it can very easily become cluttered, install icons in the Deskbar’s shelf only when it provides information that is updated often or if it provides functionality which will be frequently accessed by the user. Examples of these kinds of situations would be monitoring memory and processor load, checking mail, or quick access to features provided by a personal information management program. If it is unlikely that the user will need to access the information or functionality less than once per session, don’t use the Deskbar – accessing your program through the Be menu or an icon on the desktop should be sufficient.
 
-<Row
-  of={[
-    { of: "deskbar", alt: "Deskbar: the tray with its icons and the clock, and the running programs under it" },
-  ]}
-/>
+<Picture of="deskbar" alt="Deskbar in the corner of the screen: its menu open, the tray with its icons and the clock, and the running programs" />
 
 <Note>
 
-The Be menu is Deskbar’s own menu, at the top of it.
+The Be menu is Deskbar’s own menu, open here. The leaf at the top opens it.
 
 </Note>
 

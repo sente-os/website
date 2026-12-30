@@ -1,3 +1,5 @@
+import Shot from '@components/knowledge/Shot.astro';
+
 By nature of not being perfect, developers make mistakes and no program is without its bugs. As mentioned earlier, conditions which could cause errors should be anticipated and handled as much as reasonably possible. In those instances where there is nothing left to be done except show an error message, be helpful, polite, and as non-technical as possible.
 
 ## Examples of good error messages
@@ -5,6 +7,8 @@ By nature of not being perfect, developers make mistakes and no program is witho
 > Uh-oh... MyMP3Ripper couldn’t create the playlist /boot/home/playlists/foo. This may have happened for a number of different reasons, but most often happens when making playlists on a non-BeOS drive, such as one shared with Windows. Certain characters, such as question marks and slashes cause problems on these disks. You may want to check the names of the artist, album, and songs for such characters and put a good substitute in its place or remove the character entirely.
 
 > MyApp can’t copy your file to the disk because there isn’t enough space for it. If you would like to copy it, move or delete files on the destination disk and try again.
+
+<Shot of="error-good" title="MyApp" alt="The same message in a window, over an OK button" />
 
 > MyApp didn’t recognize the data in the file '/boot/home/foo'. It might not be a MyApp file or perhaps the file is corrupted.
 
@@ -15,6 +19,8 @@ By nature of not being perfect, developers make mistakes and no program is witho
 ## Real world examples of bad error messages
 
 > Wrong Button! This button doesn’t work. Solution: Try another.
+
+<Shot of="error-bad" title="Error" alt="The same message in a window, over an OK button" active={false} />
 
 > The project file “e:\ws\foo” may have been modified on disk by the preceding Source Control operation. However, you also have made changes to this project which have not been saved. If you reload the project you will lose your current changes, but if you don’t, you risk overwriting the new changes on disk, which is usually much worse. Do you want to reload it now? [Yes] [No]
 
