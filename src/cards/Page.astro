@@ -19,6 +19,7 @@ export const getStaticPaths = () => [
   { params: { name: "banner" }, props: { width: 1200, height: 630 } },
   { params: { name: "kofi" }, props: { width: 1200, height: 400 } },
   { params: { name: "header" }, props: { width: 1200, height: 400 } },
+  { params: { name: "reddit" }, props: { width: 2144, height: 256 } },
   { params: { name: "sente" }, props: { width: 1280, height: 640 } },
   ...apps.map((app) => ({ params: { name: app.id }, props: { width: 1280, height: 640, app } })),
 ];
@@ -40,6 +41,8 @@ const icons = apps.map(({ id }) => icon(id));
       <Signs width={width} height={height} signs={[...icons, pig]} step={5} />
     ) : name === "header" ? (
       <Signs width={width} height={height} signs={icons} step={3} />
+    ) : name === "reddit" ? (
+      <Signs width={width} height={height} signs={icons} step={3} rows={3} across={92} size={68} />
     ) : (
       <Portal width={width} height={height} />
     )

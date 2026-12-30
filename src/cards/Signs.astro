@@ -5,12 +5,12 @@ interface Props {
   signs: string[];
   /** How many signs on each row starts, so that none stands near itself. */
   step: number;
+  rows?: number;
+  across?: number;
+  size?: number;
 }
 
-const { width, height, signs, step } = Astro.props;
-const rows = 4;
-const across = 120;
-const size = 64;
+const { width, height, signs, step, rows = 4, across = 120, size = 64 } = Astro.props;
 const down = height / rows;
 const places = Array.from({ length: rows }, (_, row) =>
   Array.from({ length: Math.ceil(width / across) + 1 }, (_, i) => ({
