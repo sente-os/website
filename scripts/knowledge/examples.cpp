@@ -243,7 +243,7 @@ static BView* Tabs(bool good)
 }
 
 /* An alert's words, wrapped, over its buttons. */
-static BView* Saying(const char* text, std::initializer_list<BView*> buttons, float height = 60)
+static BView* Saying(const char* text, std::initializer_list<BView*> buttons)
 {
 	return Dialog([&](Column& c) {
 		BTextView* words = new BTextView("words");
@@ -254,8 +254,8 @@ static BView* Saying(const char* text, std::initializer_list<BView*> buttons, fl
 		words->SetLowUIColor(B_PANEL_BACKGROUND_COLOR);
 		words->MakeEditable(false);
 		words->MakeSelectable(false);
-		words->SetExplicitMinSize(BSize(300, height));
-		words->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, height));
+		words->SetExplicitMinSize(BSize(300, 60));
+		words->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, 60));
 		c.Add(words);
 	}, buttons);
 }
@@ -591,11 +591,6 @@ static std::vector<Example> Page(const char* page)
 		{ "Save", 'S' }, { "Save as…", 'S', B_SHIFT_KEY }, { "Save all" }, { "Revert" }, {},
 		{ "Import from…" }, { "Export to…" }, {}, { "Page setup…" }, { "Print…", 'P' } }, 295); } } };
 	if (strcmp(page, "transactions") == 0) return { { page, Transactions } };
-	if (strcmp(page, "errors") == 0) return {
-		{ "error-good", [] { return Saying("MyApp can’t copy your file to the disk because there isn’t enough space for it. "
-			"If you would like to copy it, move or delete files on the destination disk and try again.", { Default("OK") }, 76); } },
-		{ "error-bad", [] { return Saying("Wrong Button! This button doesn’t work. Solution: Try another.", { Default("OK") }, 76); } },
-	};
 	/* A menu is open in each: one at a time. */
 	bool good = strcmp(page, "3") == 0;
 	return { { good ? "pop-up-menus-do" : "pop-up-menus-dont", [good] { return Stack([good](Column& c) {
