@@ -52,6 +52,19 @@ static const float kIn = B_USE_WINDOW_SPACING;
 
 static BMessage* Msg() { return new BMessage('none'); }
 static BButton* Button(const char* label) { return new BButton(label, Msg()); }
+static BButton* Default(const char* label)
+{
+	BButton* button = Button(label);
+	button->MakeDefault(true);
+	return button;
+}
+
+static BButton* Disabled(BButton* button)
+{
+	button->SetEnabled(false);
+	return button;
+}
+
 static BStringView* Text(const char* text) { return new BStringView(NULL, text); }
 
 static BCheckBox* Check(const char* label, bool on)
@@ -165,13 +178,15 @@ struct Example {
 	std::function<BView*()> make;
 };
 
-static BView* Stack(std::function<void(Column&)> fill, float spacing = B_USE_DEFAULT_SPACING)
+/* From the top down. With a list or a text in it, that takes the room there is. */
+static BView* Stack(std::function<void(Column&)> fill, float spacing = B_USE_DEFAULT_SPACING, bool fills = false)
 {
 	BGroupView* view = new BGroupView(B_VERTICAL, spacing);
 	Column column(view);
 	column.SetInsets(kIn);
 	fill(column);
-	column.AddGlue();
+	if (!fills)
+		column.AddGlue();
 	return view;
 }
 
@@ -185,6 +200,17 @@ static BView* Row(std::initializer_list<BView*> views, bool right = true)
 	if (!right)
 		row->GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
 	return row;
+}
+
+/* A window that ends in buttons: they are at its foot, however high it is. */
+static BView* Dialog(std::function<void(Column&)> fill, std::initializer_list<BView*> buttons, bool right = true)
+{
+	BGroupView* view = new BGroupView(B_VERTICAL);
+	Column column(view);
+	column.SetInsets(kIn);
+	fill(column);
+	column.AddGlue().Add(Row(buttons, right));
+	return view;
 }
 
 static const char* kLetter = "Dear Ana,\n\nThe garden is at its best in June. Come for "
@@ -204,26 +230,26 @@ static BView* Tabs(bool good)
 			}), new BTab());
 		for (int32 i = 0; i < 3; i++)
 			tabs->TabAt(i)->SetLabel(names[i]);
-		return Stack([&](Column& c) {
+		return Dialog([&](Column& c) {
 			c.Add(tabs);
-			c.Add(Row({ Button("Defaults"), Button("Revert") }, false));
-		});
+		}, { Button("Defaults"), Button("Revert") }, false);
 	}
-	tabs->AddTab(Stack([&](Column& c) {
+	tabs->AddTab(Dialog([&](Column& c) {
 		c.Add(Check("Check for new mail at startup", true));
 		c.Add(Check("Play a sound when mail arrives", false));
-		c.Add(Row({ Button("Cancel"), Button("OK") }));
-	}), new BTab());
+	}, { Button("Cancel"), Button("OK") }), new BTab());
 	tabs->TabAt(0)->SetLabel("Settings");
-	return Stack([&](Column& c) { c.Add(tabs); });
+	return Stack([&](Column& c) { c.Add(tabs); }, B_USE_DEFAULT_SPACING, true);
 }
 
 /* An alert's words, wrapped, over its buttons. */
 static BView* Saying(const char* text, std::initializer_list<BView*> buttons, float height = 60)
 {
-	return Stack([&](Column& c) {
+	return Dialog([&](Column& c) {
 		BTextView* words = new BTextView("words");
 		words->SetText(text);
+		words->SetInsets(0, 0, 0, 0);
+		words->SetExplicitAlignment(BAlignment(B_ALIGN_USE_FULL_WIDTH, B_ALIGN_TOP));
 		words->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 		words->SetLowUIColor(B_PANEL_BACKGROUND_COLOR);
 		words->MakeEditable(false);
@@ -231,21 +257,7 @@ static BView* Saying(const char* text, std::initializer_list<BView*> buttons, fl
 		words->SetExplicitMinSize(BSize(300, height));
 		words->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, height));
 		c.Add(words);
-		c.Add(Row(buttons));
-	});
-}
-
-static BButton* Default(const char* label)
-{
-	BButton* button = Button(label);
-	button->MakeDefault(true);
-	return button;
-}
-
-static BButton* Disabled(BButton* button)
-{
-	button->SetEnabled(false);
-	return button;
+	}, buttons);
 }
 
 /* One with no label is a separator. */
@@ -326,7 +338,7 @@ static BView* Transactions()
 		}
 		list->SetExplicitMinSize(BSize(280, 120));
 		c.Add(list, 100);
-	});
+	}, B_USE_DEFAULT_SPACING, true);
 }
 
 static BPopUpMenu* gMenu;
@@ -335,16 +347,10 @@ static BView* gUnder;
 static std::vector<Example> Page(const char* page)
 {
 	if (strcmp(page, "1") == 0) return {
-		{ "buttons-do", [] { return Stack([](Column& c) {
+		{ "buttons-do", [] { return Dialog([](Column& c) {
 			c.Add(Text("Save the changes to “London weekend”?"));
-			c.AddGlue();
-			BButton* save = Button("Save");
-			save->MakeDefault(true);
-			c.Add(Row({ Button("Discard"), Button("Cancel"), save }));
-		}); } },
-		{ "buttons-dont", [] { return Stack([](Column& c) {
-			c.Add(Text("Save the changes to “London weekend”?"));
-			c.AddGlue();
+		}, { Button("Discard"), Button("Cancel"), Default("Save") }); } },
+		{ "buttons-dont", [] {
 			BButton* big = Button("OK");
 			big->SetExplicitSize(BSize(110, 74));
 			BButton* fancy = Button("Discard");
@@ -352,8 +358,8 @@ static std::vector<Example> Page(const char* page)
 			font.SetSize(be_plain_font->Size() * 1.5);
 			font.SetShear(105);
 			fancy->SetFont(&font);
-			c.Add(Row({ Button(""), fancy, big }));
-		}); } },
+			return Dialog([](Column& c) { c.Add(Text("Save the changes to “London weekend”?")); }, { Button(""), fancy, big });
+		} },
 		{ "checkboxes-do", [] { return Stack([](Column& c) {
 			c.Add(Check("Show folders first", true)).Add(Check("Show hidden files", false))
 				.Add(Check("Open each folder in its own window", true));
@@ -381,10 +387,9 @@ static std::vector<Example> Page(const char* page)
 		{ "sliders-do", [] { return Stack([](Column& c) {
 			c.Add(Slide("Double-click speed", 6, "Slow", "Fast", 11));
 		}); } },
-		{ "sliders-dont", [] { return Stack([](Column& c) {
+		{ "sliders-dont", [] { return Dialog([](Column& c) {
 			c.Add(Slide("Copying “London weekend”", 6, NULL, NULL, 0));
-			c.Add(Row({ Button("Stop") }));
-		}); } },
+		}, { Button("Stop") }); } },
 		{ "labels-do", [] { return Form({ "Name:", "Street:", "Town:" }); } },
 		{ "labels-dont", [] { return Stack([](Column& c) {
 			c.Add(Text("Enter the name, street and town below."));
@@ -411,14 +416,14 @@ static std::vector<Example> Page(const char* page)
 	if (strcmp(page, "2") == 0) return {
 		{ "text-views-do", [] { return Stack([](Column& c) {
 			c.Add(Text("Message:")).Add(Scrolled(Prose(kLetter, 8), 110), 100);
-		}, B_USE_SMALL_SPACING); } },
+		}, B_USE_SMALL_SPACING, true); } },
 		{ "text-views-dont", [] { return Stack([](Column& c) {
 			c.Add(Text("Subject:")).Add(Scrolled(Prose("The garden in June", 0), 110), 100);
-		}, B_USE_SMALL_SPACING); } },
+		}, B_USE_SMALL_SPACING, true); } },
 		{ "lists-do", [] { return Stack([](Column& c) {
 			BListView* list = List({ "Amsterdam", "Berlin", "Copenhagen", "Dublin", "Edinburgh", "Florence", "Geneva", "Helsinki" }, 2);
 			c.Add(Scrolled(list, 118), 100);
-		}); } },
+		}, B_USE_DEFAULT_SPACING, true); } },
 		{ "lists-dont", [] { return Stack([](Column& c) {
 			BListView* list = List({ "Helsinki", "Berlin", "Geneva", "Amsterdam", "Florence", "Dublin", "Edinburgh", "Copenhagen" }, -1);
 			BScrollView* scroll = Scrolled(list, 34);
@@ -428,12 +433,11 @@ static std::vector<Example> Page(const char* page)
 		}); } },
 		{ "tabs-do", [] { return Tabs(true); } },
 		{ "tabs-dont", [] { return Tabs(false); } },
-		{ "scrollbars-do", [] { return Stack([](Column& c) { c.Add(Scrolled(Prose(kLetter, 8), 130), 100); }); } },
-		{ "scrollbars-dont", [] { return Stack([](Column& c) {
+		{ "scrollbars-do", [] { return Stack([](Column& c) { c.Add(Scrolled(Prose(kLetter, 8), 130), 100); }, B_USE_DEFAULT_SPACING, true); } },
+		{ "scrollbars-dont", [] { return Dialog([](Column& c) {
 			BView* form = Form({ "Name:", "Street:", "Town:", "Postcode:", "Country:", "Phone:", "Email:" });
 			c.Add(Scrolled(form, 100), 100);
-			c.Add(Row({ Button("Cancel"), Button("Add") }));
-		}); } },
+		}, { Button("Cancel"), Button("Add") }); } },
 		{ "menu-fields-do", [] { return Stack([](Column& c) {
 			c.Add(Row({ Field("Paper size:", { "A4", "A5", "Letter" }) }, false));
 			c.Add(Row({ Field("Orientation:", { "Portrait", "Landscape" }) }, false));
@@ -442,21 +446,19 @@ static std::vector<Example> Page(const char* page)
 			c.Add(Row({ Field("", { "File" }), Field("", { "Edit" }), Field("", { "View" }) }, false));
 			c.Add(Scrolled(Prose("Dear Ana,", 8), 40), 100);
 		}); } },
-		{ "progress-meters-do", [] { return Stack([](Column& c) {
+		{ "progress-meters-do", [] { return Dialog([](Column& c) {
 			BStatusBar* bar = new BStatusBar("bar", "Copying “Big Buck Bunny”", "3 of 12");
 			bar->SetMaxValue(12);
 			bar->SetTo(3);
 			c.Add(bar);
-			c.Add(Row({ Button("Stop") }));
-		}); } },
-		{ "progress-meters-dont", [] { return Stack([](Column& c) {
+		}, { Button("Stop") }); } },
+		{ "progress-meters-dont", [] { return Dialog([](Column& c) {
 			BStatusBar* bar = new BStatusBar("bar");
 			bar->SetBarColor(make_color(255, 60, 160));
 			bar->SetMaxValue(12);
 			bar->SetTo(3);
 			c.Add(bar);
-			c.Add(Row({ Button("Stop") }));
-		}); } },
+		}, { Button("Stop") }); } },
 		{ "toolbars-do", [] {
 			BGroupView* all = new BGroupView(B_VERTICAL, 0);
 			BToolBar* bar = new BToolBar();
@@ -488,22 +490,19 @@ static std::vector<Example> Page(const char* page)
 		{ "language-dont", [] { return Saying("Write failed: no space left on volume /Photos (0x80006007).", { Default("OK") }); } },
 		{ "layout-do", [] { return Form({ "Name:", "Street:", "City:", "State:", "Zip code:" }); } },
 		{ "layout-dont", [] { return Form({ "Zip code:", "State:", "Name:", "City:", "Street:" }); } },
-		{ "feedback-do", [] { return Stack([](Column& c) {
+		{ "feedback-do", [] { return Dialog([](Column& c) {
 			BStatusBar* bar = new BStatusBar("bar", "Converting “Holiday”", "4 minutes left");
 			bar->SetMaxValue(10);
 			bar->SetTo(6);
 			c.Add(bar);
-			c.Add(Row({ Button("Stop") }));
-		}); } },
-		{ "feedback-dont", [] { return Stack([](Column& c) {
+		}, { Button("Stop") }); } },
+		{ "feedback-dont", [] { return Dialog([](Column& c) {
 			c.Add(Text("Convert “Holiday”"));
-			c.Add(Row({ Button("Go") }));
-		}); } },
-		{ "errors-hard-do", [] { return Stack([](Column& c) {
+		}, { Button("Go") }); } },
+		{ "errors-hard-do", [] { return Dialog([](Column& c) {
 			c.Add(Text("Choose a city:"));
 			c.Add(Scrolled(List({ "Amsterdam", "Berlin", "Copenhagen", "Dublin", "Edinburgh" }, -1), 70), 100);
-			c.Add(Row({ Button("Cancel"), Disabled(Button("OK")) }));
-		}); } },
+		}, { Button("Cancel"), Disabled(Button("OK")) }); } },
 		{ "errors-hard-dont", [] { return Saying("Error: you did not choose a city. You must choose a city before you click OK.", { Default("OK") }); } },
 		{ "fitts-do", [] {
 			BGroupView* all = new BGroupView(B_VERTICAL, 0);
@@ -529,8 +528,8 @@ static std::vector<Example> Page(const char* page)
 		} },
 		{ "messages-do", [] { return Saying("MyMailApp could not check your e-mail. The mail server did not respond when contacted. Try checking your Internet connection with your web browser.", { Default("OK") }); } },
 		{ "messages-dont", [] { return Saying("System Error 0x80004005 (02147467259). Unspecified error.", { Default("OK") }); } },
-		{ "contractions-do", [] { return Stack([](Column& c) { c.Add(Check("Always show this message", true)); c.Add(Row({ Default("OK") })); }); } },
-		{ "contractions-dont", [] { return Stack([](Column& c) { c.Add(Check("Don’t show this message again", false)); c.Add(Row({ Default("OK") })); }); } },
+		{ "contractions-do", [] { return Dialog([](Column& c) { c.Add(Check("Always show this message", true)); }, { Default("OK") }); } },
+		{ "contractions-dont", [] { return Dialog([](Column& c) { c.Add(Check("Don’t show this message again", false)); }, { Default("OK") }); } },
 	};
 	if (strcmp(page, "6") == 0) return {
 		{ "capitals-do", [] { return Stack([](Column& c) {
@@ -562,16 +561,20 @@ static std::vector<Example> Page(const char* page)
 		}); } },
 		{ "alerts-do", [] { return Saying("“London weekend” has changes that are not saved.", { Button("Discard changes"), Default("Save changes") }); } },
 		{ "alerts-dont", [] { return Saying("“London weekend” has changes that are not saved. Quit without saving them?", { Button("No"), Default("Yes") }); } },
-		{ "settings-do", [] { return Stack([](Column& c) {
+		{ "settings-do", [] { return Dialog([](Column& c) {
 			c.Add(Check("Allow text to be selected with the keyboard", true));
-			c.Add(Row({ Field("Default account:", { "Home", "Work" }) }, false));
-			c.Add(Row({ Button("Defaults"), Button("Revert") }, false));
-		}); } },
-		{ "settings-dont", [] { return Stack([](Column& c) {
+			BGridView* fields = new BGridView();
+			int32 row = 0;
+			for (BMenuField* field : { Field("Default account:", { "Home", "Work" }), Field("Signature:", { "Tom", "None" }) }) {
+				fields->GridLayout()->AddItem(field->CreateLabelLayoutItem(), 0, row);
+				fields->GridLayout()->AddItem(field->CreateMenuBarLayoutItem(), 1, row++);
+			}
+			c.Add(fields);
+		}, { Button("Defaults"), Button("Revert") }, false); } },
+		{ "settings-dont", [] { return Dialog([](Column& c) {
 			c.Add(Check("Move system caret with focus/selection changes", true));
 			c.Add(Check("Use Ins key for paste", false)).Add(Check("Confirm program quit", true));
-			c.Add(Row({ Button("Cancel"), Default("OK") }));
-		}); } },
+		}, { Button("Cancel"), Default("OK") }); } },
 	};
 	if (strcmp(page, "menu-edit") == 0) return { { page, [] { return WithMenu({ "Program", "File", "Edit" }, "Edit", {
 		{ "Undo", 'Z' }, { "Redo", 'Z', B_SHIFT_KEY }, {}, { "Cut", 'X' }, { "Copy", 'C' }, { "Paste", 'V' } }, 150); } } };
@@ -679,11 +682,10 @@ static void Looks()
 		{ "look-titled", "Mail", B_TITLED_WINDOW_LOOK, Stack([](Column& c) {
 			c.Add(Check("Check at startup", true)).Add(Check("Play a sound", false)).Add(Check("Show in Deskbar", true)); }) },
 		{ "look-floating", "Tools", B_FLOATING_WINDOW_LOOK, tools },
-		{ "look-modal", "Rename", B_MODAL_WINDOW_LOOK, Stack([](Column& c) {
-			c.Add(new BTextControl("Name:", "Garden", Msg())).AddGlue(1000);
-			c.Add(Row({ Button("Cancel"), Default("Rename") })); }) },
-		{ "look-bordered", "Alert", B_BORDERED_WINDOW_LOOK, Stack([](Column& c) {
-			c.Add(Text("The disk “Photos” is full.")).AddGlue(1000).Add(Row({ Default("OK") })); }) },
+		{ "look-modal", "Rename", B_MODAL_WINDOW_LOOK, Dialog([](Column& c) {
+			c.Add(new BTextControl("Name:", "Garden", Msg())); }, { Button("Cancel"), Default("Rename") }) },
+		{ "look-bordered", "Alert", B_BORDERED_WINDOW_LOOK, Dialog([](Column& c) {
+			c.Add(Text("The disk “Photos” is full.")); }, { Default("OK") }) },
 		{ "look-borderless", "Splash", B_NO_BORDER_WINDOW_LOOK, Splash() },
 	};
 	int n = 0;
@@ -711,10 +713,9 @@ static void Cascade()
 static void Modal()
 {
 	BRect all = Shown(Holding("Letter", B_DOCUMENT_WINDOW_LOOK, B_NORMAL_WINDOW_FEEL, BSize(420, 230), Paper(kLetter)), BPoint(500, 300));
-	Shown(Holding("Save", B_MODAL_WINDOW_LOOK, B_MODAL_APP_WINDOW_FEEL, BSize(320, 90), Stack([](Column& c) {
-		c.Add(Text("Save the changes to “Letter”?")).AddGlue(1000);
-		c.Add(Row({ Button("Discard"), Button("Cancel"), Default("Save") }));
-	})), BPoint(550, 370));
+	Shown(Holding("Save", B_MODAL_WINDOW_LOOK, B_MODAL_APP_WINDOW_FEEL, BSize(320, 90), Dialog([](Column& c) {
+		c.Add(Text("Save the changes to “Letter”?"));
+	}, { Button("Discard"), Button("Cancel"), Default("Save") })), BPoint(550, 370));
 	Print("modal", all);
 }
 
