@@ -3,17 +3,6 @@ import { discussions, kofi, principles, support } from "@content/site";
 import Hero from "@components/Hero.astro";
 import Points from "@components/Points.astro";
 import Base from "@layouts/Base.astro";
-
-const needs = [
-  {
-    name: "The missing apps",
-    says: "Haiku still lacks many of the apps people rely on elsewhere. We are filling the gaps one by one.",
-  },
-  {
-    name: "Modern hardware",
-    says: "Haiku needs better hardware support and more drivers to run well on new computers.",
-  },
-];
 ---
 
 <Base title="Support Sente" description={support.reason}>
@@ -23,13 +12,11 @@ const needs = [
 
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
     <section class="split" aria-labelledby="goal">
-      <div class="grid content-start gap-4">
-        <h2 class="t-title" id="goal">Our goal</h2>
-        <p class="max-w-prose text-body">
-          We want Haiku to be a solid daily driver, for ourselves and for everyone else who uses it.
-        </p>
-      </div>
-      <Points list={needs} />
+      <h2 class="t-title" id="goal">Our goal</h2>
+      <p class="max-w-prose text-xl text-body">
+        Haiku is a great system. To be a solid daily driver, it needs great native apps that meet real needs and belong
+        together. We are building them to make Haiku a more complete, joyful place to work and play.
+      </p>
     </section>
 
     <section class="split" aria-labelledby="principles">
