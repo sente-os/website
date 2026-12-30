@@ -1,0 +1,19 @@
+---
+import Picture from "@components/knowledge/Picture.astro";
+
+interface Props {
+  /** Alerts, each <of>.png, and all that each one says. */
+  of: { of: string; alt: string }[];
+}
+---
+
+{/* Two columns and not a grid: some are three times as high as others. */}
+<div class="mt-2 -mb-6 gap-x-(--gutter) sm:columns-2">
+  {
+    Astro.props.of.map((alert) => (
+      <div class="break-inside-avoid pb-6">
+        <Picture {...alert} />
+      </div>
+    ))
+  }
+</div>

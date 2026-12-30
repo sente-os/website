@@ -22,8 +22,8 @@ scp -q -P 2251 $options "$work/knowledge-examples" baron@127.0.0.1:/tmp/
 python3 -I "$shots/tools/hk.py" move 960 1070
 app=application/x-vnd.sente-knowledge-examples
 hk() { python3 -I "$shots/tools/hk.py" "$@"; }
-for page in ${*:-1 2 3 4 5 6 menu-edit menu-help menu-font menu-ellipsis menu-program menu-file transactions looks cascade modal about icons cursors}; do
-  "$shots/tools/ssh.sh" "(/tmp/knowledge-examples $page >/tmp/examples.out 2>&1 &); sleep 1.5; cat /tmp/examples.out" >"$work/$page.list"
+for page in ${*:-1 2 3 4 5 6 menu-edit menu-help menu-font menu-ellipsis menu-program menu-file transactions looks cascade modal alerts about icons cursors}; do
+  "$shots/tools/ssh.sh" "(/tmp/knowledge-examples $page >/tmp/examples.out 2>&1 &); sleep 1.5; while [ ! -s /tmp/examples.out ]; do sleep 0.2; done; cat /tmp/examples.out" >"$work/$page.list"
   if [ "$page" = icons ]; then
     scp -q -P 2251 $options 'baron@127.0.0.1:/tmp/icon-*.png' "$to/"
     "$shots/tools/ssh.sh" 'rm /tmp/icon-*.png'

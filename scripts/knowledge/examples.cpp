@@ -7,6 +7,7 @@
  *                    and where to click to open the menu that one is of
  */
 #include <private/interface/AboutWindow.h>
+#include <Alert.h>
 #include <Application.h>
 #include <Cursor.h>
 #include <Box.h>
@@ -704,6 +705,46 @@ static void Cascade()
 	Print("cascade", all);
 }
 
+/* The error messages of the last chapter, each in the alert it would be. */
+static void Alerts()
+{
+	struct { const char* name; alert_type type; const char* says; const char* first; const char* second; } alerts[] = {
+		{ "alert-playlist", B_WARNING_ALERT, "Uh-oh... MyMP3Ripper couldn’t create the playlist /boot/home/playlists/foo. This may "
+			"have happened for a number of different reasons, but most often happens when making playlists on a non-BeOS "
+			"drive, such as one shared with Windows. Certain characters, such as question marks and slashes cause problems "
+			"on these disks. You may want to check the names of the artist, album, and songs for such characters and put a "
+			"good substitute in its place or remove the character entirely.", "OK" },
+		{ "alert-copy", B_WARNING_ALERT, "MyApp can’t copy your file to the disk because there isn’t enough space for it. If you "
+			"would like to copy it, move or delete files on the destination disk and try again.", "OK" },
+		{ "alert-data", B_WARNING_ALERT, "MyApp didn’t recognize the data in the file '/boot/home/foo'. It might not be a MyApp "
+			"file or perhaps the file is corrupted.", "OK" },
+		{ "alert-button", B_STOP_ALERT, "Wrong Button! This button doesn’t work. Solution: Try another.", "OK" },
+		{ "alert-project", B_WARNING_ALERT, "The project file “e:\\ws\\foo” may have been modified on disk by the preceding "
+			"Source Control operation. However, you also have made changes to this project which have not been saved. If you "
+			"reload the project you will lose your current changes, but if you don’t, you risk overwriting the new changes on "
+			"disk, which is usually much worse. Do you want to reload it now?", "Yes", "No" },
+		{ "alert-mail", B_STOP_ALERT, "Mail Engine: No Error", "OK" },
+		{ "alert-spell", B_INFO_ALERT, "Spell Check Cancelled", "OK" },
+		{ "alert-unexpected", B_STOP_ALERT, "Unexpected Error. Please investigate.", "OK" },
+		{ "alert-system", B_STOP_ALERT, "System Error 0x80004005 (02147467259). Unspecified error.", "OK" },
+		{ "alert-question", B_INFO_ALERT, "Question or information that needs the user’s immediate attention.", "OK" },
+	};
+	int n = 0;
+	for (auto& each : alerts) {
+		BAlert* alert = new BAlert(each.name, each.says, each.first, each.second, NULL, B_WIDTH_AS_USUAL, each.type);
+		alert->Go(NULL);
+		snooze(200000);
+		alert->Lock();
+		alert->MoveTo(60 + n % 4 * 440, 120 + n / 4 * 300);
+		alert->Unlock();
+		snooze(100000);
+		alert->Lock();
+		Print(each.name, alert->DecoratorFrame());
+		alert->Unlock();
+		n++;
+	}
+}
+
 /* A document that waits for an answer. */
 static void Modal()
 {
@@ -790,7 +831,7 @@ int main(int argc, char** argv)
 {
 	BApplication app("application/x-vnd.sente-knowledge-examples");
 	struct { const char* name; void (*open)(); } alone[] = { { "looks", Looks }, { "cascade", Cascade },
-		{ "modal", Modal }, { "about", About }, { "cursors", Cursors } };
+		{ "modal", Modal }, { "alerts", Alerts }, { "about", About }, { "cursors", Cursors } };
 	for (auto& page : alone) {
 		if (argc > 1 && strcmp(argv[1], page.name) == 0) {
 			page.open();
