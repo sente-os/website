@@ -1,23 +1,23 @@
 <h2 id="ffmpeg-and-beos">Ffmpeg and BeOS</h2><p class="by">By François Revol</p>
-<p><a href="http://ffmpeg.sourceforge.net/">Ffmpeg</a> is a "Multimedia Encoder and Streaming Server", as described on the project page.
+<p><a href="http://ffmpeg.sourceforge.net/" target="_blank">Ffmpeg</a> is a "Multimedia Encoder and Streaming Server", as described on the project page.
 It is composed of a file handling library, a codec library, the file converter and grabber binary, and the server part.</p>
-<p>Ffmpeg is currently used in several other projects, such as <a href="http://mplayer.dev.hu/homepage/">MPlayer</a>,
+<p>Ffmpeg is currently used in several other projects, such as <a href="http://mplayer.dev.hu/homepage/" target="_blank">MPlayer</a>,
 a full-featured media player for Linux, which uses the codec library from ffmpeg.
 This has brought some more developers to the ffmpeg project, but the primary focus is currently on the codec library,
 and so the server part is currently broken.</p>
 <p>The multiple codecs supported by ffmpeg include:</p>
 <ul><li>AC3 (Dolby)</li><li>mpeg audio layer 1, 2, 3 (only layer 2 for encoding)</li><li>mpeg 1 and mpeg 2 video</li><li>RealVideo 1</li><li>mpeg 4 (OpenDiVX)</li><li>msmpeg4 (a.k.a. DiVX ;-)</li></ul>
 <p>The codecs are implemented with speed in mind, and a first try at using them
-as <a href="http://www.bebits.com/app/2575">regular BeOS codecs</a> showed interesting performance levels.
+as <a href="http://www.bebits.com/app/2575" target="_blank">regular BeOS codecs</a> showed interesting performance levels.
 Let's hope an updated one could show the real power of BeOS at handling media.
 Your humble servant also has plans about this as well...</p>
 <h3>Compilation on The BeOS</h3>
-<p>A <a href="http://www.bebits.com/app/2467">first try</a> had been published on BeBits,
-but now the compilation of the CVS version (located at <a href="http://ffmpeg.sourceforge.net/">Sourceforge</a>) should be easy,
+<p>A <a href="http://www.bebits.com/app/2467" target="_blank">first try</a> had been published on BeBits,
+but now the compilation of the CVS version (located at <a href="http://ffmpeg.sourceforge.net/" target="_blank">Sourceforge</a>) should be easy,
 as the patch recently merged and adds the default settings to the configure script.
 Compilation without BONE hasn't been tested and may require some additional patching.
 Currently, there still are some limitations, which are:</p>
-<ul><li>compiling with mmx support needs the <a href="http://www.bebits.com/app/2157">updated gcc from BeBits</a>,</li><li>grabbing is not enabled, since BeOS doesn't feature Video4Linux, but has its own API for that matter. (any help in writing a beosgrab.c would be welcome :-) ),</li><li>the networking code (http access, such as recording streamed mp3) does work, but requires BONE.</li><li>PPC support hasn't been tested, though, except all asm optimisations (which include ARM, x86...), the rest of the code is plain ANSI C. Any takers?</li><li>ffserver doesn't compile due to a lack of support for <code>poll()</code> (a <code>select()</code> variant) in BeOS (and networking would work only on BONE out of the box).</li><li>ffmpeg still crashes sometimes due to the code returning negated error codes, which are already below 0 in BeOS, resulting in a lot of warnings and errors not detected as such.</li></ul>
+<ul><li>compiling with mmx support needs the <a href="http://www.bebits.com/app/2157" target="_blank">updated gcc from BeBits</a>,</li><li>grabbing is not enabled, since BeOS doesn't feature Video4Linux, but has its own API for that matter. (any help in writing a beosgrab.c would be welcome :-) ),</li><li>the networking code (http access, such as recording streamed mp3) does work, but requires BONE.</li><li>PPC support hasn't been tested, though, except all asm optimisations (which include ARM, x86...), the rest of the code is plain ANSI C. Any takers?</li><li>ffserver doesn't compile due to a lack of support for <code>poll()</code> (a <code>select()</code> variant) in BeOS (and networking would work only on BONE out of the box).</li><li>ffmpeg still crashes sometimes due to the code returning negated error codes, which are already below 0 in BeOS, resulting in a lot of warnings and errors not detected as such.</li></ul>
 <p>At any rate, ffmpeg is still useful in BeOS, and we can hope all the problems described above can be fixed quickly.</p>
 <h3>The code</h3>
 <p>Ffmpeg is coded in C, but the code has some object-oriented aspects within that makes it a pleasure, to an extent.
@@ -132,7 +132,7 @@ classic printf's and decided to delay the decision.</p>
 More unit tests were added (after coding, much to my shame).
 In fact, not every feature has been extensively tested. Caveat emptor.</p>
 <p><em>Source Code:</em><br>
-<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/GUIBuilder2.zip">GUI Builder2.zip</a></p>
+<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/GUIBuilder2.zip" target="_blank">GUI Builder2.zip</a></p>
 <hr>
 <h2 id="pulling-together-before-we-all-pull-apart">Pulling Together Before We All Pull Apart</h2><p class="by">By Michael Phipps</p>
 <p>I just finished watching "All Our Yesterdays", an old Star Trek episode.

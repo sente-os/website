@@ -25,54 +25,54 @@ reducing the number of context switches. However, there are a number of
 calls that can't be buffered due to some synchronization issues or the
 need for an immediate result from the server. The best example is
 probably
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StringWidth"><code>StringWidth()</code></a>.
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StringWidth" target="_blank"><code>StringWidth()</code></a>.
 If you do some timing using bitmap fonts (such as
 Erich and Kate), you'll find that drawing the string is much faster than
 measuring it. Be cautious with
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StringWidth"><code>StringWidth()</code></a>.
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StringWidth" target="_blank"><code>StringWidth()</code></a>.
 Consider caching the width of
 certain strings locally, or creating your own width table for a given
 size of typeface.
 </p><p>
 Some other calls that use a synchronous protocol include:
 </p><ul><li><p>
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_ConvertToScreen"><code>ConvertToScreen()</code></a>,
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_ConvertFromScreen"><code>ConvertFromScreen()</code></a>,
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_ConvertToParent"><code>ConvertToParent()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_ConvertToScreen" target="_blank"><code>ConvertToScreen()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_ConvertFromScreen" target="_blank"><code>ConvertFromScreen()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_ConvertToParent" target="_blank"><code>ConvertToParent()</code></a>
 and so on
 </p></li><li><p>
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Frame"><code>Frame()</code></a>,
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Bounds"><code>Bounds()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Frame" target="_blank"><code>Frame()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Bounds" target="_blank"><code>Bounds()</code></a>
 </p></li><li><p>
 Many "Get" calls
-(<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetMouse"><code>GetMouse()</code></a>,
+(<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetMouse" target="_blank"><code>GetMouse()</code></a>,
 <code>GetKeys()</code>
 and so on)
 </p></li><li><p>
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_PenSize"><code>PenSize()</code></a>,
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StringWidth"><code>StringWidth()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_PenSize" target="_blank"><code>PenSize()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StringWidth" target="_blank"><code>StringWidth()</code></a>
 and other font measuring calls
 </p></li><li><p>
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_LowColor"><code>LowColor()</code></a>,
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_HighColor"><code>HighColor()</code></a>,
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_DrawingMode"><code>DrawingMode()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_LowColor" target="_blank"><code>LowColor()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_HighColor" target="_blank"><code>HighColor()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_DrawingMode" target="_blank"><code>DrawingMode()</code></a>
 </p></li><li><p>
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_CopyBits"><code>CopyBits()</code></a>,
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_DrawBitmap"><code>DrawBitmap()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_CopyBits" target="_blank"><code>CopyBits()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_DrawBitmap" target="_blank"><code>DrawBitmap()</code></a>
 (since the bitmap can be modified by another thread!)
 </p></li><li><p>
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetClippingRegion"><code>GetClippingRegion()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetClippingRegion" target="_blank"><code>GetClippingRegion()</code></a>
 </p></li></ul><p>
 A common mistake is to use the
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Bounds"><code>Bounds()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Bounds" target="_blank"><code>Bounds()</code></a>
 method of
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html"><code>BView</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html" target="_blank"><code>BView</code></a>
 inside a drawing
 loop each time you need the bounds of the view. This is a perfect case
 for caching, since the bounds won't change while drawing. In fact, most
 of the synchronous calls can be cached before using them in a loop, with
 the obvious exception of
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetMouse"><code>GetMouse()</code></a>,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetMouse" target="_blank"><code>GetMouse()</code></a>,
 <code>GetKeys()</code>, and so on, which are used to
 poll changing information.
 </p><p>
@@ -80,20 +80,20 @@ When redrawing the content of a window, the application server rejects
 any view that doesn't intersect the update area. Of course, you're still
 responsible for rejecting within your view, since you know exactly what
 needs to be drawn. The first stage is to use the rectangle passed to
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Draw"><code>Draw()</code></a>;
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_Draw" target="_blank"><code>Draw()</code></a>;
 the difference can be amazing. The second stage is to ask for the
 clipping region, using the
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetClippingRegion"><code>GetClippingRegion()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_GetClippingRegion" target="_blank"><code>GetClippingRegion()</code></a>
 call.</p><p>
 The
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_BeginLineArray"><code>BeginLineArray()</code></a>...
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_BeginLineArray" target="_blank"><code>BeginLineArray()</code></a>...
 <code>AddLine()</code>...
 <code>EndLineArray()</code>
 system is another good
 technique for squeezing more drawing speed out of the system. This
 technique is quite a bit faster than the regular
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_MovePenTo"><code>MovePenTo()</code></a>...
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StrokeLine"><code>StrokeLine()</code></a>...,
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_MovePenTo" target="_blank"><code>MovePenTo()</code></a>...
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BView.html#BView_StrokeLine" target="_blank"><code>StrokeLine()</code></a>...,
 often by a factor of 10! When combined with a thick pen size,
 <code>LineArray()</code>
 can be used for some strange purposes, like drawing a color palette.

@@ -1,7 +1,7 @@
 <h2 id="automating-tasks-with-xicon-and-termshell">Automating tasks with xicon and TermShell</h2><p class="by">By Daniel Reinhold</p>
 <p>Recenty, I've become somewhat occupied with looking at our new build process.
 As I played around with the commands, I started to create some shell scripts to automate the process.
-While I'm hardly a <a href="http://www.gnu.org/manual/bash/html_chapter/bashref.html">bash</a> guru,
+While I'm hardly a <a href="http://www.gnu.org/manual/bash/html_chapter/bashref.html" target="_blank">bash</a> guru,
 I've managed to slap together some basic stuff.
 For example, to download the latest source tree, I use this:</p>
 <pre># Update the entire OpenBeOS source tree
@@ -47,7 +47,7 @@ Seems so logical, but that's not how it is. Naturally, I can open up my own Term
 but gosh, that's a lot of work (*grin*). And running the script from an already open
 Terminal just clutters it up with all that extra text.</p>
 <p>But hey, I'm a programmer -- how hard could it be to fix up my own solution?
-Having come across a BeTips item on <a href="http://www.betips.net/chunga.php?ID=608">Terminal configuration options</a>,
+Having come across a BeTips item on <a href="http://www.betips.net/chunga.php?ID=608" target="_blank">Terminal configuration options</a>,
 I felt compelled to give it a try. Here's the method that I decided to go with:</p>
 <pre class="cpp">// size of the Terminal window (cols x rows)
 #define GEOMETRY "130x40"
@@ -102,7 +102,7 @@ In short, I needed a C++ program.</p>
 investigating how to go about writing it, I came across a dandy program that
 pretty much handles this already called xicon.</p>
 <h3>Xicon</h3>
-<p><a href="http://www.bebits.com/app/843">Xicon</a> was written by Pete Goodeve and is
+<p><a href="http://www.bebits.com/app/843" target="_blank">Xicon</a> was written by Pete Goodeve and is
 pretty damn slick. If you do any shell scripting at all, then you simply must download this program.
 It comes with it's own associated type and icon image.
 In fact, it relies on script files having the required file type -- it doesn't run normal text files by default.
@@ -116,7 +116,7 @@ Tracker template:</p>
 which won't do anything because the file is still blank. Slightly annoying, but no biggie.
 Then just edit the new script with any text editor.
 When finished, the script can be double clicked and executed. Sweet.</p>
-<p>This technique does require that you run <a href="http://opentracker.sourceforge.net/downloads.html">OpenTracker</a>,
+<p>This technique does require that you run <a href="http://opentracker.sourceforge.net/downloads.html" target="_blank">OpenTracker</a>,
 not the original Tracker that comes with the BeOS (which does not have the Template feature).
 But my goodness, you should be using OpenTracker anyway -- it's far too good to pass by.</p>
 <h3>TermShell</h3>
@@ -130,7 +130,7 @@ However, unlike xicon, it doesn't handle passing parameters to the scripts.</p>
 The binary is included as well, however, if you recompile, you'll need to reset the program's
 attributes to insert the app signature and handled file types. Instructions for this are included.</p>
 <p><em>Source Code:</em><br>
-<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/TermShell.zip">TermShell.zip</a></p>
+<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/TermShell.zip" target="_blank">TermShell.zip</a></p>
 <hr>
 <h2 id="project-changes-on-the-way">Project changes on the way</h2><p class="by">By Michael Phipps</p>
 <p>I am not a fish...</p>

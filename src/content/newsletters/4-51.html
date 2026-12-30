@@ -193,7 +193,7 @@ provide concise answers to your basic questions and serve as a launching
 pad for your deeper explorations of the BeOS driver universe. This
 document is making its initial appearance here in the Newsletter, but
 will soon go to live in the Be Book's "Drivers" section
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html">DeviceDrivers_Introduction.html</a>. Without
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html" target="_blank">DeviceDrivers_Introduction.html</a>. Without
 further ado, I give you the BeOS Driver FAQs (Part 1). Look for Part 2 in
 the next Newsletter.
 </p><table class="questions"><tbody><tr><td colspan="2"><h4 id="id837045">1. Drivers</h4></td></tr><tr><td>Q:</td><td><p>What is a driver?</p></td></tr><tr><td>A:</td><td><p>
@@ -207,9 +207,9 @@ file systems can be loaded and unloaded by the kernel as needed at
 runtime.
 </p><p>
 For more information on drivers, see "Device Drivers"
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html">DeviceDrivers_Introduction.html</a> and
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html" target="_blank">DeviceDrivers_Introduction.html</a> and
 "Writing Drivers"
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingDrivers.html">DeviceDrivers_WritingDrivers.html</a> in the Be Book.
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingDrivers.html" target="_blank">DeviceDrivers_WritingDrivers.html</a> in the Be Book.
 Also, you must read Jon Watte's article
 "<a href="/knowledge/newsletters/4-7/#Engineering4-7">Be Engineering Insights: An Introduction to Input Method Aware Views</a>" in the
 Be Newsletter (a newer version is available at
@@ -230,13 +230,13 @@ locations in the <code>/dev</code> hierarchy.
 <code>/dev</code> is managed by the devfs file
 system. For more information on devfs and how drivers are published in
 the <code>/dev</code> hierarchy, see the section "devfs"
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs">DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs</a> in
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs" target="_blank">DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs</a> in
 "Device Drivers" in the Be Book.
 </p></td></tr><tr><td>Q:</td><td><p>What is the driver API?</p></td></tr><tr><td>A:</td><td><p>
 Drivers must implement the API declared in
 <code>drivers/Drivers.h</code>, which has
 two parts. One part is used by devfs
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs">DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs</a> to manage the
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs" target="_blank">DeviceDrivers_Introduction.html#DeviceDrivers_Introduction_devfs</a> to manage the
 driver and publish it in the
 <code>/dev</code> hierarchy. This part consists of the
 following exported symbols:
@@ -304,7 +304,7 @@ finalized, but if you would like to work with a preliminary version of
 it, send a note to trinity@be.com.
 </p><p>
 For complete documentation of the driver API, see
-"<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingDrivers.html">Writing Drivers</a>"
+"<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingDrivers.html" target="_blank">Writing Drivers</a>"
 in the Be Book.
 </p></td></tr><tr><td>Q:</td><td><p>Where can I find driver sample code?</p></td></tr><tr><td>A:</td><td><p>
 In <code>/boot/optional/sample-code/drivers/</code>
@@ -321,8 +321,8 @@ device's driver does not have to implement those services independently.
 Modules can also provide services to other modules.
 </p><p>
 For more information about modules see
-"<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingModules.html">Writing Modules</a>"
-and "<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_UsingModules.html">Using Modules</a>"
+"<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_WritingModules.html" target="_blank">Writing Modules</a>"
+and "<a href="https://www.haiku-os.org/legacy-docs/BeBook/DeviceDrivers_UsingModules.html" target="_blank">Using Modules</a>"
 in the Be Book.
 </p></td></tr><tr><td>Q:</td><td><p>What is an example of a module?</p></td></tr><tr><td>A:</td><td><p>
 Every binary in the <code>/boot/beos/system/add-ons/kernel/</code>

@@ -4,27 +4,24 @@ import type { Document } from "@content/knowledge";
 
 interface Props {
   document: Document;
-  written: Set<string>;
-  /** The chapter that is open, and its headings. */
+  /** The id of the chapter that is open, and its sections. */
   open: string;
-  headings: MarkdownHeading[];
+  sections: MarkdownHeading[];
 }
 
-const { document, written, open, headings } = Astro.props;
-const chapters = document.chapters.filter(({ id }) => written.has(id));
-const sections = headings.filter(({ depth }) => depth === 2);
+const { document, open, sections } = Astro.props;
 const item = "block py-2 pr-4 no-underline hover:bg-black/10 active:bg-black/15";
 ---
 
 {/* Haiku's menu field: it shows the open chapter, and opens over the text. */}
 <details class="group relative text-sm text-black" data-menu>
-  <summary class="button flex! w-full items-center justify-between gap-4 px-4! py-2.5! [&::-webkit-details-marker]:hidden">
-    <span>{chapters.find(({ id }) => id === open)?.title}</span>
-    <svg class="shrink-0" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="#505050" /></svg>
+  <summary class="button flex w-full items-center justify-between gap-4 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+    <span>{document.chapters.find(({ id }) => id === open)?.title}</span>
+    <svg class="shrink-0 fill-arrow" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h10L5 6z" /></svg>
   </summary>
-  <ol class="absolute inset-x-0 top-full z-10 mt-1 rounded-[3px] border border-[#8a8a8a] bg-[#e8e8e8] py-1">
+  <ol class="absolute inset-x-0 top-full z-10 mt-1 rounded-[3px] border border-control bg-menu py-1">
     {
-      chapters.map(({ id, title }) => (
+      document.chapters.map(({ id, title }) => (
         <li>
           <a
             class:list={[item, "relative pl-9", { "font-bold": id === open }]}

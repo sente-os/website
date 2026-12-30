@@ -1,0 +1,20 @@
+---
+interface Link {
+  name: string;
+  href: string;
+}
+interface Props {
+  /** What they are, as "Chapters". */
+  of: string;
+  before?: Link;
+  after?: Link;
+}
+
+const { of, before, after } = Astro.props;
+---
+
+{/* The one before and the one after, at the foot of what is read. */}
+<nav class="mt-(--part) flex flex-wrap justify-between gap-4 border-t border-(--rule) pt-6" aria-label={of}>
+  {before && <a class="link" href={before.href} rel="prev">Previous: {before.name}</a>}
+  {after && <a class="link ml-auto" href={after.href} rel="next">Next: {after.name}</a>}
+</nav>

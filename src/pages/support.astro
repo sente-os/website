@@ -1,6 +1,7 @@
 ---
 import { discussions, kofi, principles, support } from "@content/site";
 import Hero from "@components/Hero.astro";
+import Part from "@components/Part.astro";
 import Points from "@components/Points.astro";
 import Base from "@layouts/Base.astro";
 ---
@@ -11,24 +12,18 @@ import Base from "@layouts/Base.astro";
   </Hero>
 
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
-    <section class="split" aria-labelledby="goal">
-      <h2 class="t-title" id="goal">Our goal</h2>
+    <Part id="goal" title="Our goal">
       <p class="max-w-prose text-xl text-body">
         Haiku is a great system. To be a solid daily driver, it needs great native apps that meet real needs and belong
         together. We are building them to make Haiku a more complete, joyful place to work and play.
       </p>
-    </section>
+    </Part>
 
-    <section class="split" aria-labelledby="principles">
-      <div class="grid content-start gap-4">
-        <h2 class="t-title" id="principles">{principles.title}</h2>
-        <p class="max-w-prose text-body">{principles.lead}</p>
-      </div>
+    <Part id="principles" title={principles.title} says={principles.lead}>
       <Points list={principles.list} />
-    </section>
+    </Part>
 
-    <section class="split" aria-labelledby="contributing">
-      <h2 class="t-title" id="contributing">Contributing</h2>
+    <Part id="contributing" title="Contributing">
       <p class="max-w-prose text-xl text-body">
         New contributors are welcome. If you share our goal and principles, <a
           class="link"
@@ -36,6 +31,6 @@ import Base from "@layouts/Base.astro";
           target="_blank">start a discussion on GitHub</a> and tell us what you have in mind. We’ll work out the
         details together.
       </p>
-    </section>
+    </Part>
   </div>
 </Base>

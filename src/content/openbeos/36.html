@@ -254,13 +254,13 @@ BMessage * )</em> method</li><li><em>BApplication</em> is a BHandler and a BLoop
 constant, which implies that it asks the window or the application to quit</li><li><em>BMenuItem</em> constructors take as the second argument the message it will need to 
 send</li><li>Using <em>BMenuItem::SetTarget( BLooper *)</em> you can set an appropriate target where the 
 message will be sent to when the item is selected.</li><li>The <em>Storage Kit</em> implements all functionality to work with files and filesystems</li><li>The <em>BFilePanel</em> class can be used to provide an open dialog for the users</li><li><em>Entries</em> represent the location of a file or directory</li><li><em>Nodes</em> represent the data in a file or directory</li><li><em>BDirectory</em> represents the node of a directory</li><li>You can set the window title with <em>BWindow::SetTitle( char * )</em></li></ul>
-<p>That's all for today. As always, you can email me. Source can be found <a href="http://openbeos.org/samples/beatrice-t3.zip">here</a></p>
+<p>That's all for today. As always, you can email me. Source can be found <a href="http://openbeos.org/samples/beatrice-t3.zip" target="_blank">here</a></p>
 <hr>
 <h2 id="introduction-to-midi-part-2">Introduction to MIDI, Part 2</h2><p class="by">By Matthijs Hollemans</p>
 <p>This second part of my introduction to MIDI programming on (Open)BeOS is 
 about timing. If you read 
 <a href="/knowledge/openbeos/33/">part
-1</a> and tried out the <a href="http://openbeos.org/samples/EchoDemo1.zip">demo
+1</a> and tried out the <a href="http://openbeos.org/samples/EchoDemo1.zip" target="_blank">demo
 app</a>, you may have noticed that playback of the notes really lagged behind 
 if you quickly pressed several keys in a row. That is bad, because we want MIDI 
 processing to be as real-time as possible. This article explains where the lag 
@@ -351,9 +351,9 @@ the input of the MidiQueue. Unlike before, these two endpoints are not
 Register()'ed, so you can't connect anything else to them. Of course, the input 
 of the EchoFilter and the output of the MidiQueue <em>are</em> published. The 
 easiest way to try this out is to connect the input of the EchoFilter to the 
-output of a <a href="http://www.bebits.com/app/1808">MIDI keyboard</a> and the 
+output of a <a href="http://www.bebits.com/app/1808" target="_blank">MIDI keyboard</a> and the 
 output of the MidiQueue to 
-<a href="http://www.bebits.com/app/2201">InternalMidi</a>. You'll find that you 
+<a href="http://www.bebits.com/app/2201" target="_blank">InternalMidi</a>. You'll find that you 
 now can now hammer on the keyboard all you want and still get near-instant 
 playback. Woohoo!</p>
 <p>To be honest, my implementation of MidiQueue is not ideal. A more complete 
@@ -375,18 +375,18 @@ Midi Kit works, I have taken the liberty to add some goodies. First of all, the
 EchoFilter now extends from a base class called SimpleMidiFilter. This class 
 provides several convenient facilities for making your own MIDI event filters. 
 In addition, if you fire up 
-<a href="http://home.concepts.nl/~hollies/midi/samplecode.html">PatchBay</a>
+<a href="http://home.concepts.nl/~hollies/midi/samplecode.html" target="_blank">PatchBay</a>
 you will see that the EchoFilter's endpoints now have pretty little icons.
 Anything to please the eye.</p>
 <p>Download the sample code for this article 
-<a href="http://openbeos.org/samples/EchoDemo2.zip">here</a>.
+<a href="http://openbeos.org/samples/EchoDemo2.zip" target="_blank">here</a>.
 The various utility classes that are used by the sample project are part 
 of MidiUtil, a package I put together especially for making MIDI programming 
 easier. You can get it 
-<a href="http://openbeos.org/samples/MidiUtil.zip">here</a>.
+<a href="http://openbeos.org/samples/MidiUtil.zip" target="_blank">here</a>.
 And with that I conclude this short introduction to MIDI programming
 on the BeOS. For more info, check out the (preliminary)
-<a href="http://home.concepts.nl/~hollies/midi/midi2.html">midi2 kit
+<a href="http://home.concepts.nl/~hollies/midi/midi2.html" target="_blank">midi2 kit
 documentation</a>. Now go and make some noise ;-)</p>
 <hr>
 <h2 id="focus">Focus</h2><p class="by">By Michael Phipps</p>

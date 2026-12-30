@@ -1,8 +1,11 @@
 ---
 import logo from "@assets/brand/sente-logo.svg?url";
+import GitHub from "@assets/social/github.svg";
+import Mastodon from "@assets/social/mastodon.svg";
+import X from "@assets/social/x.svg";
 import { elsewhere } from "@content/site";
 
-const marks = import.meta.glob<string>("/src/assets/social/*.svg", { eager: true, query: "?raw", import: "default" });
+const marks = { github: GitHub, x: X, mastodon: Mastodon };
 
 const links = [
   { label: "Knowledge", href: "/knowledge/" },
@@ -30,19 +33,23 @@ const links = [
       {/* The last mark ends on the page's edge, and a finger has 40px for each. */}
       <ul class="-mr-2.5 flex flex-wrap" aria-label="Sente elsewhere">
         {
-          elsewhere.map(({ id, name, href }) => (
-            <li>
-              <a
-                class="grid size-10 place-items-center rounded-[3px] text-heading hover:bg-black/8 [&_svg]:size-5 [&_svg]:fill-current"
-                href={href}
-                target="_blank"
-                rel={id === "mastodon" ? "me" : undefined /* Mastodon verifies the site by it. */}
-                title={name}
-                aria-label={name}
-                set:html={marks[`/src/assets/social/${id}.svg`]!.replace('role="img"', 'aria-hidden="true"').replace(/<title>.*?<\/title>/, "")}
-              />
-            </li>
-          ))
+          elsewhere.map(({ id, name, href }) => {
+            const Mark = marks[id];
+            return (
+              <li>
+                <a
+                  class="grid size-10 place-items-center rounded-[3px] text-heading hover:bg-black/8"
+                  href={href}
+                  target="_blank"
+                  rel={id === "mastodon" ? "me" : undefined /* Mastodon verifies the site by it. */}
+                  title={name}
+                  aria-label={name}
+                >
+                  <Mark class="size-5 fill-current" width={20} height={20} aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })
         }
       </ul>
     </div>

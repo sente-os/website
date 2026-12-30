@@ -8,6 +8,6 @@ interface Props {
 const { id, icon } = Astro.props;
 ---
 
-<h2 class="t-heading mt-8 scroll-mt-8 first:mt-0" id={id}>
-  {icon && <img class="mr-2 inline-block size-7 align-[-7px]" src={icon} alt="" width="28" height="28" />}<a class="link-quiet" href={`#${id}`}><slot /></a>
+<h2 class:list={["t-heading mt-8 scroll-mt-8 first:mt-0", { "flex items-center gap-2": icon }]} id={id}>
+  {icon && <img class="size-7" src={icon} alt="" width="28" height="28" />}<a class="link-quiet" href={`#${id}`}><slot /></a>
 </h2>

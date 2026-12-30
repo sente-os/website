@@ -38,6 +38,9 @@ function link(href: string) {
   return `${legacy}benewsletter/${href}`;
 }
 
+/** Another site opens in a tab of its own, as everywhere on ours. */
+const tab = (href: string) => (/^(https?|ftp):/.test(href) ? ' target="_blank"' : "");
+
 function convert(source: string) {
   const out: string[] = [];
   /** What each open tag became, to close it with. */
@@ -64,7 +67,7 @@ function convert(source: string) {
       const id = attribute(token, "id");
       const heading = out.findLastIndex((piece) => piece !== "");
       if (id && !href && /^<h\d>$/.test(out[heading] ?? "")) out[heading] = out[heading].replace(">", ` id="${id}">`);
-      else if (href) [start, close] = [`<a${id ? ` id="${id}"` : ""} href="${link(href)}">`, "</a>"];
+      else if (href) [start, close] = [`<a${id ? ` id="${id}"` : ""} href="${link(href)}"${tab(link(href))}>`, "</a>"];
       else if (id && targets.has(id)) [start, close] = [`<a id="${id}">`, "</a>"];
     } else if (tag === "pre") {
       const lang = languageOf(name, plainLines(source.slice(index, source.indexOf("</pre>", index))));

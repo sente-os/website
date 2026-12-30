@@ -13,9 +13,8 @@ interface Props {
 }
 
 const { id, sizes, active = false, eager = false, class: className } = Astro.props;
-const picture = shot(id);
-const { src, alt, title, bare, fixed } = picture;
-const style = `max-width: ${widest(picture)}px`;
+const { src, alt, title, bare, fixed } = shot(id);
+const style = `max-width: ${widest(src)}px`;
 const image = {
   src,
   alt,

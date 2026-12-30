@@ -1,0 +1,41 @@
+---
+import type { App, Feature } from "@content/apps";
+import { shot, sizes } from "@lib/assets";
+import Carousel from "@components/Carousel.astro";
+import Shot from "@components/Shot.astro";
+
+interface Props {
+  app: App;
+  feature: Feature;
+}
+
+const { app, feature } = Astro.props;
+const { title, line, shots, layout } = feature;
+const [under, over] = shots;
+const pairs = shots.length > 1;
+/* Of an odd number in pairs, the first is as wide as two. */
+const whole = (i: number) => i === 0 && shots.length % 2 === 1;
+---
+
+<section>
+  <h2 class="t-title">{title}</h2>
+  <p class="mt-2 max-w-prose text-body [&_a]:link" set:html={line} />
+  <div class="mt-6">
+    {
+      layout === "carousel" ? (
+        <Carousel of={app.name} shots={shots} />
+      ) : layout === "over" ? (
+        <div class="isolate grid grid-cols-1 pb-[10%]" style={`--share: ${((shot(over).src.width / shot(under).src.width) * 100).toFixed(1)}%`}>
+          <Shot id={under} class="col-start-1 row-start-1 w-full" sizes={sizes.eight} />
+          <Shot id={over} active class="z-10 col-start-1 row-start-1 mr-[2.5%] -mb-[10%] w-(--share) self-end justify-self-end" sizes={sizes.eight} />
+        </div>
+      ) : (
+        <div class:list={["grid grid-cols-1 items-start gap-(--gutter)", { "sm:grid-cols-2": pairs }]}>
+          {shots.map((id, i) => (
+            <Shot id={id} active={whole(i)} class={whole(i) && pairs ? "w-full sm:col-span-2" : "w-full"} sizes={whole(i) ? sizes.eight : sizes.four} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>

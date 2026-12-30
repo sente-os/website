@@ -103,6 +103,3 @@ export const subjects = guide.map((subject) => ({
     return { ...article, by: original.by, year: found.date.slice(0, 4), href: `/knowledge/newsletters/${article.at.replace("#", "/#")}` };
   }),
 }));
-
-export const day = (date: string) =>
-  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

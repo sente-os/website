@@ -63,7 +63,7 @@ transport protocol.</p>
 While it may not be the most sophisticated protocol around, it gets the job done.</p>
 <p>It's a client/server protocol and, like many internet standards, is text-based. The client sends an http request and the server
 responds with a reply. There are only a few commands in the repertory: 'GET', 'PUT', 'POST', and a few others.
-See <a href="ftp://ftp.isi.edu/in-notes/rfc2616.txt">RFC2616</a> for all the details.</p>
+See <a href="ftp://ftp.isi.edu/in-notes/rfc2616.txt" target="_blank">RFC2616</a> for all the details.</p>
 <p>The bytes sent out across the network are composed of a header and the data (content). The header is nothing more than
 a few lines of simple text. The first line contains the command, the remaining lines contain 'key: value' pairs.
 If either server or client don't understand a particular key, it's ignored -- this leaves quite a bit of leeway for fun.</p>
@@ -73,14 +73,14 @@ such as web browsers, never let you see this stuff. Too bad -- it can be interes
 <p>I wrote a simple web client for just that purpose. Called <code>ufetch</code>, it's a command line utility that fetches
 data from web servers. For example, in a Terminal window type:</p>
 <blockquote><p><code>ufetch www.bebits.com</code></p></blockquote>
-<p>This will download the home page of <a href="http://www.bebits.com">BeBits</a>
+<p>This will download the home page of <a href="http://www.bebits.com" target="_blank">BeBits</a>
 and put it in a file called <em>f.data</em>. As it runs, it spits out various status info to
 the screen.</p>
 <p>You may be familiar with an similar Unix utility called <code>wget</code>. <code>wget</code> is actually more powerful,
 as it will download from ftp servers as well. But <code>ufetch</code> is simpler, both in its design and its source code.
 I think this makes it a spiffy tool for learning about various details of the http protocol and web client/server communication.</p>
 <p><code>ufetch</code> was inspired by an old BeOS Newsletter article by Benoit Schillings
-called <a href="http://www-classic.be.com/aboutbe/benewsletter/volume_II/Issue40.html#Insight">Mining the Net</a>.
+called <a href="http://www-classic.be.com/aboutbe/benewsletter/volume_II/Issue40.html#Insight" target="_blank">Mining the Net</a>.
 Benoit created a sample C++ program called <code>site_getter</code> for fetching URL resources.
 I took the code, converted it to C, removed stuff I didn't need, added other stuff, tweaked, coddled, and massaged
 the code to my heart's content. It is so completely modified that I don't think there's one line of code remaining
@@ -145,4 +145,4 @@ info being returned by web servers. Try it and see how many web sites are sendin
 just what software the server is running. It might even be useful as a way to debug connections to certain troublesome servers.
 Expanding <code>ufetch</code> in any number of ways would not take too much effort. Have fun.</p>
 <p><em>Source Code:</em><br>
-<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/ufetch.zip">ufetch.zip</a></p>
+<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/ufetch.zip" target="_blank">ufetch.zip</a></p>

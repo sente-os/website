@@ -7,7 +7,7 @@ export interface Document {
   by: string;
   source: string;
   licence: { name: string; text: string };
-  /** In order; each is a file in knowledge/<id>/, and is not a link until there is one. */
+  /** In order; each is a file in knowledge/<id>/. */
   chapters: { id: string; title: string; says: string }[];
 }
 

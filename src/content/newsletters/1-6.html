@@ -25,11 +25,11 @@ another key is pressed indicate which mapping table is used.
 In addition to the raw key code mapping tables, there are a modifier-key
 mapping table and dead-key mapping tables for the following accents:
 acute, grave, circumflex, dieresis, and tilde. See the
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheInterfaceKit">Interface Kit</a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheInterfaceKit" target="_blank">Interface Kit</a>
 chapter in
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/index.html">The Be Book</a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/index.html" target="_blank">The Be Book</a>
 for a description of the
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheInterfaceKit_DefinedTypes.html#key_map">key_map</a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheInterfaceKit_DefinedTypes.html#key_map" target="_blank">key_map</a>
 data structure.</p><p>
 To remap the character of a given key, you must first determine what the
 raw key code is. This can be determined by: 1) counting out, from one,
@@ -40,7 +40,7 @@ the key map in shared memory (using the <code>system_key_map</code> call), and s
 new value. Changes take affect immediately and apply system wide.
 </p><p>
 To remap a modifier key, simply set the appropriate modifier field in the
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheInterfaceKit_DefinedTypes.html#key_map">key_map</a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheInterfaceKit_DefinedTypes.html#key_map" target="_blank">key_map</a>
 data structure to the raw key code. For example, to swap the
 caps-lock key with the left-shift key (which some people prefer), set the
 <code>caps_key</code> field to 75 and set the <code>left_shift_key</code> to 59.
@@ -56,7 +56,7 @@ unused entries must contain 0).
 </p><p>
 To make changes that apply only when your window is in the foreground,
 override the window's
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BWindow.html#BWindow_WindowActivated"><code>WindowActivated</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BWindow.html#BWindow_WindowActivated" target="_blank"><code>WindowActivated</code></a>
 method, remap the keys when activate is <code>true</code>, and restore the
 system default map (using <code>restore_key_map</code>) when
 activate is <code>false</code>. To make your changes apply every
@@ -186,7 +186,7 @@ eight months after they get hardware from Be.
 Today there are about 20 in 1WSW-CA, working on a volunteer basis.
 They're spread around the world, connected through the Internet and
 through the group's site on the world-wide web
-(<a href="http://www.wco.com/~3d5d1wsw/1WSW.CA.Home.Page.html">http://www.wco.com/~3d5d1wsw/1WSW.CA.Home.Page.html</a>). The group includes
+(<a href="http://www.wco.com/~3d5d1wsw/1WSW.CA.Home.Page.html" target="_blank">http://www.wco.com/~3d5d1wsw/1WSW.CA.Home.Page.html</a>). The group includes
 a broad cross-section of people: Retired scientists (like Turley),
 medical doctors, software engineers, and students from high schools to
 Ph.D. programs.

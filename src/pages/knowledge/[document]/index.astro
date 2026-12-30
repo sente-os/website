@@ -1,7 +1,7 @@
 ---
-import { getCollection } from "astro:content";
 import { documents, type Document } from "@content/knowledge";
 import Hero from "@components/Hero.astro";
+import Part from "@components/Part.astro";
 import Points from "@components/Points.astro";
 import Base from "@layouts/Base.astro";
 
@@ -12,27 +12,20 @@ interface Props {
 }
 
 const { document } = Astro.props;
-const written = new Set((await getCollection("knowledge")).map(({ id }) => id));
-const chapters = document.chapters.map(({ id, title, says }) => {
-  const there = written.has(`${document.id}/${id}`);
-  return { name: title, says, href: there ? `/knowledge/${document.id}/${id}/` : undefined, coming: !there };
-});
-const first = chapters.find(({ href }) => href);
+const chapters = document.chapters.map(({ id, title, says }) => ({ name: title, says, href: `/knowledge/${document.id}/${id}/` }));
 ---
 
 <Base title={`${document.title} · Sente`} description={document.what}>
   <Hero id="document" title={document.title} says={document.what}>
-    {first && <a class="button default" href={first.href}>Start reading</a>}
+    <a class="button default" href={chapters[0].href}>Start reading</a>
   </Hero>
 
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
-    <section class="split" aria-labelledby="chapters">
-      <h2 class="t-title" id="chapters">Chapters</h2>
+    <Part id="chapters" title="Chapters" links>
       <Points list={chapters} />
-    </section>
+    </Part>
 
-    <section class="split" aria-labelledby="original">
-      <h2 class="t-title" id="original">The original</h2>
+    <Part id="original" title="The original">
       <div class="grid max-w-prose gap-4 text-body">
         <p>{document.about}</p>
         <p>
@@ -45,6 +38,6 @@ const first = chapters.find(({ href }) => href);
           <p class="mt-4 text-sm whitespace-pre-line">{document.licence.text}</p>
         </details>
       </div>
-    </section>
+    </Part>
   </div>
 </Base>

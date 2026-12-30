@@ -50,16 +50,16 @@ const row = "group flex items-center gap-4 rounded-[5px] border-2 border-transpa
 
 {/* Spotty's own panel, over the site's pages. */}
 <dialog
-  class="finder mx-auto mt-[12vh] w-[min(640px,calc(100vw-32px))] bg-transparent backdrop:bg-[#0b1c2c66]"
+  class="finder mx-auto mt-[12vh] w-[min(640px,calc(100vw-32px))] bg-transparent backdrop:bg-(--dim)"
   id="finder"
   aria-label={label}
   data-reading={reading || undefined}
 >
-  <div class="rounded-[9px] border border-[#777] bg-panel p-1.5 text-black shadow-(--lift)">
+  <div class="rounded-[9px] border border-spotty bg-panel p-1.5 text-black shadow-(--lift)">
     <div class="flex">
       <img class="m-2 size-10 shrink-0" src={icon("spotty")} alt="" width="40" height="40" />
       <input
-        class="relative -mb-px w-full min-w-0 rounded-t-[7px] border border-[#8a8a8a] border-b-[#ccc] bg-white px-4 text-xl outline-none placeholder:text-mute"
+        class="relative -mb-px w-full min-w-0 rounded-t-[7px] border border-control border-b-field bg-white px-4 text-xl outline-none placeholder:text-mute"
         type="text"
         role="combobox"
         aria-expanded="true"
@@ -71,7 +71,7 @@ const row = "group flex items-center gap-4 rounded-[5px] border-2 border-transpa
         spellcheck="false"
       />
     </div>
-    <div class="rounded-[7px] rounded-tr-none border border-[#8a8a8a] bg-white p-1">
+    <div class="rounded-[7px] rounded-tr-none border border-control bg-white p-1">
       <div class="max-h-[min(25.5rem,60svh)] overflow-y-auto overscroll-contain" id="found" role="listbox" aria-label="Found">
         {
           places.map(({ name, what, more, icon, href }, i) => (

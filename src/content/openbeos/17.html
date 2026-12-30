@@ -119,11 +119,11 @@ this function is then used in a macro to <em>virtualise</em> the UNIX network eq
 which is an API that provides a means to get a 32 bit value that can have a different value for each thread in a team.
 It's a valuable thing to help in the porting of a UNIX mono-threaded application.
 And it is also used in the system libraries, as we will see below.
-There is even a <a href="http://bang.dhs.org/be/bebook/TheSupportKit/TLS.html">page of the BeBook</a> that describes this API
+There is even a <a href="http://bang.dhs.org/be/bebook/TheSupportKit/TLS.html" target="_blank">page of the BeBook</a> that describes this API
 (check also the header file).</p>
 <p>While I was searching for more information about this,
-<a href="http://google.com/">Google</a> kindly pointed me to <a href="http://www.goingware.com/freesoftware.html">this page</a>,
-where you can find the <a href="http://www.goingware.com/ftp/TLS-R4-x86.zip">source code</a> to the BeOS implementation of TLS on R4
+<a href="http://google.com/" target="_blank">Google</a> kindly pointed me to <a href="http://www.goingware.com/freesoftware.html" target="_blank">this page</a>,
+where you can find the <a href="http://www.goingware.com/ftp/TLS-R4-x86.zip" target="_blank">source code</a> to the BeOS implementation of TLS on R4
 (which seems to have been integrated in libroot by now, with a bit of help from the kernel maybe,
 since the intel implementation uses inlined asm that makes use of the <code>fs</code> segment register),
 and find out that the API comes from MS-Windows (*grin*)...</p>
@@ -153,7 +153,7 @@ since the TLS slot needs to be allocated before making use of it?</em></p>
 <p>This is a bit of overkill for such a tiny thing.</p>
 <p>There is a nicer solution, one that is used by the current libroot also,
 which involves hooking in the library loading mechanism, using standard elf libraries features.
-Google told me this was described <a href="http://www-106.ibm.com/developerworks/library/l-shobj/">here</a>
+Google told me this was described <a href="http://www-106.ibm.com/developerworks/library/l-shobj/" target="_blank">here</a>
 (dang it, at least a nice tutorial about shared libraries !!!).</p>
 <p>The trick here is we will provide the <code>_init()</code> function to the compiler (to the linker really),
 so it won't include the default one when creating the shared object. This special function gets called just when library has been loaded,

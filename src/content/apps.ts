@@ -11,11 +11,8 @@ export interface Feature {
   /** As HTML: it may link. */
   line: string;
   shots: ShotId[];
-  stacked?: true;
-  /** Its windows are shown one at a time. */
-  carousel?: true;
-  /** The second window lies on the first, over its lower right corner, at the same scale. */
-  over?: true;
+  /** One window at a time, or the second lying on the first, over its lower right corner, at the same scale. Side by side without it. */
+  layout?: "carousel" | "over";
 }
 
 export interface App {
@@ -68,13 +65,13 @@ export const apps: App[] = [
         title: "Console games.",
         line: "Play your favourite retro games from the Mega Drive, NES, Nintendo 64 and more. Add the ones you have, and they appear on the shelf with their covers and screenshots.",
         shots: ["games-page-sonic", "games-controls"],
-        over: true,
+        layout: "over",
       },
       {
         title: "PC classics.",
         line: "Play some of the best-loved shooters, strategy and role-playing games without the hassle. Pick one from the library, add the copy you bought on GOG or elsewhere, and Games sets it up for you.",
         shots: ["games-page-commandos", "games-commandos-desert", "games-page-halflife", "games-halflife"],
-        carousel: true,
+        layout: "carousel",
       },
     ],
   },

@@ -8,6 +8,7 @@ import { appSchema } from "@lib/schema";
 import Band from "@components/Band.astro";
 import Carousel from "@components/Carousel.astro";
 import Changes from "@components/Changes.astro";
+import Feature from "@components/Feature.astro";
 import Install from "@components/Install.astro";
 import Lede from "@components/Lede.astro";
 import PictureCredits from "@components/PictureCredits.astro";
@@ -26,14 +27,8 @@ interface Props {
 const { app } = Astro.props;
 const release = releases[app.id];
 const what = app.what[0].toLowerCase() + app.what.slice(1, -1);
-const features = (app.features ?? []).map((feature) => ({
-  ...feature,
-  paired: feature.shots.length > 1 && !feature.stacked && !feature.over && !feature.carousel,
-}));
 /* Panels, as Spotty's, are small enough to be seen side by side. */
 const panels = app.pictures?.every((id) => shot(id).bare);
-/* Of an odd number in pairs, the first is as wide as two. */
-const wide = (paired: boolean, many: number, i: number) => paired && many % 2 === 1 && i === 0;
 ---
 
 <Base
@@ -118,30 +113,7 @@ const wide = (paired: boolean, many: number, i: number) => paired && many % 2 ==
         </aside>
 
         <div class="grid grid-cols-1 content-start gap-y-(--part) lg:col-start-2">
-          {
-            features.map(({ title, line, shots, paired, over, carousel }) => (
-              <section>
-                <h2 class="t-title">{title}</h2>
-                <p class="mt-2 max-w-prose text-body [&_a]:link" set:html={line} />
-                {carousel ? (
-                  <div class="mt-6"><Carousel of={app.name} shots={shots} /></div>
-                ) : (
-                  <div class:list={["mt-6 grid grid-cols-1 gap-(--gutter)", { "items-start sm:grid-cols-2": paired, "isolate pb-[10%]": over }]}
-                    style={over && `--share: ${((shot(shots[1]).src.width / shot(shots[0]).src.width) * 100).toFixed(1)}%`}
-                  >
-                    {shots.map((id, i) => (
-                      <Shot
-                        id={id}
-                        active={shots.length === 1 || (over && i === 1) || wide(paired, shots.length, i)}
-                        class={over ? (i === 1 ? "z-10 col-start-1 row-start-1 -mb-[10%] mr-[2.5%] w-(--share) self-end justify-self-end" : "col-start-1 row-start-1 w-full") : wide(paired, shots.length, i) ? "w-full sm:col-span-2" : "w-full"}
-                        sizes={paired && !wide(paired, shots.length, i) ? sizes.four : sizes.eight}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
-            ))
-          }
+          {app.features?.map((feature) => <Feature app={app} feature={feature} />)}
           {
             release && release.changes.length > 0 && (
               <section aria-labelledby="new">

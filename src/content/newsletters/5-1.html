@@ -141,7 +141,7 @@ instead of being dynamically linked to the host by the loader before the
 host's <code>main()</code> is called, an add-on is explicitly loaded and unloaded as
 needed by the host using the API declared in
 <code>kernel/image.h</code>.</p><p>For more information on creating and using add-ons, see "Image Concepts"
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_Images_Overview.html">TheKernelKit_ImagesOverview.html</a> in the Be Book.</p></td></tr><tr><td>Q:</td><td><p>What musn't I do in a kernel add-on?</p></td></tr><tr><td>A:</td><td><p>You must not leave interrupts disabled for longer than 50 microseconds.
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_Images_Overview.html" target="_blank">TheKernelKit_ImagesOverview.html</a> in the Be Book.</p></td></tr><tr><td>Q:</td><td><p>What musn't I do in a kernel add-on?</p></td></tr><tr><td>A:</td><td><p>You must not leave interrupts disabled for longer than 50 microseconds.
 If you're inside a spinlock-protected critical section, you must never
 block. Prevent these tragedies by following the rules set forth in the
 next answer.</p></td></tr><tr><td>Q:</td><td><p>What can I do in a kernel add-on?</p></td></tr><tr><td>A:</td><td><p>If interrupts are disabled and you are inside a spinlock- protected

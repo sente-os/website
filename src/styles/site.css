@@ -13,6 +13,14 @@
   --color-panel: #d8d8d8;
   --color-gold: #c38f22;
 
+  /* Haiku's greys: a control's edge, a menu and the arrow that opens it, and
+     Spotty's panel and field. */
+  --color-control: #8a8a8a;
+  --color-menu: #e8e8e8;
+  --color-arrow: #505050;
+  --color-spotty: #777;
+  --color-field: #ccc;
+
   --font-sans: "Noto Sans Display Variable", sans-serif;
   --font-mono: ui-monospace, "Noto Sans Mono", Menlo, monospace;
 
@@ -31,13 +39,16 @@
   --band: linear-gradient(135deg, #2f67a6, var(--color-deep) 70%);
   --rule: #16141224;
   --lift: 0 16px 36px -16px #0b1c2c5c;
+  --dim: #0b1c2c66;
   --focus: #0000e5;
   scrollbar-color: #b4b4b4 #d8d8d8;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
   body {
     font: 400 var(--text-base) / 1.5 var(--font-sans);
@@ -69,17 +80,6 @@
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    ::before,
-    ::after {
-      animation: none !important;
-      transition: none !important;
-    }
   }
 }
 
@@ -177,7 +177,7 @@
   .button {
     display: inline-block;
     padding: 7px 20px;
-    border: 1px solid #8a8a8a;
+    border: 1px solid var(--color-control);
     border-radius: 3px;
     font-size: var(--text-sm);
     line-height: 1.5;
@@ -272,10 +272,8 @@
     container-type: inline-size;
     /* The screen's own. */
     --pixel: 1px;
-    --hair: 1px;
     @media (resolution >= 2dppx) {
       --pixel: 0.5px;
-      --hair: 0.32px;
     }
     --outline: #a3a3a3;
     --edge-low: #898989;
@@ -310,7 +308,7 @@
   .frame {
     --dot: calc(100cqw / (var(--pixels) + 14));
     --line: max(var(--pixel), round(1.4 * var(--dot), var(--pixel)));
-    --thin: max(var(--hair), 0.7 * var(--dot));
+    --thin: max(var(--pixel), round(0.7 * var(--dot), var(--pixel)));
   }
   .tab {
     position: relative;
@@ -326,9 +324,9 @@
     background:
       linear-gradient(var(--top), var(--foot)) calc(2 * var(--line)) calc(2 * var(--line)) / calc(100% - 4 * var(--line)) calc(100% - 2 * var(--line)) no-repeat,
       linear-gradient(var(--shine) 0 100%) var(--line) var(--line) / calc(100% - 2 * var(--line)) var(--line) no-repeat,
-      linear-gradient(var(--shine) 0 100%) var(--line) var(--line) / calc(100% - 3 * var(--line)) calc(100% - 1 * var(--line)) no-repeat,
-      linear-gradient(var(--shade) 0 100%) var(--line) var(--line) / calc(100% - 2 * var(--line)) calc(100% - 1 * var(--line)) no-repeat,
-      linear-gradient(var(--outline) 0 100%) 0 0 / calc(100% - 1 * var(--line)) 100% no-repeat,
+      linear-gradient(var(--shine) 0 100%) var(--line) var(--line) / calc(100% - 3 * var(--line)) calc(100% - var(--line)) no-repeat,
+      linear-gradient(var(--shade) 0 100%) var(--line) var(--line) / calc(100% - 2 * var(--line)) calc(100% - var(--line)) no-repeat,
+      linear-gradient(var(--outline) 0 100%) 0 0 / calc(100% - var(--line)) 100% no-repeat,
       var(--edge-low);
     user-select: none;
     /* It comes down over the frame's outline, and opens into its face. */
@@ -355,38 +353,34 @@
     flex: none;
     height: round(24 * var(--dot), var(--pixel));
   }
-  .close {
-    width: round(24 * var(--dot), var(--pixel));
-  }
   .zoom {
     width: round(25 * var(--dot), var(--pixel));
   }
-  /* Their outline is half as thick as a line, less than a pixel of a sharp
-     screen, which only what is scaled can be: drawn eight times as large. */
-  .close::before,
+  .close,
+  .zoom::before,
+  .zoom::after {
+    width: var(--side);
+    height: var(--side);
+    border: var(--thin) solid var(--box);
+    background: linear-gradient(135deg, var(--from), var(--to));
+  }
+  .close {
+    --side: round(24 * var(--dot), var(--pixel));
+  }
   .zoom::before,
   .zoom::after {
     content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    width: calc(8 * var(--side));
-    height: calc(8 * var(--side));
-    background: linear-gradient(135deg, var(--from), var(--to));
-    box-shadow: inset 0 0 0 calc(8 * var(--thin)) var(--box);
-    transform: scale(0.125);
-    transform-origin: 0 0;
-  }
-  .close::before {
-    --side: round(24 * var(--dot), var(--pixel));
   }
   .zoom::before {
     --side: round(18 * var(--dot), var(--pixel));
-    top: calc(100% - var(--side));
-    left: calc(100% - var(--side));
+    right: 0;
+    bottom: 0;
   }
   .zoom::after {
     --side: round(13 * var(--dot), var(--pixel));
+    top: 0;
+    left: 0;
   }
   .frame {
     padding: calc(5 * var(--line));
@@ -398,7 +392,7 @@
       linear-gradient(var(--face) 0 100%) calc(2 * var(--line)) calc(2 * var(--line)) / calc(100% - 4 * var(--line)) calc(100% - 4 * var(--line)) no-repeat,
       linear-gradient(var(--light) 0 100%) var(--line) var(--line) / calc(100% - 3 * var(--line)) calc(100% - 3 * var(--line)) no-repeat,
       linear-gradient(var(--dark) 0 100%) var(--line) var(--line) / calc(100% - 2 * var(--line)) calc(100% - 2 * var(--line)) no-repeat,
-      linear-gradient(var(--outline) 0 100%) 0 0 / calc(100% - 1 * var(--line)) calc(100% - 1 * var(--line)) no-repeat,
+      linear-gradient(var(--outline) 0 100%) 0 0 / calc(100% - var(--line)) calc(100% - var(--line)) no-repeat,
       var(--edge-low);
     box-shadow: var(--lift);
     & > img {
@@ -561,7 +555,7 @@
       list-style: decimal;
     }
     & :is(p, li) code {
-      font-size: 16px;
+      font-size: var(--text-base);
     }
     & > h3 {
       margin-top: 16px;
@@ -570,9 +564,12 @@
     }
     & > h4 {
       margin-top: 8px;
-      font-size: 16px;
+      font-size: var(--text-base);
       font-weight: 500;
       color: var(--color-heading);
+    }
+    & > .window {
+      margin-top: 8px;
     }
     & > blockquote {
       max-width: var(--container-3xl);
@@ -584,7 +581,7 @@
       overflow-x: auto;
       padding: 20px 24px;
       background: var(--color-ink);
-      font-size: 16px;
+      font-size: var(--text-base);
       line-height: 1.5;
       color: #e9e3d8;
     }
@@ -606,15 +603,15 @@
     }
     & table {
       width: 100%;
-      font-size: 14px;
+      font-size: var(--text-sm);
       & :is(th, td) {
         padding: 8px 16px 8px 0;
         border-bottom: 1px solid var(--rule);
         text-align: left;
         vertical-align: top;
-        overflow-wrap: break-word;
+        overflow-wrap: anywhere;
       }
-      & :is(th, td):first-child {
+      & :where(th, td):first-child {
         width: 34%;
         color: var(--color-heading);
       }
@@ -638,7 +635,6 @@
   /* An issue of the Be Newsletters, whose markup is its own. */
   .newsletter {
     max-width: var(--container-3xl);
-    overflow-wrap: break-word;
     /* A program in a list or an answer scrolls by itself. */
     & li {
       min-width: 0;
@@ -646,10 +642,12 @@
     & table {
       display: block;
       overflow-x: auto;
+      & :is(th, td) {
+        overflow-wrap: break-word;
+      }
     }
     & > .questions {
       display: table;
-      max-width: var(--container-3xl);
       table-layout: fixed;
       & td:first-child {
         width: 40px;
@@ -657,7 +655,7 @@
     }
     & > h2 {
       margin-top: 48px;
-      font-size: 20px;
+      font-size: var(--text-xl);
       font-weight: 500;
       line-height: 1.3;
       color: var(--color-heading);
@@ -670,7 +668,7 @@
     }
     & > .by {
       margin-top: -12px;
-      font-size: 14px;
+      font-size: var(--text-sm);
       color: var(--color-mute);
     }
     & > h5 {
@@ -695,14 +693,14 @@
       padding-left: 16px;
       border-left: 1px solid var(--rule);
     }
-    & .quote :is(td, td:first-child) {
+    & .quote td {
       width: auto;
       padding-block: 0;
       border: 0;
       font-size: inherit;
       color: inherit;
     }
-    & .questions :is(td, td:first-child) {
+    & .questions td {
       border: 0;
       font-size: var(--text-lg);
       color: inherit;

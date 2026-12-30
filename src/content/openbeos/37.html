@@ -14,7 +14,7 @@ overwrite their own resources, this is not recommended. Resources are typically
 set during compile time and never change afterwards. This means, for example,
 that you should not use resources to store user settings.</p>
 <p>To see the resources that are bundled with an application, you can drop the
-executable on a tool like <a href="http://www.bebits.com/app/152">Resourcer</a>. You can also go into a
+executable on a tool like <a href="http://www.bebits.com/app/152" target="_blank">Resourcer</a>. You can also go into a
 Terminal and type <code>listres </code><code><em>filename</em></code>.</p>
 <h3>Making resources</h3>
 <p>If you have ever written a BeOS app, you probably used the standard
@@ -35,11 +35,11 @@ use is called the "rdef" language. Recently I wrote an open source replacement
 for these tools, called "rc". This article demonstrates some of the ways you
 can use rc to create your own resource files.</p>
 <p>Note that rc is not the only resource compiler for BeOS. The source tree of
-the <a href="http://code.beunited.org/cgi-bin/cvsweb.cgi/?cvsroot=pe">Pe text
+the <a href="http://code.beunited.org/cgi-bin/cvsweb.cgi/?cvsroot=pe" target="_blank">Pe text
 editor</a> contains an alternative compiler called Rez. Why did I write rc if
 another open source resource compiler was already available? Mainly because Rez
 does not understand the rdef language. In addition, several projects (such as
-<a href="http://opentracker.sourceforge.net/">OpenTracker</a>), already use
+<a href="http://opentracker.sourceforge.net/" target="_blank">OpenTracker</a>), already use
 rdef files. Since the goal of OpenBeOS is to provide an open source re-creation
 of BeOS R5, I felt it was important to re-implement the resource compiler as
 well.</p>
@@ -184,7 +184,7 @@ because they are binary. Most of our resource files will be much easier to edit
 and maintain if they are text-based.</p>
 <p>To give you an impression of how easy it is to switch to rdef files, let me
 relate my experiences with switching over StyledEdit. The
-<a href="http://cvs.sourceforge.net/cgi-bin/viewcvs.cgi/open-beos/current/src/apps/stylededit/">source
+<a href="http://cvs.sourceforge.net/cgi-bin/viewcvs.cgi/open-beos/current/src/apps/stylededit/" target="_blank">source
 code folder</a> of StyledEdit already contained several rdef scripts. These
 scripts, however, were not used in the compilation directly, and the project's
 maintainer used the old beres compiler by hand to make the rsrc file. Like most
@@ -214,10 +214,10 @@ rc's type mechanism is not advanced enough yet. A future version of the
 compiler will make this much easier. But don't let that scare you from
 experimenting with rc ;-)</p>
 <h3>And finally...</h3>
-<p>You can <a href="http://www.openbeos.org/samples/rc-1_0.zip">download rc
+<p>You can <a href="http://www.openbeos.org/samples/rc-1_0.zip" target="_blank">download rc
 1.0</a> in a pre-compiled package. If you have checked out the OpenBeOS CVS,
 you can also compile rc yourself. Its source code lives in the
-<code><a href="http://cvs.sourceforge.net/cgi-bin/viewcvs.cgi/open-beos/current/src/tools/rc">/current/src/tools/rc</a></code> directory.
+<code><a href="http://cvs.sourceforge.net/cgi-bin/viewcvs.cgi/open-beos/current/src/tools/rc" target="_blank">/current/src/tools/rc</a></code> directory.
 Enjoy!</p>
 <hr>
 <h2 id="the-art-of-jamming-part-1">The Art of Jamming, Part 1</h2><p class="by">By Ryan Leavengood</p>
@@ -283,7 +283,7 @@ figure out (believe me, I know.)</p>
 the Jamfile-engine:</p>
 <ol><li>If you haven't already, download and install Jam for BeOS, which you can
 get here.</li><li>Download this:
-<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/Jamfile-engine.zip">Jamfile-engine.zip</a></li><li>Follow the installation instructions in the README file found in the
+<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/Jamfile-engine.zip" target="_blank">Jamfile-engine.zip</a></li><li>Follow the installation instructions in the README file found in the
 above zip to get the files in the right place.</li><li>Find a good BeOS application that you have the source code to, so that you
 can create a new Jamfile with which to build it.  I used the Clock application
 from the Be sample code, which is also now in the OpenBeOS CVS tree (under

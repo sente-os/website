@@ -17,7 +17,7 @@ const { app, release } = Astro.props;
 const isBento = app.id === "bento";
 ---
 
-<div class="ways @container mt-2 grid grid-cols-1 gap-8">
+<div class="ways @container mt-2">
   <div class="tabs" role="tablist" aria-label={`Ways to install ${app.name}`} hidden>
     <button type="button" role="tab" id="by-file" aria-controls="file">
       <img src={download} alt="" width="24" height="24" />Download
@@ -61,7 +61,7 @@ const isBento = app.id === "bento";
     }
   </section>
   <section class="way" id="terminal" aria-labelledby="by-terminal">
-    <h2 class="t-heading mb-4">Terminal</h2>
+    <h2 class="t-heading mt-8 mb-4">Terminal</h2>
     <AddRepository />
     <p class="mt-4 text-sm/normal text-mute">
       Then type <code class="inline-block text-heading">pkgman install {app.id}</code>
@@ -94,7 +94,6 @@ const isBento = app.id === "bento";
         other.focus();
       });
     }
-    ways.classList.replace("gap-8", "gap-0");
     ways.querySelector("[role=tablist]").hidden = false;
     choose(tabs[0]);
   }

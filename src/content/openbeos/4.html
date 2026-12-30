@@ -146,8 +146,8 @@ And so on.</p>
 a playground for others, he can now view it as one big, wondrous candy store packed with all kinds of goodies just waiting to be sampled.</p>
 <hr>
 <h2 id="using-scripting-in-openbeos">Using Scripting in OpenBeOS</h2><p class="by">By Ithamar Adema</p>
-<p>With this article I hope to explain the basics of scripting using BeOS and how it can enhance the OpenBeOS project. To try out several examples mentioned in this article, you'll have to download a program called <a href="http://www.bebits.com/app/2042"><code>hey</code></a>, which enables you to script BeOS applications from a Terminal.</p>
-<p>The program <a href="http://www.bebits.com/app/2042"><code>hey</code></a> was developed by Atilla Mezei, an early BeOS developer, who unfortunately seems to have left the BeOS community. He created this tool to have a good testing tool when implementing scripting in BeOS applications.</p>
+<p>With this article I hope to explain the basics of scripting using BeOS and how it can enhance the OpenBeOS project. To try out several examples mentioned in this article, you'll have to download a program called <a href="http://www.bebits.com/app/2042" target="_blank"><code>hey</code></a>, which enables you to script BeOS applications from a Terminal.</p>
+<p>The program <a href="http://www.bebits.com/app/2042" target="_blank"><code>hey</code></a> was developed by Atilla Mezei, an early BeOS developer, who unfortunately seems to have left the BeOS community. He created this tool to have a good testing tool when implementing scripting in BeOS applications.</p>
 <p>As an example, I'm going to use my pet project, the print kit for OpenBeOS. Or to be more specific, the print_server. The print_server presents most of the functionality of the printing architecture of BeOS, and is used by both the <code>BPrintJob</code> class and the Printers preference application.</p>
 <p>The requests to the print_server range from selecting a printer to putting up a page setup dialog for a specific printer. Also removing or adding a printer is actually done by the print_server. Here's an example of using <code>hey</code> with a scriptable application:</p>
 <p><code>$ hey print_server DO PageSetup OF Printer "MyPSPrinter"</code></p>
@@ -210,5 +210,5 @@ PrintServer::ResolveSpecifier(BMessage *message,   int32 index,
 <p>If you've found a specifier which is an end-point, so to speak, like the PageSetup specifier in one of my examples above, you can just return <code>this</code> and the specifier will be sent to the <code>MessageReceived()</code> function, so you can handle it there. If you cannot recognize the message, call the inherited version of <code>ResolveSpecifier()</code>, and the classes will see if they can "get" it, and if not, return a "not understood" message to the scripting originator.</p>
 <p>This is basically all :) You repeat this code for every object that needs to understand scripting (this example was done with the PrintServer application, but also my Printer object can understand printing of course!) and you're set.</p>
 <p>Hope this clarifies it a bit -- for more indepth explanations, only trust the original authors :) :</p>
-<p><a href="http://www.be.com/documentation/be_book/TheApplicationKit/topic_Scripting.html">The Be Book: Application Kit: Scripting</a><br>
-<a href="http://www.be.com/developers/dev_lib/scripting.html">Be Developer Library: Scripting</a></p>
+<p><a href="http://www.be.com/documentation/be_book/TheApplicationKit/topic_Scripting.html" target="_blank">The Be Book: Application Kit: Scripting</a><br>
+<a href="http://www.be.com/developers/dev_lib/scripting.html" target="_blank">Be Developer Library: Scripting</a></p>

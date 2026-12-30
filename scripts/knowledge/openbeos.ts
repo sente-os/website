@@ -141,7 +141,7 @@ function writer() {
       close();
     } else {
       const href = name === "a" ? link(attribute(element, "href") ?? "") : undefined;
-      const mark = became[name] ?? (href && `a href="${escaped(href).replace(/"/g, "%22")}"`);
+      const mark = became[name] ?? (href && `a href="${escaped(href).replace(/"/g, "%22")}"${href.startsWith("/") ? "" : ' target="_blank"'}`);
       for (const child of element.childNodes) out(child, mark && !marks.includes(mark) ? [...marks, mark] : marks);
     }
   };

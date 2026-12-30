@@ -12,7 +12,7 @@ import Base from "@layouts/Base.astro";
   </Hero>
 
   <div class="px-(--edge) py-(--part)">
-    <p class="mx-auto max-w-page text-body"><span class="block max-w-prose">{openbeos.about}</span></p>
+    <div class="mx-auto max-w-page"><p class="max-w-prose text-body">{openbeos.about}</p></div>
     <div class="mt-(--part)"><Issues list={openbeos.issues} at="/knowledge/openbeos/" /></div>
     <div class="mx-auto mt-(--part) max-w-page"><OpenBeOSSource /></div>
   </div>

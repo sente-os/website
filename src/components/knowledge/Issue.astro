@@ -1,7 +1,10 @@
 ---
-import { day, type Issue } from "@content/newsletters";
+import type { Issue } from "@content/newsletters";
 import { coloured } from "@lib/code";
+import { day } from "@lib/format";
 import Hero from "@components/Hero.astro";
+import Neighbours from "@components/knowledge/Neighbours.astro";
+import Reader from "@components/knowledge/Reader.astro";
 import Base from "@layouts/Base.astro";
 
 interface Props {
@@ -17,11 +20,9 @@ interface Props {
   text: string;
 }
 
-/** Another site opens in a tab of its own, as everywhere here. */
-const outside = (html: string) => html.replace(/<a (?=[^>]*href="(?:https?|ftp):)/g, '<a target="_blank" ');
-
 const { name, list, at, issue, before, after, text } = Astro.props;
 const title = `${name}, issue ${issue.id}`;
+const link = (to?: Issue) => to && { name: `issue ${to.id}`, href: `${at}${to.id}/` };
 ---
 
 {/* An issue of a newsletter; in the slot, whose it is. */}
@@ -30,27 +31,13 @@ const title = `${name}, issue ${issue.id}`;
     <a class="link reach text-sm" href={list.href}>{list.title}</a>
   </Hero>
 
-  <article aria-labelledby="issue" class="px-(--edge) py-(--part)">
-    <div class="split items-start">
-      <nav class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto" aria-label="In this issue">
-        <ol class="grid gap-2 text-sm wrap-anywhere">
-          {issue.articles.map(({ id, title }) => <li><a class="link" href={`#${id}`}>{title}</a></li>)}
-        </ol>
-      </nav>
+  <Reader title="issue" contents="In this issue">
+    <ol slot="contents" class="grid gap-2 text-sm wrap-anywhere">
+      {issue.articles.map(({ id, title }) => <li><a class="link" href={`#${id}`}>{title}</a></li>)}
+    </ol>
 
-      <div>
-        <div class="prose-page newsletter" data-document={title} set:html={await coloured(outside(text))} />
-
-        <nav class="mt-(--part) flex flex-wrap justify-between gap-4 border-t border-(--rule) pt-6" aria-label="Issues" data-pagefind-ignore>
-          {before && <a class="link" href={`${at}${before.id}/`} rel="prev">Previous: issue {before.id}</a>}
-          {after && <a class="link ml-auto" href={`${at}${after.id}/`} rel="next">Next: issue {after.id}</a>}
-        </nav>
-        <div class="mt-6" data-pagefind-ignore><slot /></div>
-      </div>
-    </div>
-  </article>
+    <div class="prose-page newsletter" data-document={title} set:html={await coloured(text)} />
+    <Neighbours of="Issues" before={link(before)} after={link(after)} />
+    <div class="mt-6"><slot /></div>
+  </Reader>
 </Base>
-
-<script>
-  import "@lib/scrollers";
-</script>

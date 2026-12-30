@@ -6,9 +6,9 @@ have a good
 start: The Be OS provides many useful data-sharing facilities you can use
 to write really exciting applications.</p><p>At the lowest level, the kernel provides three data-sharing facilities:
 Thread messages, areas, and ports.</p><p>Thread messages use the simple API of
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_ThreadsAndTeams.html#receive_data"><code>send_data</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_ThreadsAndTeams.html#receive_data" target="_blank"><code>send_data</code></a>
 and
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_ThreadsAndTeams.html#send_data"><code>receive_data</code></a>.
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_ThreadsAndTeams.html#send_data" target="_blank"><code>receive_data</code></a>.
 This is perhaps the most basic messaging mechanism in the system. These messages
 aren't buffered, so a call to send_data will block until it's read by the
 target thread. This mechanism is used in several places in the system,
@@ -23,7 +23,7 @@ same area to be mapped into the address space of different teams
 interested teams. These
 teams can then map that area into their address space. This allows
 applications to share memory. The
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/BMessage.html"><code>BMessage</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/BMessage.html" target="_blank"><code>BMessage</code></a>
 class, discussed below, relies on this facility.</p><p>It's worth mentioning a couple of caveats about using shared memory. If
 you plan to share pointers, make sure that all the pointers point within
 the shared area, and that all teams map the area into the same virtual

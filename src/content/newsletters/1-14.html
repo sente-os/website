@@ -30,12 +30,12 @@ symbol. This is a table of device_entry structures, each having a device
 name and function pointers for the five calls.
 </p><p>
 Dynamic drivers are identified by the presence of the
-<a href="https://www.haiku-os.org/legacy-docs/bebook/DeviceDrivers_WritingDrivers.html#publish_devices"><code>publish_devices</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/bebook/DeviceDrivers_WritingDrivers.html#publish_devices" target="_blank"><code>publish_devices</code></a>
 external symbol. This a function that returns a
 table of pointers to device names. The function is called when the driver
 is first loaded, and also later when someone tries to open a device with
 a name the kernel has not yet seen. Dynamic drivers also must provide the
-<a href="https://www.haiku-os.org/legacy-docs/bebook/DeviceDrivers_WritingDrivers.html#find_device"><code>find_device</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/bebook/DeviceDrivers_WritingDrivers.html#find_device" target="_blank"><code>find_device</code></a>
 external symbol to return the device_entry structure
 for a particular name that was published.
 </p><h3 id="id476554">Kernel Services</h3><p>
@@ -62,7 +62,7 @@ contiguous virtual buffer
 </p></li><li><p>
 Setting up the ISA 8237 DMA controller
 </p></li><li><p>Sending debugging information out serial port 4 and a
-<a href="https://www.haiku-os.org/legacy-docs/bebook/DeviceDrivers_Functions.html#kernel_debugger"><code>kernel_debugger()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/bebook/DeviceDrivers_Functions.html#kernel_debugger" target="_blank"><code>kernel_debugger()</code></a>
 call</p></li></ul><h3 id="id476630">ISA vs. PCI</h3><p>
 The PCI bus is fast, and the ISA bus is, well, ISA. Where else can you
 find a $19 Ethernet card? The BeBox has both PCI and ISA, and kernel

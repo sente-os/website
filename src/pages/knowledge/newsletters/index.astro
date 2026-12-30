@@ -1,6 +1,7 @@
 ---
 import { newsletters, subjects, volumes } from "@content/newsletters";
 import Hero from "@components/Hero.astro";
+import Part from "@components/Part.astro";
 import Points from "@components/Points.astro";
 import Source from "@components/knowledge/Source.astro";
 import Base from "@layouts/Base.astro";
@@ -14,12 +15,8 @@ import Base from "@layouts/Base.astro";
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
     {
       subjects.map(({ id, title, says, articles }) => (
-        <section class="split" aria-labelledby={id}>
-          <div class="grid content-start gap-4">
-            <h2 class="t-title" id={id}>{title}</h2>
-            <p class="max-w-prose text-body">{says}</p>
-          </div>
-          <ol class="grid content-start gap-x-(--gutter) gap-y-8 sm:grid-cols-2 lg:pt-[15px]">
+        <Part id={id} title={title} says={says} links>
+          <ol class="grid content-start gap-x-(--gutter) gap-y-8 sm:grid-cols-2">
             {articles.map(({ title, by, year, what, today, href }) => (
               <li>
                 <h3 class="t-heading wrap-anywhere"><a class="link" href={href}>{title}</a></h3>
@@ -29,16 +26,12 @@ import Base from "@layouts/Base.astro";
               </li>
             ))}
           </ol>
-        </section>
+        </Part>
       ))
     }
 
-    <section class="split" aria-labelledby="issues">
-      <div class="grid content-start gap-4">
-        <h2 class="t-title" id="issues">Every issue</h2>
-        <p class="max-w-prose text-body">{newsletters.about}</p>
-        <Source />
-      </div>
+    <Part id="issues" title="Every issue" says={newsletters.about} links>
+      <Source slot="under" />
       <Points
         list={volumes.map(({ id, years, issues }) => ({
           name: years,
@@ -46,6 +39,6 @@ import Base from "@layouts/Base.astro";
           href: `/knowledge/newsletters/volume-${id}/`,
         }))}
       />
-    </section>
+    </Part>
   </div>
 </Base>

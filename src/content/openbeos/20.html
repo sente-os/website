@@ -77,11 +77,11 @@ It's lonely at the top (*grin*).</p>
 <hr>
 <h2 id="ezprof-a-home-brewed-profiler-courtesty-of-gcc-options-and-attributes">Ezprof: A home brewed profiler courtesty of gcc options and attributes</h2><p class="by">By Daniel Reinhold</p>
 <p>A few years ago, the folks at the Free Software Foundation quietly changed the meaning of
-<a href="http://www.gnu.org/software/gcc/gcc.html">gcc</a>.
+<a href="http://www.gnu.org/software/gcc/gcc.html" target="_blank">gcc</a>.
 Whereas it originally meant "GNU C Compiler", they now say that it stands for "GNU Compiler Collection" since it has become
 a front end for many different compilers.
 However, I have my own theory and have decided that it really stands for "GNU Command Collection".
-This is in honor of the more than <a href="http://gcc.gnu.org/onlinedocs/gcc/Option-Summary.html">10,000 command line options</a>
+This is in honor of the more than <a href="http://gcc.gnu.org/onlinedocs/gcc/Option-Summary.html" target="_blank">10,000 command line options</a>
 that one can pass to gcc.</p>
 <p>Alright, maybe not 10,000... perhaps I exaggerate a wee bit. But gcc is certainly *rich* with
 options -- more than I will ever use in my lifetime, I suspect. Nevertheless, I recently discovered,
@@ -143,7 +143,7 @@ function themselves.</p>
 <p>A function attribute? What is that? Well, gcc has a set of extensions called attributes that allow
 you to control some specific aspects of the compiler's behavior. Mostly these attributes concern
 low-level, architecture specific details.
-Look at the document <a href="http://gcc.gnu.org/onlinedocs/gcc/Function-Attributes.html">Declaring Attributes of Functions</a>
+Look at the document <a href="http://gcc.gnu.org/onlinedocs/gcc/Function-Attributes.html" target="_blank">Declaring Attributes of Functions</a>
 for more information about these directives. They're a pretty fascinating topic in and of themselves.
 Of course, since they are extensions, they are specific to gcc, so any source code that makes use of
 attributes will be non-portable to other compilers.</p>
@@ -247,10 +247,10 @@ Because of this, you should not have to worry about anything, just compile as us
 Obviously, you don't want to use any command options that will remove the symbols.</p>
 <p>How to go about gathering the symbols? Well, a couple of options come to mind.
 The first idea I had was to shell to 'nm',
-a <a href="http://www.gnu.org/manual/binutils/html_node/binutils_toc.html">binutils program</a>
+a <a href="http://www.gnu.org/manual/binutils/html_node/binutils_toc.html" target="_blank">binutils program</a>
 that returns a listing of all the symbols found in an image file, and just read from its output.
 This program may or may not be included with your version of the BeOS. If it's not already present,
-you can download it as part of the BeOS R5 Developer Tools found <a href="http://www.bebits.com/app/2680">here</a>.</p>
+you can download it as part of the BeOS R5 Developer Tools found <a href="http://www.bebits.com/app/2680" target="_blank">here</a>.</p>
 <p>But then, I remembered that you can load the image symbols directly by using some image functions
 in the Kernel Kit. It's pretty simple really. Here's a test program I wrote to do just that.</p>
 <pre class="cpp">// ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
@@ -380,7 +380,7 @@ For BeOS Intel, the binary format is ELF, so I'll just refer to the image files 
 for simplicity.</p>
 <p>Now there is a mix of terms used to describe these utilities that can be very confusing.
 The linker is also sometimes called a "linking loader" or even just a "loader".
-This is reflected in the name of <a href="http://www.gnu.org/manual/ld-2.9.1/html_node/ld_toc.html">gcc's linker</a>
+This is reflected in the name of <a href="http://www.gnu.org/manual/ld-2.9.1/html_node/ld_toc.html" target="_blank">gcc's linker</a>
 which is called "ld". The program that loads existing image files is called a "program loader", "run time loader",
 or just "loader" or, sometimes, it's even referred to as the "run time linker". Not very helpful.
 For my part, I will always refer to the compile time utility that creates ELF files
@@ -471,7 +471,7 @@ It is included with BeOS R5 as well (or at least with the developer tools mentio
 However, Be did provide their own profiler called "profile".
 This used to be on their ftp server. You should be able to find it on one of the Be mirrors;
 here's one that was good at the time of this writing:
-<a href="ftp://ftp.fsn.hu/.3/beos/experimental/tools/ProfileTools_x86.zip">ProfileTools_x86.zip</a>.
+<a href="ftp://ftp.fsn.hu/.3/beos/experimental/tools/ProfileTools_x86.zip" target="_blank">ProfileTools_x86.zip</a>.
 Run "<code>profile imagefile</code>" to examine a particular program.
 Calls to library functions are recorded, altho, as I mentioned before,
 there is not much you can do about this information.</p>
@@ -480,7 +480,7 @@ Obviously, ezprof is not a high powered, production quality profiler.
 Still, it does provide some insights into how profilers work and how we might build our own tools within
 the project to examine and critique the quality of the source code.</p>
 <p><em>Source Code:</em><br>
-<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/ezprof.zip">ezprof.zip</a></p>
+<a href="https://www.haiku-os.org/legacy-docs/openbeosnewsletter/samples/ezprof.zip" target="_blank">ezprof.zip</a></p>
 <hr>
 <h2 id="thinking-about-distributions">Thinking about distributions</h2><p class="by">By Michael Phipps</p>
 <p>We are finishing up plans for our (VERY) long awaited source control change. We started this months ago.

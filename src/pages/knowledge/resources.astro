@@ -1,7 +1,8 @@
 ---
-import { day } from "@content/newsletters";
 import { resources, subjects } from "@content/resources";
+import { day } from "@lib/format";
 import Hero from "@components/Hero.astro";
+import Reader from "@components/knowledge/Reader.astro";
 import Section from "@components/knowledge/Section.astro";
 import Base from "@layouts/Base.astro";
 
@@ -14,31 +15,27 @@ const icons = import.meta.glob<string>("/src/assets/pictures/sections/*.svg", { 
     <a class="link reach text-sm" href="/knowledge/">Knowledge</a>
   </Hero>
 
-  <article class="px-(--edge) py-(--part)" aria-labelledby="resources">
-    <div class="split items-start">
-      <nav class="lg:sticky lg:top-8" aria-label="On this page">
-        <ol class="grid gap-2 text-sm">
-          {subjects.map(({ id, title }) => <li><a class="link-quiet" href={`#${id}`}>{title}</a></li>)}
-        </ol>
-      </nav>
+  <Reader title="resources" contents="On this page">
+    <ol slot="contents" class="grid gap-2 text-sm">
+      {subjects.map(({ id, title }) => <li><a class="link-quiet" href={`#${id}`}>{title}</a></li>)}
+    </ol>
 
-      <div class="prose-page" data-document={resources.title}>
-        {
-          subjects.map(({ id, title, list }) => (
-            <>
-              <Section id={id} icon={icons[`/src/assets/pictures/sections/${id}.svg`]}>{title}</Section>
-              <ul>
-                {list.map(({ name, says, href }) => (
-                  <li><a class="link" href={href} target="_blank">{name}</a>: {says}</li>
-                ))}
-              </ul>
-            </>
-          ))
-        }
-        <p class="mt-8 text-xs text-mute" data-pagefind-ignore>
-          Every link was opened on {day(resources.checked)}. The sites are their authors’, and none is part of Sente.
-        </p>
-      </div>
+    <div class="prose-page" data-document={resources.title}>
+      {
+        subjects.map(({ id, title, list }) => (
+          <>
+            <Section id={id} icon={icons[`/src/assets/pictures/sections/${id}.svg`]}>{title}</Section>
+            <ul>
+              {list.map(({ name, says, href }) => (
+                <li><a class="link" href={href} target="_blank">{name}</a>: {says}</li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
     </div>
-  </article>
+    <p class="mt-12 text-xs text-mute">
+      Every link was opened on {day(resources.checked)}. The sites are their authors’, and none is part of Sente.
+    </p>
+  </Reader>
 </Base>

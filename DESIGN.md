@@ -12,6 +12,11 @@ colors:
   deep: "#0d4580"
   yellow: "#ffcb00"
   panel: "#d8d8d8"
+  control: "#8a8a8a"
+  menu: "#e8e8e8"
+  arrow: "#505050"
+  spotty: "#777777"
+  field: "#cccccc"
 typography:
   hero:
     fontFamily: "Noto Sans Display Variable, sans-serif"
@@ -137,6 +142,7 @@ The board's warm ink and gold on its paper, with Haiku's own colours for Haiku's
 - **Ground** (#f7f2e8): the page; the board's paper.
 - **Body** (#423c37), **Mute** (#615a53): greys of the ink, for prose and for what is said aside.
 - **Panel** (#d8d8d8): a window's frame and Haiku's panels.
+- **Control** (#8a8a8a), **Menu** (#e8e8e8), **Arrow** (#505050), **Spotty** (#777), **Field** (#ccc): Haiku's greys, for its things alone: a control's edge, a menu and the arrow that opens it, and the edges of Spotty's panel and field.
 
 ### Named Rules
 **The Board Rules.** Ink, gold and face come from the board, and a grey is a tint of its ink, never a cool grey.
@@ -234,7 +240,7 @@ Haiku's controls and windows keep Haiku's own measures, which stand outside the 
 ### Do:
 - **Do** take every colour, size, weight and space from `src/styles/site.css`'s tokens.
 - **Do** show real windows of the latest release, at their own size, with Haiku's tab.
-- **Do** lay a part out with `split` or `halves`, and look at the part over it first.
+- **Do** lay a part out with `split` or `halves`, a titled one with `Part.astro`, and look at the part over it first.
 - **Do** keep space inside a part to 8, 16, 24 or 32px.
 
 ### Don't:

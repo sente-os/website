@@ -1,47 +1,42 @@
 ---
-import { getCollection, render, type CollectionEntry } from "astro:content";
+import { getEntry, render, type CollectionEntry } from "astro:content";
 import { documents, type Document } from "@content/knowledge";
 import Hero from "@components/Hero.astro";
 import ChapterMenu from "@components/knowledge/ChapterMenu.astro";
 import Contents from "@components/knowledge/Contents.astro";
+import Neighbours from "@components/knowledge/Neighbours.astro";
+import Reader from "@components/knowledge/Reader.astro";
 import Section from "@components/knowledge/Section.astro";
 import Base from "@layouts/Base.astro";
-
-export async function getStaticPaths() {
-  const entries = await getCollection("knowledge");
-  return documents.flatMap((document) => {
-    const written = document.chapters.flatMap((chapter) => {
-      const entry = entries.find(({ id }) => id === `${document.id}/${chapter.id}`);
-      return entry ? [{ chapter, entry }] : [];
-    });
-    return written.map(({ chapter, entry }, i) => ({
-      params: { document: document.id, chapter: chapter.id },
-      props: {
-        document,
-        chapter,
-        entry,
-        written: new Set(written.map(({ chapter }) => chapter.id)),
-        before: written[i - 1]?.chapter,
-        after: written[i + 1]?.chapter,
-      },
-    }));
-  });
-}
 
 type Chapter = Document["chapters"][number];
 interface Props {
   document: Document;
   chapter: Chapter;
   entry: CollectionEntry<"knowledge">;
-  written: Set<string>;
   before?: Chapter;
   after?: Chapter;
 }
 
-const { document, chapter, entry, written, before, after } = Astro.props;
+export const getStaticPaths = () =>
+  Promise.all(
+    documents.flatMap((document) =>
+      document.chapters.map(async (chapter, i, all) => {
+        const id = `${document.id}/${chapter.id}`;
+        const entry = await getEntry("knowledge", id);
+        if (!entry) throw new Error(`There is no text of ${id}`);
+        return {
+          params: { document: document.id, chapter: chapter.id },
+          props: { document, chapter, entry, before: all[i - 1], after: all[i + 1] },
+        };
+      }),
+    ),
+  );
+
+const { document, chapter, entry, before, after } = Astro.props;
 const { Content, headings } = await render(entry);
-const contents = { document, written, open: chapter.id, headings };
-const at = (id: string) => `/knowledge/${document.id}/${id}/`;
+const contents = { document, open: chapter.id, sections: headings.filter(({ depth }) => depth === 2) };
+const link = (to?: Chapter) => to && { name: to.title, href: `/knowledge/${document.id}/${to.id}/` };
 ---
 
 <Base title={`${chapter.title}: ${document.title} · Sente`} description={chapter.says}>
@@ -49,28 +44,16 @@ const at = (id: string) => `/knowledge/${document.id}/${id}/`;
     <a class="link reach text-sm" href={`/knowledge/${document.id}/`}>{document.title}</a>
   </Hero>
 
-  <article aria-labelledby="chapter" class="px-(--edge) py-(--part)">
-    <div class="split items-start">
-      <nav class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto" aria-label={document.title}>
-        <div class="hidden lg:block"><Contents {...contents} /></div>
-        <div class="lg:hidden"><ChapterMenu {...contents} /></div>
-      </nav>
+  <Reader title="chapter" contents={document.title}>
+    <Fragment slot="contents">
+      <div class="hidden lg:block"><Contents {...contents} /></div>
+      <div class="lg:hidden"><ChapterMenu {...contents} /></div>
+    </Fragment>
 
-      <div>
-        <div class="prose-page" data-document={document.title} data-chapter={chapter.title}><Content components={{ h2: Section }} /></div>
-
-        <nav class="mt-(--part) flex flex-wrap justify-between gap-4 border-t border-(--rule) pt-6" aria-label="Chapters" data-pagefind-ignore>
-          {before && <a class="link" href={at(before.id)} rel="prev">Previous: {before.title}</a>}
-          {after && <a class="link ml-auto" href={at(after.id)} rel="next">Next: {after.title}</a>}
-        </nav>
-        <p class="mt-6 text-xs text-mute" data-pagefind-ignore>
-          By {document.by}, <a class="link" href={document.source} target="_blank">from haiku-os.org</a>, under the <a class="link" href={`/knowledge/${document.id}/`}>{document.licence.name}</a>. Pictures and marked notes by Sente.
-        </p>
-      </div>
-    </div>
-  </article>
+    <div class="prose-page" data-document={document.title} data-chapter={chapter.title}><Content components={{ h2: Section }} /></div>
+    <Neighbours of="Chapters" before={link(before)} after={link(after)} />
+    <p class="mt-6 text-xs text-mute">
+      By {document.by}, <a class="link" href={document.source} target="_blank">from haiku-os.org</a>, under the <a class="link" href={`/knowledge/${document.id}/`}>{document.licence.name}</a>. Pictures and marked notes by Sente.
+    </p>
+  </Reader>
 </Base>
-
-<script>
-  import "@lib/scrollers";
-</script>

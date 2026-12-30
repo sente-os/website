@@ -1,0 +1,24 @@
+---
+interface Props {
+  /** The id of the page's title. */
+  title: string;
+  /** What the list beside the text is of. */
+  contents: string;
+}
+
+const { title, contents } = Astro.props;
+---
+
+{/* A page to read: in the slot `contents`, the list that stays beside its text. */}
+<article aria-labelledby={title} class="px-(--edge) py-(--part)">
+  <div class="split items-start">
+    <nav class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto" aria-label={contents}>
+      <slot name="contents" />
+    </nav>
+    <div><slot /></div>
+  </div>
+</article>
+
+<script>
+  import "@lib/scrollers";
+</script>

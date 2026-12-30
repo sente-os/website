@@ -20,7 +20,7 @@ is isolated and cannot accidentally rampage through memory.
 Unlike most versions of UNIX, the Be OS offers multiple threads of
 execution within each team (address space). To create a thread, the Be OS
 provides
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_ThreadsAndTeams.html#spawn_thread"><code>spawn_thread()</code></a>.
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_ThreadsAndTeams.html#spawn_thread" target="_blank"><code>spawn_thread()</code></a>.
 To create a new team, there's the function
 load_executable() (which also creates a default thread to run in that
 team). The Be OS has no concept of <code>fork()</code> or <code>exec()</code>, they're instead
@@ -39,9 +39,9 @@ under the Be OS is through named message ports that have a queue for
 incoming messages. Be message ports are unidirectional, and the incoming
 queue is limited in size to prevent run-away processes from gobbling all
 of system memory. We also support shared memory through the
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_Areas.html#create_area"><code>create_area()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_Areas.html#create_area" target="_blank"><code>create_area()</code></a>
 and
-<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_Areas.html#clone_area"><code>clone_area()</code></a>
+<a href="https://www.haiku-os.org/legacy-docs/BeBook/TheKernelKit_Areas.html#clone_area" target="_blank"><code>clone_area()</code></a>
 system calls, which allow one process to create an area
 and another to obtain a mapping to that area. The higher-level library
 code uses both message ports and shared memory to enable communication

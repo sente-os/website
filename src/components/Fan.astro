@@ -21,7 +21,7 @@ if (!kind) throw new Error(`${of}: a fan is of two windows, three or five`);
 
 const middle = Math.floor((shots.length - 1) / 2);
 const front = shot(shots[middle]);
-const most = Math.round(widest(front) / kind.share);
+const most = Math.round(widest(front.src) / kind.share);
 
 const blades = shots.map((id, i) => {
   const step = i - middle;

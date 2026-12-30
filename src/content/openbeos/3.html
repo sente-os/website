@@ -13,7 +13,7 @@ enlightenment of the coding community, amongst many other factors, are all chang
 a game are increasingly <em>de rigeur</em>. Adopting a clean API (GPI?), preferably portable, frees developers from having
 to deal with all the minutiae of writing a game. They're then able to focus on creating novel technology to differentiate
 their game (not that this happens often enough, but that's another rant - see the
-<a href="http://www.theunderdogs.org/scratch.php">Scratchware Manifesto</a>),
+<a href="http://www.theunderdogs.org/scratch.php" target="_blank">Scratchware Manifesto</a>),
 spend more time on design, make the architecture more flexible, squash bugs, etc.</p>
 <p>It turns out that there are a lot of these libraries out there, from the completely closed and de facto standard
 DirectX, to the various completely open ones infrequently used for commercial projects (most of the Unix-based APIs).
@@ -124,22 +124,22 @@ I hope to present to the reader a few ideas on how to go mining for a few nugget
 However, what I (and the rest of the IK Team), now know is already out there. It's just a matter of finding it.
 There are basically three ways to extract this information: documentation, software tools, and networking.</p>
 <h3>Documentation</h3>
-<p>First, BeOS has its well-known books: <a href="http://www.be.com/documentation/be_book/">The Be Book</a>,
-<a href="http://www.beosbible.com/">The BeOS Bible</a>,
-and <a href="http://www.amazon.com/exec/obidos/ASIN/1565923960/beforever/103-3861910-5890220">Be Advanced Topics</a>, amongst others.
+<p>First, BeOS has its well-known books: <a href="http://www.be.com/documentation/be_book/" target="_blank">The Be Book</a>,
+<a href="http://www.beosbible.com/" target="_blank">The BeOS Bible</a>,
+and <a href="http://www.amazon.com/exec/obidos/ASIN/1565923960/beforever/103-3861910-5890220" target="_blank">Be Advanced Topics</a>, amongst others.
 Our core knowledge as developers ought to come from there (duh!). Having both electronic and dead-tree formats is the best.
 Searching for a particular word via 'grep' can be immensely helpful in finding the information, after which one can read it
 at one's leisure. Also, not exclusively limiting one's expertise and focus to a particular Kit is necessary.
 I have learned more about the Kernel Kit than I think I ever care to know. :)</p>
-<p>Second, Be Inc. published a series of <a href="http://www-classic.be.com/aboutbe/benewsletter/article_index.html">newsletters</a>
+<p>Second, Be Inc. published a series of <a href="http://www-classic.be.com/aboutbe/benewsletter/article_index.html" target="_blank">newsletters</a>
 addressed to developers in earlier (pre-4.5) days. While helping developers with understanding and using the API, the newsletters'
 authors have made known quite a few things not mentioned elsewhere. It is simply marvelous to find the exact answer to one's
 question simply by looking it up!</p>
 <p>Third, the WWW (World Wide Wait) is a gargantuan beast which contains files and information about BeOS' past in its
-earlier releases. <a href="http://www.altavista.com/">AltaVista</a>, <a href="http://www.google.com/">Google</a>, and
+earlier releases. <a href="http://www.altavista.com/" target="_blank">AltaVista</a>, <a href="http://www.google.com/" target="_blank">Google</a>, and
 other search engines prove to be extremely useful. For example, a search for <code>+beos +app_server</code> on AltaVista
 returned 108 results. While this is a rather broad search, it implies that <em>someone</em> has written something that somehow
-involves the BeOS app_server. The reader is encouraged to consider <a href="http://www.searchlores.org/">Fravia's Searchlores</a>,
+involves the BeOS app_server. The reader is encouraged to consider <a href="http://www.searchlores.org/" target="_blank">Fravia's Searchlores</a>,
 which gives a wealth of information on searching and finding via not just the WWW, but also FTP and many other protocols and means.</p>
 <h3>Software Tools</h3>
 <p>While sometimes not the most obvious route, it is simply amazing what playing with a few common applications can return.
@@ -152,7 +152,7 @@ The best inventions were created out of necessity; you see a need, so you fill i
 <p>Native Utilities (included with the BeOS):</p>
 <ul><li><code>ps</code> - returns a list of all processes running, along with respective semaphore names, ports, and threads in each team.</li><li><code>objdump</code> - dumps objects, symbol lists, etc. found in binary files. Very nice for learning about internals. :)</li><li><code>grep/zgrep</code> - find the occurrence of words in a file or files.</li></ul>
 <p>Other Apps:</p>
-<ul><li><a href="http://www.bebits.com/app/1095"><code>BeFileGrep</code></a> - a graphical interface to grep (written by our own Zenja Solaja). It's simple, effective, and quite useful.</li><li><a href="http://www.bebits.com/app/1996"><code>Be Debugger</code></a> - Loading an app in the debugger can be extremely useful if you know anything about assembler. There's a bit of <a href="http://www-classic.be.com/documentation/be_bookX/ReleaseNotes/bdb/RN4.1_bdb.html">bdb documentation</a> from the old R4.5 Release Notes.</li><li><a href="http://www.bebits.com/app/2042"><code>hey</code></a> - simple scripting language for sending BMessages to running apps. This was the way that information was gathered for the print_server.</li><li><a href="ftp://ftp.be.com/pub/contrib/develop/AreaWatch.zip"><code>AreaWatch</code></a> - need to know about areas? This has loads of info on all areas maintained in the system. An old Be newsletter, <a href="http://www-classic.be.com/aboutbe/benewsletter/volume_III/Issue25.html#Insight">Issue 25</a>, has more info about this utility.</li><li><a href="http://www.bebits.com/app/1414"><code>MemIt</code></a> - inspects all running teams for number of threads, RAM usage, and so forth. It's almost like a realtime ps command.</li></ul>
+<ul><li><a href="http://www.bebits.com/app/1095" target="_blank"><code>BeFileGrep</code></a> - a graphical interface to grep (written by our own Zenja Solaja). It's simple, effective, and quite useful.</li><li><a href="http://www.bebits.com/app/1996" target="_blank"><code>Be Debugger</code></a> - Loading an app in the debugger can be extremely useful if you know anything about assembler. There's a bit of <a href="http://www-classic.be.com/documentation/be_bookX/ReleaseNotes/bdb/RN4.1_bdb.html" target="_blank">bdb documentation</a> from the old R4.5 Release Notes.</li><li><a href="http://www.bebits.com/app/2042" target="_blank"><code>hey</code></a> - simple scripting language for sending BMessages to running apps. This was the way that information was gathered for the print_server.</li><li><a href="ftp://ftp.be.com/pub/contrib/develop/AreaWatch.zip" target="_blank"><code>AreaWatch</code></a> - need to know about areas? This has loads of info on all areas maintained in the system. An old Be newsletter, <a href="http://www-classic.be.com/aboutbe/benewsletter/volume_III/Issue25.html#Insight" target="_blank">Issue 25</a>, has more info about this utility.</li><li><a href="http://www.bebits.com/app/1414" target="_blank"><code>MemIt</code></a> - inspects all running teams for number of threads, RAM usage, and so forth. It's almost like a realtime ps command.</li></ul>
 <h3>Networking</h3>
 <p>Thoughts that come to mind when networking mentioned normally include TCP/IP, IPX/SPX, sockets, and a host of other things.
 But what I'm referring to is a people network.</p>
