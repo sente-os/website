@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { documents, type Document } from "@content/knowledge";
 import Hero from "@components/Hero.astro";
+import ChapterMenu from "@components/knowledge/ChapterMenu.astro";
 import Contents from "@components/knowledge/Contents.astro";
 import Section from "@components/knowledge/Section.astro";
 import Base from "@layouts/Base.astro";
@@ -52,10 +53,7 @@ const at = (id: string) => `/knowledge/${document.id}/${id}/`;
     <div class="split items-start">
       <nav class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto" aria-label={document.title}>
         <div class="hidden lg:block"><Contents {...contents} /></div>
-        <details class="lg:hidden">
-          <summary class="link text-sm">Chapters</summary>
-          <div class="mt-4"><Contents {...contents} /></div>
-        </details>
+        <div class="lg:hidden"><ChapterMenu {...contents} /></div>
       </nav>
 
       <div>
