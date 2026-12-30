@@ -17,7 +17,7 @@ const icons = import.meta.glob<string>("/src/assets/pictures/sections/*.svg", { 
 
   <Reader title="resources" contents="On this page">
     <ol slot="contents" class="grid gap-2 text-sm">
-      {subjects.map(({ id, title }) => <li><a class="link-quiet" href={`#${id}`}>{title}</a></li>)}
+      {subjects.map(({ id, title }) => <li><a class="link" href={`#${id}`}>{title}</a></li>)}
     </ol>
 
     <div class="prose-page" data-document={resources.title}>

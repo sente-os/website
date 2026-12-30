@@ -4,15 +4,15 @@ interface Props {
   title: string;
   /** What is in it, in a line or two. */
   says?: string;
-  /** What is in it is a list of links: the first stands on the title's line. */
-  links?: boolean;
+  /** What is in it begins with a rule, not with words, which stand on the title's line. */
+  ruled?: boolean;
 }
 
-const { id, title, says, links = false } = Astro.props;
+const { id, title, says, ruled = false } = Astro.props;
 ---
 
 {/* A part of a page: its title, and beside it what it holds. In the slot `under`, what follows its words. */}
-<section class:list={["split", { "items-baseline": links }]} aria-labelledby={id}>
+<section class:list={["split", { "items-baseline": !ruled }]} aria-labelledby={id}>
   <div class="grid grid-cols-1 content-start gap-4">
     <h2 class="t-title" id={id}>{title}</h2>
     {says && <p class="max-w-prose text-body">{says}</p>}

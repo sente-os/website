@@ -12,16 +12,16 @@ import Base from "@layouts/Base.astro";
   <Hero id="knowledge" title={knowledge.title} says={knowledge.says} />
 
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
-    <Part id="designing" title="Designing apps" says="What makes an app feel at home in Haiku." links>
+    <Part id="designing" title="Designing apps" says="What makes an app feel at home in Haiku.">
       <Points list={documents.map(({ id, title, what }) => ({ name: title, says: what, href: `/knowledge/${id}/` }))} />
     </Part>
-    <Part id="beos" title="BeOS" says="The system Haiku was made to continue, by the people who built it." links>
+    <Part id="beos" title="BeOS" says="The system Haiku was made to continue, by the people who built it.">
       <Points list={[{ name: newsletters.title, says: newsletters.says, href: "/knowledge/newsletters/" }]} />
     </Part>
-    <Part id="haiku" title="Haiku" says="Begun in 2001 as OpenBeOS, to write BeOS again as open source." links>
+    <Part id="haiku" title="Haiku" says="Begun in 2001 as OpenBeOS, to write BeOS again as open source.">
       <Points list={[{ name: openbeos.title, says: openbeos.says, href: "/knowledge/openbeos/" }]} />
     </Part>
-    <Part id="elsewhere" title="Elsewhere" says="What others make and write." links>
+    <Part id="elsewhere" title="Elsewhere" says="What others make and write.">
       <Points list={[{ name: resources.title, says: resources.says, href: "/knowledge/resources/" }]} />
     </Part>
   </div>

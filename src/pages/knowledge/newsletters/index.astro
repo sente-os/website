@@ -15,7 +15,7 @@ import Base from "@layouts/Base.astro";
   <div class="grid gap-y-(--part) px-(--edge) py-(--part)">
     {
       subjects.map(({ id, title, says, articles }) => (
-        <Part id={id} title={title} says={says} links>
+        <Part id={id} title={title} says={says}>
           <ol class="grid content-start gap-x-(--gutter) gap-y-8 sm:grid-cols-2">
             {articles.map(({ title, by, year, what, today, href }) => (
               <li>
@@ -30,7 +30,7 @@ import Base from "@layouts/Base.astro";
       ))
     }
 
-    <Part id="issues" title="Every issue" says={newsletters.about} links>
+    <Part id="issues" title="Every issue" says={newsletters.about}>
       <Source slot="under" />
       <Points
         list={volumes.map(({ id, years, issues }) => ({

@@ -11,7 +11,7 @@ const { title, contents } = Astro.props;
 
 {/* A page to read: in the slot `contents`, the list that stays beside its text. */}
 <article aria-labelledby={title} class="px-(--edge) py-(--part)">
-  <div class="split items-start">
+  <div class="split items-start gap-y-8">
     <nav class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto" aria-label={contents}>
       <slot name="contents" />
     </nav>
