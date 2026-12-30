@@ -17,6 +17,9 @@ interface Props {
   text: string;
 }
 
+/** Another site opens in a tab of its own, as everywhere here. */
+const outside = (html: string) => html.replace(/<a (?=[^>]*href="(?:https?|ftp):)/g, '<a target="_blank" ');
+
 const { name, list, at, issue, before, after, text } = Astro.props;
 const title = `${name}, issue ${issue.id}`;
 ---
@@ -36,7 +39,7 @@ const title = `${name}, issue ${issue.id}`;
       </nav>
 
       <div>
-        <div class="prose-page newsletter" data-document={title} set:html={await coloured(text)} />
+        <div class="prose-page newsletter" data-document={title} set:html={await coloured(outside(text))} />
 
         <nav class="mt-(--part) flex flex-wrap justify-between gap-4 border-t border-(--rule) pt-6" aria-label="Issues" data-pagefind-ignore>
           {before && <a class="link" href={`${at}${before.id}/`} rel="prev">Previous: issue {before.id}</a>}
@@ -47,3 +50,7 @@ const title = `${name}, issue ${issue.id}`;
     </div>
   </article>
 </Base>
+
+<script>
+  import "@lib/scrollers";
+</script>
