@@ -63,7 +63,7 @@ export const subjects: { id: string; title: string; list: { name: string; says: 
       { name: "Haiku Is Such A Unique Operating System", says: "a look at Haiku by DistroTube, a channel on Linux and free software, 2022.", href: "https://www.youtube.com/watch?v=-KoI1Wz7wE8" },
       { name: "Haiku Alternative Operating System", says: "ExplainingComputers tries R1/beta1 from a USB drive and in VirtualBox, 2018.", href: "https://www.youtube.com/watch?v=hQyMS5q5H5s" },
       { name: "Inside Haiku Apps", says: "a channel on apps for Haiku, from major ports to tiny utilities, with over two hundred episodes. The last video is from June 2026.", href: "https://www.youtube.com/@InsideHaikuApps-mf4gc" },
-      { name: "looncraz", says: "the channel of a developer who is giving Haiku’s windows effects such as transparency.", href: "https://www.youtube.com/@looncraz" },
+      { name: "looncraz", says: "the developer of a compositor for Haiku, a new way to draw everything on its screen, with shadows, window effects and support for graphics cards. The videos show it at work.", href: "https://www.youtube.com/@looncraz" },
       { name: "BeOS Demo Video", says: "Be’s own film of what BeOS could do.", href: "https://www.youtube.com/watch?v=BsVydyC8ZGQ" },
       { name: "BeOS: The Forgotten ’90s Operating System", says: "Michael MJD tells the history of BeOS, then installs it and shows its apps, 2023.", href: "https://www.youtube.com/watch?v=MzosnPSETzk" },
       { name: "A BeBox at work", says: "Renaud Schweingruber’s BeBox, with two processors at 66 MHz.", href: "https://www.youtube.com/watch?v=RkM9WbB8cWM" },
