@@ -19,10 +19,10 @@ import Base from "@layouts/Base.astro";
             <h2 class="t-title" id={id}>{title}</h2>
             <p class="max-w-prose text-body">{says}</p>
           </div>
-          <ol class="grid gap-x-(--gutter) gap-y-8 sm:grid-cols-2">
+          <ol class="grid content-start gap-x-(--gutter) gap-y-8 sm:grid-cols-2 lg:pt-[15px]">
             {articles.map(({ title, by, year, what, today, href }) => (
-              <li class="border-t-2 border-gold pt-4">
-                <h3 class="t-heading wrap-anywhere"><a class="link-quiet" href={href}>{title}</a></h3>
+              <li>
+                <h3 class="t-heading wrap-anywhere"><a class="link" href={href}>{title}</a></h3>
                 <p class="mt-1 text-sm text-mute">{by}, {year}</p>
                 <p class="mt-2 text-body">{what}</p>
                 <p class="mt-2 text-sm text-body"><span class="font-medium text-heading">In Haiku today:</span> {today}</p>

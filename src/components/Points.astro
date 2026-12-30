@@ -6,13 +6,15 @@ interface Props {
 }
 
 const { list, class: className } = Astro.props;
+// With no rule over them, links start on the line of the title beside them.
+const links = list.some(({ href }) => href);
 ---
 
-<ul class:list={["grid gap-x-(--gutter) gap-y-6 sm:grid-cols-2", className]}>
+<ul class:list={["grid content-start gap-x-(--gutter) gap-y-6 sm:grid-cols-2", { "lg:pt-[15px]": links }, className]}>
   {
     list.map(({ name, says, href, coming }) => (
-      <li class="border-t-2 border-gold pt-4">
-        <h3 class:list={["t-heading", { "text-mute": coming }]}>{href ? <a class="link-quiet" href={href}>{name}</a> : name}</h3>
+      <li class:list={{ "border-t-2 border-gold pt-4": !href && !coming }}>
+        <h3 class:list={["t-heading", { "text-mute": coming }]}>{href ? <a class="link" href={href}>{name}</a> : name}</h3>
         <p class="mt-2 text-body">{says}</p>
       </li>
     ))
